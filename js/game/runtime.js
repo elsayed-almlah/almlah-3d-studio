@@ -649,8 +649,7 @@ export class GameRuntime {
 
     const origin = this.camera.position.clone();
     const fwd = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-    const aim = this.player.position.clone().addScaledVector(fwd, 45).add(new THREE.Vector3(0, 1.25, 0));
-    aim.y -= Math.tan(this.pitch) * 45;
+    const aim = this.player.position.clone().addScaledVector(fwd, 45).add(new THREE.Vector3(0, 1.15, 0));
     const dir = aim.sub(origin).normalize();
     const pellets = w.pellets || 1;
     for (let i = 0; i < pellets; i++) {
