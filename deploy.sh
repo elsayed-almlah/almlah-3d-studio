@@ -26,6 +26,7 @@ PY
 
 # نسخة index.html داخل مجلد الإصدار (للاختبار المباشر على /vN/)
 cp index.html "$DIR/index.html"
+cp test-mobile.html "$DIR/test-mobile.html" 2>/dev/null || true
 sed -i "s#v$N/css/#css/#g; s#v$N/js/boot.js#js/boot.js#g" "$DIR/index.html"
 
 git add -A
