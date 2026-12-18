@@ -10,6 +10,10 @@ export const TEMPLATES = {
     name: 'أكشن — اقضي على الكل',
     env: { ground: 'sand', light: 'day', fog: .15, size: 70 },
     props: [
+      { type: 'crate', pos: [3, 16], rot: 25, scale: 1 },
+      { type: 'barrel', pos: [-3, 14], rot: 0, scale: 1 },
+      { type: 'wall', pos: [7, 10], rot: 65, scale: 1 },
+      { type: 'car', pos: [-8, 6], rot: 100, scale: 1 },
       { type: 'crate', pos: [-6, -4], rot: 20, scale: 1 },
       { type: 'crate', pos: [-5, -5.4], rot: -10, scale: 1 },
       { type: 'wall', pos: [0, -10], rot: 0, scale: 1 },

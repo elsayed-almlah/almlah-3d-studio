@@ -196,11 +196,18 @@ export class GameRuntime {
         this.playerActs[clip.name] = a;
       }
       this.playPlayer('Idle');
-      // سلاح في اليد
-      const gun = new THREE.Mesh(new THREE.BoxGeometry(.1, .12, .55),
+      // سلاح في إيد الشخصية
+      const gun = new THREE.Mesh(new THREE.BoxGeometry(.055, .07, .34),
         new THREE.MeshStandardMaterial({ color: '#1b1b1b', metalness: .7, roughness: .35 }));
-      gun.position.set(.28, 1.12, .32);
-      player.add(gun);
+      const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorig:RightHandIndex1');
+      if (hand) {
+        gun.position.set(0, .04, .09);
+        gun.rotation.set(Math.PI / 2, 0, 0);
+        hand.add(gun);
+      } else {
+        gun.position.set(.28, 1.12, .32);
+        player.add(gun);
+      }
       this.gunMesh = gun;
     } else {
       const body = new THREE.Mesh(new THREE.CapsuleGeometry(.35, .9, 6, 12),
