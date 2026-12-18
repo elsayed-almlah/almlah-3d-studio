@@ -69,7 +69,4 @@ if (sendBtn) {
 // تهيئة الورشة (main.js بيشتغل لوحده عند الاستيراد)
 const onlyGame = /[?&]only=game/.test(location.search);
 if (onlyGame) setTab('game');
-if (/[?&]play=1/.test(location.search)) {
-  setTimeout(() => { const e = window.__gameEditor; if (e) { document.querySelector('.tpl[data-tpl=action]')?.click(); setTimeout(() => document.getElementById('gPlay').click(), 900); } }, 2500);
-}
 else import('./main.js').catch(e => console.error('workshop', e));
