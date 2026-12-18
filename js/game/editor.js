@@ -113,9 +113,9 @@ export class GameEditor {
     this.sun.color.set(L.color);
     const g = GROUNDS[env.ground] || GROUNDS.sand;
     this.ground.material.color.set(g);
-    this.ground.scale.set(size * 2, 1, size * 2);
+    this.ground.scale.set(size * 4, 1, size * 4);
     this.ground.position.y = -.01;
-    this.grid.scale.setScalar((size * 2) / 140);
+    this.grid.scale.setScalar((size * 4) / 140);
     this.sun.target.position.set(0, 0, 0);
   }
 
@@ -309,8 +309,7 @@ export class GameEditor {
 
     document.querySelectorAll('.tpl').forEach(b => b.onclick = async () => {
       const key = b.dataset.tpl;
-      this.cfg = cloneTemplate(key);
-      Object.assign(cfg, this.cfg);
+      Object.assign(this.cfg, cloneTemplate(key));
       this.sel = null;
       this.syncForm();
       await this.rebuild();
@@ -524,7 +523,7 @@ export class GameEditor {
     const rec = await games.get(id);
     if (!rec) return this.msg('اللعبة مش موجودة', 1);
     this.currentId = id;
-    this.cfg = rec.cfg;
+    Object.assign(this.cfg, rec.cfg);
     this.sel = null;
     this.syncForm();
     await this.rebuild();

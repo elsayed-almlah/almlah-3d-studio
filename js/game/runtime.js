@@ -136,12 +136,12 @@ export class GameRuntime {
     const gInfo = GROUNDS[env.ground] || GROUNDS.sand;
     const size = env.size || 70;
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(size * 2, size * 2, 1, 1).rotateX(-Math.PI / 2),
+      new THREE.PlaneGeometry(size * 4, size * 4, 1, 1).rotateX(-Math.PI / 2),
       new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: 0 })
     );
     ground.receiveShadow = true;
     scene.add(ground);
-    const grid = new THREE.GridHelper(size * 2, Math.round(size), 0xffffff, 0xffffff);
+    const grid = new THREE.GridHelper(size * 4, Math.round(size * 2), 0xffffff, 0xffffff);
     grid.material.opacity = .06; grid.material.transparent = true;
     grid.position.y = .01;
     scene.add(grid);
