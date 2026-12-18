@@ -24,7 +24,16 @@ export class GameEditor {
     this.playing = false;
   }
 
+  tr(msg) {
+    try {
+      this._t = (this._t || []);
+      this._t.push(msg + ' @' + Math.round(performance.now()));
+      localStorage.setItem('__trace', this._t.slice(-25).join(' | '));
+    } catch (e) { }
+  }
+
   async init() {
+    this.tr('init-start');
     const host = document.getElementById('vGame');
     this.host = host;
     const canvas = document.getElementById('gc');
@@ -51,6 +60,7 @@ export class GameEditor {
     ctl.target.set(0, 0, 0);
     this.ctl = ctl;
 
+    this.tr('renderer+scene');
     this.hemi = new THREE.HemisphereLight('#fff4de', '#20242c', 1);
     scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight('#fff4de', 2.2);
@@ -76,11 +86,18 @@ export class GameEditor {
     this.world = new THREE.Group();
     scene.add(this.world);
 
+    this.tr('lights');
     this.applyEnv();
+    this.tr('env');
     this.bindPointer();
+    this.tr('pointer');
     this.bindPanel();
+    this.bindPanel();
+    this.tr('panel');
     await this.refreshLib();
-    this.rebuild();
+    this.tr('lib');
+    await this.rebuild();
+    this.tr('rebuilt');
     this.loadList();
 
     const fit = () => {
