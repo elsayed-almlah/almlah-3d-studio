@@ -92,7 +92,7 @@ export class GameRuntime {
 
   async load() {
     const cfg = this.cfg;
-    const coarse = matchMedia('(pointer:coarse)').matches;
+    const coarse = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
     const host = this.host;
     host.innerHTML = '';
     host.style.position = host.style.position || 'relative';
@@ -365,7 +365,7 @@ export class GameRuntime {
       fire: hud.querySelector('.g-fire'),
       reload: hud.querySelector('.g-reload')
     };
-    if (!matchMedia('(pointer:coarse)').matches) this.el.touch.style.display = 'none';
+    if (!(matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search))) this.el.touch.style.display = 'none';
   }
 
   bindInput(canvas) {
@@ -622,7 +622,6 @@ export class GameRuntime {
       }
       if (e.mixer) e.mixer.update(dt);
       if (e.root.userData.wings) animateCreature(e.root, t, e.moving);
-      if (e.root.userData.floats) e.root.position.y = Math.sin(t * 1.6) * .12 + .2;
       // إبعاد الأعداء عن بعض
       for (const o of this.enemies) {
         if (o === e || o.dead) continue;
