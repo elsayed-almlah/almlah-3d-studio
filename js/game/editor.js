@@ -103,7 +103,7 @@ export class GameEditor {
   applyEnv() {
     const env = this.cfg.env;
     const L = LIGHT_PRESETS[env.light] || LIGHT_PRESETS.day;
-    this.scene.background = skyTexture(L.sky, L.fog);
+    this.scene.background = new THREE.Color(L.sky);
     const size = env.size || 70;
     const far = size * (1.6 - (env.fog || 0) * 1.15);
     this.scene.fog = new THREE.Fog(new THREE.Color(L.fog), Math.max(6, far * .25), Math.max(20, far));

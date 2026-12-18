@@ -112,7 +112,7 @@ export class GameRuntime {
     this.scene = scene;
     const env = cfg.env || {};
     const L = LIGHTS[env.light] || LIGHTS.day;
-    scene.background = skyTexture(L.sky, L.fog);
+    scene.background = new THREE.Color(L.sky);
     const fogAmt = env.fog == null ? .15 : env.fog;
     const far = (env.size || 70) * (1.6 - fogAmt * 1.15);
     scene.fog = new THREE.Fog(new THREE.Color(L.fog), Math.max(6, far * .25), Math.max(20, far));
