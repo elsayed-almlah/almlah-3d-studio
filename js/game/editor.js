@@ -10,8 +10,8 @@ import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
 const GROUNDS = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' };
 const ENEMY_COLORS = { soldier: '#c0392b', zombie: '#5f7d4a', ghost: '#8fb3ff', monster: '#7a3b8f', dragon: '#9b59b6' };
 const LIGHT_PRESETS = {
-  day: { sky: '#9ec5e8', fog: '#b9d3e8', hemi: 1.1, sun: 2.4, color: '#fff4de' },
-  dusk: { sky: '#3b2a44', fog: '#5b3f4a', hemi: .6, sun: 1.3, color: '#ffb06a' },
+  day: { sky: '#9ec5e8', fog: '#9ec5e8', hemi: 1.1, sun: 2.4, color: '#fff4de' },
+  dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, color: '#ffb06a' },
   night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, color: '#8fb3ff' }
 };
 
