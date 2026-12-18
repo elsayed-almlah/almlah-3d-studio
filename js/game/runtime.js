@@ -8,9 +8,9 @@ import { assets } from './store.js';
 export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
 
 export const WEAPONS = {
-  pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .012, auto: false, range: 90 },
-  rifle: { name: 'رشاش', dmg: 22, ammo: 30, rate: .12, reload: 1.6, spread: .028, auto: true, range: 110 },
-  shotgun: { name: 'خرطوش', dmg: 16, ammo: 6, rate: .8, reload: 2.1, spread: .09, auto: false, range: 45, pellets: 7 },
+  pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .004, auto: false, range: 90 },
+  rifle: { name: 'رشاش', dmg: 22, ammo: 30, rate: .12, reload: 1.6, spread: .006, auto: true, range: 110 },
+  shotgun: { name: 'خرطوش', dmg: 16, ammo: 6, rate: .8, reload: 2.1, spread: .045, auto: false, range: 45, pellets: 7 },
   sword: { name: 'سيف', dmg: 70, ammo: 0, rate: .55, reload: 0, spread: 0, auto: true, range: 2.8, melee: true }
 };
 
