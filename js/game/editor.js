@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { buildProp, PROP_NAMES } from './models.js';
+import { buildProp, PROP_NAMES, skyTexture } from './models.js';
 import { assets, games, newId } from './store.js';
 import { GameRuntime, WEAPONS, ENEMY_TYPES } from './runtime.js';
 import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
@@ -103,7 +103,7 @@ export class GameEditor {
   applyEnv() {
     const env = this.cfg.env;
     const L = LIGHT_PRESETS[env.light] || LIGHT_PRESETS.day;
-    this.scene.background = new THREE.Color(L.sky);
+    this.scene.background = skyTexture(L.sky, L.fog);
     const size = env.size || 70;
     const far = size * (1.6 - (env.fog || 0) * 1.15);
     this.scene.fog = new THREE.Fog(new THREE.Color(L.fog), Math.max(6, far * .25), Math.max(20, far));

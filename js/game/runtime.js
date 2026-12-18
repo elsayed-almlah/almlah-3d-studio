@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
-import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature } from './models.js';
+import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture } from './models.js';
 import { assets } from './store.js';
 
 export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
@@ -95,7 +95,6 @@ export class GameRuntime {
     const coarse = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
     const host = this.host;
     host.innerHTML = '';
-    host.style.position = host.style.position || 'relative';
 
     const canvas = document.createElement('canvas');
     canvas.className = 'game-canvas';
@@ -113,7 +112,7 @@ export class GameRuntime {
     this.scene = scene;
     const env = cfg.env || {};
     const L = LIGHTS[env.light] || LIGHTS.day;
-    scene.background = new THREE.Color(L.sky);
+    scene.background = skyTexture(L.sky, L.fog);
     const fogAmt = env.fog == null ? .15 : env.fog;
     const far = (env.size || 70) * (1.6 - fogAmt * 1.15);
     scene.fog = new THREE.Fog(new THREE.Color(L.fog), Math.max(6, far * .25), Math.max(20, far));
