@@ -372,7 +372,8 @@ export class GameRuntime {
       fire: hud.querySelector('.g-fire'),
       reload: hud.querySelector('.g-reload')
     };
-    if (!(matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search))) this.el.touch.style.display = 'none';
+    const touchMode = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
+    this.el.touch.style.display = touchMode ? 'block' : 'none';
   }
 
   bindInput(canvas) {
