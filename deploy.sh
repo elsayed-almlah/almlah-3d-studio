@@ -24,6 +24,9 @@ s = re.sub(r'"js/boot\.js"', f'"v{n}/js/boot.js"', s)
 open('index.html', 'w', encoding='utf-8').write(s)
 PY
 
+# نسخة index.html داخل مجلد الإصدار (للاختبار المباشر على /vN/)
+cp index.html "$DIR/index.html"
+
 git add -A
 git -c user.email=mnzxgh1@gmail.com -c user.name=elsayed-almlah commit -qm "deploy v$N" || true
 git push git@github.com:elsayed-almlah/almlah-3d-studio.git main
