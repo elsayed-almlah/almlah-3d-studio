@@ -177,6 +177,7 @@ export class GameRuntime {
     this.player = player;
     const p0 = cfg.player && cfg.player.pos ? cfg.player.pos : [0, size * .6];
     player.position.set(p0[0], 0, p0[1]);
+    player.rotation.y = Math.PI;
     this.playerRadius = .45;
 
     let soldier = null;
@@ -540,7 +541,7 @@ export class GameRuntime {
 
     // اتجاه الجسم
     if (len > .05) {
-      const target = Math.atan2(vx, vz);
+      const target = Math.atan2(vx, vz) + Math.PI;
       let d = target - p.rotation.y;
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
@@ -593,7 +594,7 @@ export class GameRuntime {
       }
       const dx = p.x - e.root.position.x, dz = p.z - e.root.position.z;
       const d = Math.hypot(dx, dz) || .001;
-      const yaw = Math.atan2(dx, dz);
+      const yaw = Math.atan2(dx, dz) + Math.PI;
       e.root.rotation.y = yaw;
       e.cool -= dt;
       if (d > e.range) {
