@@ -177,7 +177,7 @@ export class GameRuntime {
     this.player = player;
     const p0 = cfg.player && cfg.player.pos ? cfg.player.pos : [0, size * .6];
     player.position.set(p0[0], 0, p0[1]);
-    player.rotation.y = Math.PI;
+    player.rotation.y = 0;
     this.playerRadius = .45;
 
     let soldier = null;
@@ -232,7 +232,7 @@ export class GameRuntime {
     const camera = new THREE.PerspectiveCamera(62, 1, .1, 600);
     scene.add(camera);
     this.camera = camera;
-    this.yaw = Math.PI; this.pitch = .06;
+    this.yaw = 0; this.pitch = .06;
     this.camDist = 3.6;
 
     // أعداء
