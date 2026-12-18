@@ -555,16 +555,19 @@ export class GameEditor {
     this.msg('تم الحذف');
   }
 
-  exportHTML() {
+  async exportHTML() {
     const cfg = JSON.parse(JSON.stringify(this.cfg));
     cfg.name = (document.getElementById('gName').value || cfg.name || 'لعبة').trim();
     const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
     const playUrl = new URL('./play.js', import.meta.url).href;
+    let css = '';
+    try { css = await fetch(new URL('../../css/game.css', import.meta.url)).then(r => r.text()); } catch (e) { }
     const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${cfg.name}</title>
 <style>html,body{margin:0;height:100%;background:#050505;overflow:hidden;font-family:Tahoma,Arial,sans-serif}
-#game{position:fixed;inset:0}.boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d4af37;font-size:1.1rem}</style>
+#game{position:fixed;inset:0}.boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d4af37;font-size:1.1rem}
+${css}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}<\/script>
 </head><body><div id="game"><div class="boot">بيتحمّل…</div></div>
 <script type="module">
