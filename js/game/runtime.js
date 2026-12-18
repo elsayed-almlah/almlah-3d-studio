@@ -664,12 +664,27 @@ export class GameRuntime {
       const targets = this.enemies.filter(e => !e.dead).map(e => e.root);
       const hits = ray.intersectObjects(targets, true);
       let end = origin.clone().add(d2.clone().multiplyScalar(w.range));
+      let hit = null;
       if (hits.length) {
         end = hits[0].point.clone();
         let o = hits[0].object, ref = null;
         while (o && !ref) { ref = o.userData && o.userData.enemyRef; o = o.parent; }
-        if (ref) this.hitEnemy(ref, w.dmg);
+        hit = ref || null;
       }
+      if (!hit) {
+        // مساعدة تصويب: أقرب عدو جوه زاوية صغيرة من اتجاه الطلقة
+        let best = null, bestDot = Math.cos(THREE.MathUtils.degToRad(4.5));
+        for (const en of this.enemies) {
+          if (en.dead) continue;
+          const to = en.root.position.clone().setY(1).sub(origin);
+          const dist = to.length();
+          if (dist > w.range) continue;
+          const dot = to.normalize().dot(d2);
+          if (dot > bestDot) { bestDot = dot; best = en; }
+        }
+        if (best) { hit = best; end = best.root.position.clone().setY(1); }
+      }
+      if (hit) this.hitEnemy(hit, w.dmg);
       this.addTracer(origin.clone(), end);
     }
     if (this.state.ammo === 0) this.reload();
