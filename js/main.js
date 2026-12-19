@@ -81,14 +81,14 @@ function applyEnv() {
   ground.scale.set(600, 1, 600);
   grid.visible = showGround && !g.dunes;
   if (g.dunes) {
-    if (!dunes) { dunes = duneGround(560, 10, 4); dunes.material.userData.paint = 0; world.add(dunes); }
+    if (!dunes) { dunes = duneGround(560, 15, 4); dunes.material.userData.paint = 0; world.add(dunes); }
     dunes.visible = true;
     dunes.material.color.set(L.sky === '#05060c' ? '#8d7f63' : '#ffffff');
   } else if (dunes) dunes.visible = false;
   const s = Math.max(30, state.env.size);
   Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: s * 6 + 300 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.position.set(s * .95, s * .95, s * .55);
+  sun.position.set(s * .55, s * .95, s * .95);
   sun.target.position.set(0, 0, 0);
 }
 
@@ -353,10 +353,9 @@ async function desertScene() {
     it.obj.rotation.y = a;
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
-  await addPeople(2, 20);
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const it = await addCharacter(i === 3 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 3), walk: { radius: 4, speed: 1.1, phase: a, cx: Math.cos(a) * 6, cz: Math.sin(a) * 6 } });
+  const spots = [[0, 22], [9, 20], [-9, 20], [0, 16], [14, 24]];
+  for (let i = 0; i < spots.length; i++) {
+    const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.5, speed: 1.1, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
     it.obj.scale.setScalar(.92);
   }
   ensureDust(true);
