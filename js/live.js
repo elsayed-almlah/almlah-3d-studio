@@ -11,10 +11,11 @@ export function duneGround(size = 420, amp = 9, seed = 4) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
     const d = Math.hypot(x, z) / (size * .5);
-    const k = Math.min(1, Math.max(0, (d - .10) / .16));
+    const k = Math.min(1, Math.max(0, (d - .09) / .13));
     const crest = ridge(x / 62 + seed, 3.1, z / 62 + seed, 3);
-    const h = (crest - .42) * amp * k * 1.5
-      + (fbm(x / 13, 3, z / 13, 3) - .5) * 1.4 * k;
+    const h = (crest - .42) * amp * k * 1.6
+      + (fbm(x / 13, 3, z / 13, 3) - .5) * 2.2 * k
+      + (fbm(x / 3.5, 7, z / 3.5, 2) - .5) * .5 * k;
     p.setY(i, h);
   }
   geo.computeVertexNormals();

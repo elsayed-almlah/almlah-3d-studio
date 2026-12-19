@@ -1,8 +1,8 @@
 // إعدادات البيئة المشتركة: إضاءة وسماء وأرضية وضباب.
 export const LIGHT = {
-  day: { sky: '#a8cbe8', fog: '#c6d6de', hemi: .8, sun: 2.2, color: '#fff4de' },
-  dusk: { sky: '#4a3348', fog: '#6b4a48', hemi: .62, sun: 1.35, color: '#ffb06a' },
-  night: { sky: '#05060c', fog: '#080b16', hemi: .24, sun: .38, color: '#8fb3ff' }
+  day: { sky: '#5f9fd6', horizon: '#e6eef2', fog: '#dfe7ea', hemi: .8, sun: 2.3, color: '#fff4de' },
+  dusk: { sky: '#2c1f3a', horizon: '#c9784f', fog: '#8a5a4a', hemi: .62, sun: 1.4, color: '#ffb06a' },
+  night: { sky: '#04050b', horizon: '#141a2c', fog: '#0a0e1a', hemi: .24, sun: .4, color: '#8fb3ff' }
 };
 
 export const GROUND = {

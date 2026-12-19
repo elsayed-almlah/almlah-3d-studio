@@ -12,7 +12,7 @@ import { pbr } from './engine/pbr.js';
 import { initTree } from './tree.js';
 import { textToGLB, imagesToGLB, parseBatchPrompts } from './ai.js';
 import { saveBlob, projects, migrate } from './io.js';
-import { buildProp, PROP_NAMES, animateCreature } from './game/models.js';
+import { buildProp, PROP_NAMES, animateCreature, skyTexture } from './game/models.js';
 import { rbox } from './engine/kit.js';
 import { assets, newId } from './game/store.js';
 import { route, CHAR_NAMES } from './router.js';
@@ -70,8 +70,13 @@ new ResizeObserver(fit).observe($('main')); fit();
 // ---------- البيئة ----------
 function applyEnv() {
   const L = LIGHT[state.env.light] || LIGHT.day;
-  scene.background = new THREE.Color(L.sky);
-  const far = Math.max(30, state.env.size * (1.7 - state.env.fog * 1.2));
+  const skyKey = state.env.light + '|' + L.sky + '|' + L.horizon;
+  if (!applyEnv._sky || applyEnv._skyKey !== skyKey) {
+    applyEnv._sky = skyTexture(L.sky, L.horizon);
+    applyEnv._skyKey = skyKey;
+  }
+  scene.background = applyEnv._sky;
+  const far = Math.max(60, state.env.size * (2.2 - state.env.fog * 1.4));
   scene.fog = new THREE.Fog(new THREE.Color(L.fog), Math.max(8, far * .3), far);
   hemi.intensity = L.hemi; hemi.color.set(L.color);
   sun.intensity = L.sun; sun.color.set(L.color);
@@ -82,7 +87,7 @@ function applyEnv() {
   ground.scale.set(600, 1, 600);
   grid.visible = showGround && !g.dunes;
   if (g.dunes) {
-    if (!dunes) { dunes = duneGround(560, 26, 4); dunes.material.userData.paint = 0; world.add(dunes); }
+    if (!dunes) { dunes = duneGround(560, 34, 4); dunes.material.userData.paint = 0; world.add(dunes); }
     dunes.visible = true;
     dunes.material.color.set(L.sky === '#05060c' ? '#8d7f63' : '#ffffff');
   } else if (dunes) dunes.visible = false;
