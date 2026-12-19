@@ -6,13 +6,13 @@ const paintM=(m,c)=>{pn(m);if(c)m.color.set(c);return m};
 const glassM=()=>new T.MeshPhysicalMaterial({color:'#9cc3e2',metalness:.1,roughness:.05,transparent:true,opacity:.45});
 export function house(p={},q=1){const f=p.floors||2,w=12,d=9,fh=3.2,h=f*fh,t=.25,g=new T.Group(),y0=h/2+.3;g.name='منزل';
  const holes=(n,W,door)=>{const a=[];for(let i=0;i<f;i++)for(let j=0;j<n;j++){if(door&&i===0&&j===(n>>1))continue;a.push([-W/2+(j+.5)*W/n,-h/2+i*fh+fh*.55,1.3,1.4])}if(door)a.push([0,-h/2+1.1,1.1,2.2]);return a};
- const sides=[[w,3,1,0,d/2,0],[w,3,0,Math.PI,-d/2,0],[d,2,0,Math.PI/2,0,w/2],[d,2,0,-Math.PI/2,0,-w/2]],walls=[],gl=[],fr=[];
+ const sides=[[w,3,1,0,d/2,0],[w,3,0,Math.PI,-d/2,0],[d,2,0,Math.PI/2,0,w/2],[d,2,0,-Math.PI/2,0,-w/2]],walls=[],gl=[],fr=[],sills=[];
  for(const[W,n,door,ry,zz,xx]of sides){const H=holes(n,W,door),sx=ry===0?0:ry===Math.PI?0:xx,sz=ry===0||ry===Math.PI?zz:0;
   walls.push(put(panel(W,h,t,H),[0,0],ry,sx,y0,sz));
-  for(const[cx,cy,hw,hh]of H){if(door&&hh>2)continue;gl.push(put(new T.PlaneGeometry(hw,hh),[cx,cy],ry,sx,y0,sz));fr.push(put(panel(hw+.12,hh+.12,.1,[[0,0,hw-.04,hh-.04]]),[cx,cy],ry,sx,y0,sz))}}
+  for(const[cx,cy,hw,hh]of H){if(door&&hh>2)continue;gl.push(put(new T.PlaneGeometry(hw,hh),[cx,cy],ry,sx,y0,sz));fr.push(put(panel(hw+.16,hh+.16,.12,[[0,0,hw-.04,hh-.04]]),[cx,cy],ry,sx,y0,sz));const sl=put(rbox(hw+.34,.12,.26,.02),[cx,cy-hh/2-.06],ry,sx,y0,sz);sills.push(sl)}}
  g.add(part(merged(walls),paintM(pbr('plaster',4),p.color),'جدران'),part(merged(gl),glassM(),'زجاج'),part(merged(fr),pbr('wood',1),'إطارات'));
- g.add(part(rbox(w+.8,.3,d+.8,.05),pbr('concrete',3),'أساس',0,.15,0));for(let i=1;i<f;i++)g.add(part(rbox(w+.1,.25,d+.1,.03),pbr('concrete',2),'سقف الطابق',0,.3+i*fh,0));
- g.add(part(poly([[-w/2-.6,0],[w/2+.6,0],[0,2.6]],d+1.2,.04),pbr('brick',4),'سقف جملوني',0,h+.3,0));
+ g.add(part(rbox(w+.9,.55,d+.9,.06),pbr('concrete',3),'أساس حجري',0,.27,0));g.add(part(rbox(w+.35,.22,d+.35,.04),pbr('concrete',2),'كورنيش',0,h+.19,0));for(let i=1;i<f;i++)g.add(part(rbox(w+.1,.25,d+.1,.03),pbr('concrete',2),'سقف الطابق',0,.3+i*fh,0));
+ g.add(part(poly([[-w/2-1,0],[w/2+1,0],[0,3.4]],d+1.6,.06),pbr('brick',5),'سقف جملوني',0,h+.3,0));g.add(part(rbox(w+2.2,.18,.34,.03),pbr('wood',2),'حافة السقف',0,h+.3,d/2+.8));g.add(part(rbox(.5,.22,d+1.7,.04),pbr('brick',3),'قمة السقف',0,h+3.6,0));
  g.add(part(rbox(1,2.1,.08,.02),pbr('wood',1),'ضلفة الباب',0,1.35,d/2-.05),part(rbox(2.4,.2,1.1,.04),pbr('concrete',1),'درج',0,.4,d/2+.6),part(rbox(.9,2.8,.9,.04),pbr('brick',1),'مدخنة',w*.3,h+1.8,-d*.15));
  if(f>1){g.add(part(rbox(3,.15,1.2,.03),pbr('concrete',1),'شرفة',-w*.25,.3+fh,d/2+.6));for(let i=0;i<=6;i++)g.add(part(new T.CapsuleGeometry(.02,1,2,6),pbr('metal',1),'درابزين',-w*.25-1.4+i*.47,.3+fh+.6,d/2+1.15))}return g}
 export function building(p={},q=1){const f=p.floors||20,fh=3.6,g=new T.Group();g.name='برج';const col=p.color||'#7ea0bd',gm=paintM(new T.MeshPhysicalMaterial({color:col,metalness:.85,roughness:.08}),null),sl=pbr('concrete',2),mu=pbr('metal',1);
