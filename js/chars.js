@@ -470,6 +470,53 @@ async function loadClipLibrary() {
   return out;
 }
 
+// خَبز إعادة استهداف بالفرق المحلي عن وضع الراحة (أدق من retargetClip لما محاور العظام تختلف)
+function bakeRetarget(tsk, srcSkinned, clip, fps = 24) {
+  const byName = new Map();
+  for (const b of srcSkinned.skeleton.bones) byName.set(b.name, b);
+  const pairs = [];
+  for (const tb of tsk.skeleton.bones) {
+    let sb = null;
+    for (const c of [tb.name, 'mixamorig' + tb.name, 'mixamorig:' + tb.name, 'mixamorig_' + tb.name]) { sb = byName.get(c); if (sb) break; }
+    if (sb) pairs.push([tb, sb]);
+  }
+  if (pairs.length < 10) throw new Error('مفيش عظام متطابقة كفاية');
+  const mixer = new THREE.AnimationMixer(srcSkinned);
+  const act = mixer.clipAction(clip);
+  act.reset().play();
+  mixer.update(0);
+  srcSkinned.updateMatrixWorld(true);
+  const srcRestQ = pairs.map(([, sb]) => sb.quaternion.clone());
+  const tgtRestQ = pairs.map(([tb]) => tb.quaternion.clone());
+  const hipK = pairs.findIndex(([tb]) => /Hips$/i.test(tb.name));
+  const srcHipRest = hipK >= 0 ? pairs[hipK][1].position.clone() : null;
+  const tgtHipRest = hipK >= 0 ? pairs[hipK][0].position.clone() : null;
+  const frames = Math.max(2, Math.round(clip.duration * fps));
+  const times = [], rot = pairs.map(() => []), hip = [];
+  const qd = new THREE.Quaternion(), qo = new THREE.Quaternion(), dv = new THREE.Vector3();
+  for (let i = 0; i <= frames; i++) {
+    const t = (i / frames) * clip.duration;
+    mixer.setTime(t);
+    srcSkinned.updateMatrixWorld(true);
+    times.push(t);
+    for (let k = 0; k < pairs.length; k++) {
+      const sb = pairs[k][1];
+      qd.copy(srcRestQ[k]).invert().multiply(sb.quaternion);
+      qo.copy(tgtRestQ[k]).multiply(qd);
+      rot[k].push(qo.x, qo.y, qo.z, qo.w);
+    }
+    if (hipK >= 0) {
+      dv.copy(pairs[hipK][1].position).sub(srcHipRest);
+      hip.push(tgtHipRest.x, tgtHipRest.y + dv.y * 0.9, tgtHipRest.z);
+    }
+  }
+  act.stop();
+  const tracks = [];
+  pairs.forEach(([tb], k) => tracks.push(new THREE.QuaternionKeyframeTrack(tb.name + '.quaternion', times, rot[k])));
+  if (hipK >= 0) tracks.push(new THREE.VectorKeyframeTrack(pairs[hipK][0].name + '.position', times, hip));
+  return new THREE.AnimationClip(clip.name + '_bake', clip.duration, tracks);
+}
+
 // إعادة استهداف حقيقية: أنيميشن ميكسامو → هيكل RPM (مع خريطة أسماء بادئة مرنة)
 function retargetFor(tsk, ssk, clip) {
   const have = new Set(ssk.skeleton.bones.map(b => b.name));
@@ -512,7 +559,7 @@ export async function makeCivilian(sex = 'm') {
       if (!_rtCache[k]) {
         const ssk = _clipSrcOf && _clipSrcOf[k];
         if (!ssk) continue;
-        _rtCache[k] = inPlace(retargetFor(tsk, ssk, lib[k]));
+        _rtCache[k] = bakeRetarget(tsk, ssk, lib[k]);
       }
       acts[k] = mixer.clipAction(_rtCache[k]);
     } catch (e) { }
