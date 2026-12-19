@@ -406,6 +406,15 @@ export async function makePerson({ tint = null, kind = 'm' } = {}) {
   play('Idle');
   mixer.update(0.05);
   fitPerson(obj);
+  try {
+    const b = obj.userData.box;
+    if (b && (b.h > 2.6 || b.h < 1.2)) {
+      const k = 1.72 / b.h;
+      obj.scale.multiplyScalar(k);
+      obj.position.y *= k;
+      fitPerson(obj);
+    }
+  } catch (e) {}
   obj.userData.isPerson = true;
   obj.userData.animMode = mode;
   return { obj, kind: 'person', mixer, acts, play, mode, clips: Object.keys(acts) };
