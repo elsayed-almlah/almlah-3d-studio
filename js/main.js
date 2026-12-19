@@ -217,7 +217,13 @@ function framePerson() {
   const t = list[0];
   const person = isPerson(t);
   const box = person ? null : new THREE.Box3().setFromObject(t.obj);
-  const c = person ? t.obj.getWorldPosition(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
+  let c;
+  if (person) {
+    c = null;
+    t.obj.traverse(n => { if (!c && n.isSkinnedMesh) c = n.getWorldPosition(new THREE.Vector3()); });
+    if (!c) t.obj.traverse(n => { if (!c && n.isMesh) c = n.getWorldPosition(new THREE.Vector3()); });
+    if (!c) c = t.obj.getWorldPosition(new THREE.Vector3());
+  } else c = box.getCenter(new THREE.Vector3());
   const sz = box ? box.getSize(new THREE.Vector3()) : new THREE.Vector3(1, 2.7, 1);
   if (person) c.y += 1.3;
   const h = Math.max(.4, sz.y), w = Math.max(sz.x, sz.z, .4);
