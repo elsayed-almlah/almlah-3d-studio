@@ -17,7 +17,7 @@ import { assets, newId } from './game/store.js';
 import { route, CHAR_NAMES } from './router.js';
 import { LIGHT, GROUND } from './env.js';
 import { makeCharacter, makeWalker, updateWalker } from './chars.js';
-import { duneGround, dustField, updateDust, shrub } from './live.js';
+import { duneGround, dustField, updateDust, shrub, palm } from './live.js';
 import { GameRuntime } from './game/runtime.js';
 import { exportGameHTML } from './game/export.js';
 
@@ -88,7 +88,7 @@ function applyEnv() {
   const s = Math.max(30, state.env.size);
   Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: s * 6 + 300 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.position.set(s * .8, s * 1.5, s * .6);
+  sun.position.set(s * .95, s * .95, s * .55);
   sun.target.position.set(0, 0, 0);
 }
 
@@ -195,7 +195,7 @@ function frame() {
   const c = empty ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
   const m = Math.max(size.x, size.y, size.z, 3), d = m * 1.25 + 6;
   ctl.target.set(c.x, Math.max(.6, c.y * .5), c.z);
-  cam.position.set(c.x + d * .75, c.y + d * .55, c.z + d * .95);
+  cam.position.set(c.x + d * .5, c.y + d * .32, c.z + d * 1.05);
   ctl.maxDistance = d * 8; ctl.update();
 }
 
@@ -348,12 +348,17 @@ async function desertScene() {
   }
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2 + .15, r = 7 + (i % 3) * 3;
-    const it = addEngine('nature.tree', { height: 6 + (i % 3), seed: i + 5 }, 'نخلة');
+    const it = addItem(palm(6 + (i % 3)), 'نخلة', { kind: 'model' });
     it.obj.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    it.obj.rotation.y = a;
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
-  await addPeople(4, 22);
-  await addPeople(2, 8);
+  await addPeople(2, 20);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const it = await addCharacter(i === 3 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 3), walk: { radius: 4, speed: 1.1, phase: a, cx: Math.cos(a) * 6, cz: Math.sin(a) * 6 } });
+    it.obj.scale.setScalar(.92);
+  }
   ensureDust(true);
   state.items.forEach(it => { it.rad = null; });
   frame(); refresh();

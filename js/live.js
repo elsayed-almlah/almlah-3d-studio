@@ -11,7 +11,7 @@ export function duneGround(size = 420, amp = 9, seed = 4) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
     const d = Math.hypot(x, z) / (size * .5);
-    const k = Math.min(1, Math.max(0, (d - .07) / .38));
+    const k = Math.min(1, Math.max(0, (d - .05) / .30));
     const h = (fbm(x / 46 + seed, 0, z / 46 + seed, 4) - .45) * amp * k
       + (fbm(x / 11, 3, z / 11, 3) - .5) * .55 * k;
     p.setY(i, h);
@@ -72,5 +72,45 @@ export function shrub(size = 1.2) {
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.position.y = size * .4;
   g.add(mesh);
+  return g;
+}
+
+// نخلة صحراوية: جذع منحني بحلقات + سعف
+export function palm(height = 7) {
+  const g = new THREE.Group();
+  g.name = 'نخلة';
+  const trunkPts = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    trunkPts.push([0.16 - t * 0.05, t * height]);
+  }
+  const trunk = new THREE.LatheGeometry(trunkPts.map(p => new THREE.Vector2(p[0], p[1])), 10);
+  const tm = pbr('wood', 2);
+  tm.color = new THREE.Color('#8a6a44');
+  const t = new THREE.Mesh(trunk, tm);
+  t.castShadow = t.receiveShadow = true;
+  t.position.set(0, 0, 0);
+  g.add(t);
+  const lm = new THREE.MeshStandardMaterial({ color: '#3f7a34', roughness: .85, side: THREE.DoubleSide });
+  const fronds = [];
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.quadraticCurveTo(1.6, .55, 3.1, -.25);
+    shape.quadraticCurveTo(1.6, -.15, 0, -.32);
+    const geo = new THREE.ShapeGeometry(shape, 6);
+    geo.rotateX(-Math.PI / 2);
+    geo.rotateZ(-.35);
+    const f = new THREE.Mesh(geo, lm);
+    f.castShadow = true;
+    f.rotation.y = a;
+    f.position.set(Math.cos(a) * .1, height, Math.sin(a) * .1);
+    fronds.push(f);
+  }
+  const crown = new THREE.Group();
+  crown.add(...fronds);
+  g.add(crown);
+  g.userData.crown = crown;
   return g;
 }

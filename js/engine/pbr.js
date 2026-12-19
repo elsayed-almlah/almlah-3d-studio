@@ -6,7 +6,7 @@ const vn=(x,y,s,P)=>{const xi=Math.floor(x),yi=Math.floor(y),u=x-xi,v=y-yi,m=i=>
 const fb=(x,y,s,F)=>{let t=0,f=F,m=.5;for(let i=0;i<4;i++){t+=vn(x*f,y*f,s,f)*m;f*=2;m*=.5}return t/.9375};
 const RC={asphalt:{c:[48,48,52],v:.35,F:16,r:.92,b:2},concrete:{c:[160,158,152],v:.25,F:8,r:.88,b:1.5},plaster:{c:[235,230,218],v:.1,F:12,r:.9,b:.8},
  grass:{c:[70,120,48],v:.5,F:24,r:.95,b:2.5},rock:{c:[120,115,108],v:.5,F:6,r:.9,b:5,ridge:1},wood:{c:[110,76,46],v:.35,F:4,r:.7,b:2,stripe:1},
- metal:{c:[190,194,198],v:.08,F:3,r:.3,b:.3,metal:1,brush:1},water:{c:[22,90,125],v:.6,F:10,r:.08,b:3},brick:{c:[150,70,52],v:.3,F:8,r:.85,b:3,brick:1},sand:{c:[214,196,150],v:.22,F:7,r:.96,b:1.6,ripple:1}};
+ metal:{c:[190,194,198],v:.08,F:3,r:.3,b:.3,metal:1,brush:1},water:{c:[22,90,125],v:.6,F:10,r:.08,b:3},brick:{c:[150,70,52],v:.3,F:8,r:.85,b:3,brick:1},sand:{c:[203,175,124],v:.22,F:7,r:.96,b:1.6,ripple:1}};
 export const KINDS=Object.keys(RC);
 const cvs=new Map(),N=256;
 function gen(k){if(cvs.has(k))return cvs.get(k);const R=RC[k],mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c},A=mk(),Nm=mk(),Rg=mk();
