@@ -202,6 +202,64 @@ async function makeCivil({ tint = null } = {}) {
 }
 
 
+// مشية إجرائية على عظام Quaternius: تحريك الورك/الركبة/الكتف حوالين محور الجسم الجانبي
+// (المحور بيتحسب لكل عظمة في إطارها هي، عشان يشتغل مهما كان اتجاه الريج)
+function makeGait(obj) {
+  const bones = {};
+  obj.traverse(o => { if (o.isBone) bones[o.name] = o; });
+  const B = (...n) => { for (const x of n) if (bones[x]) return bones[x]; return null; };
+  const rig = {
+    hips: B('Hips', 'pelvis'),
+    legL: B('UpperLegL', 'thigh_l'), legR: B('UpperLegR', 'thigh_r'),
+    kneeL: B('LowerLegL', 'calf_l'), kneeR: B('LowerLegR', 'calf_r'),
+    footL: B('FootL', 'foot_l'), footR: B('FootR', 'foot_r'),
+    armL: B('UpperArmL', 'upperarm_l'), armR: B('UpperArmR', 'upperarm_r'),
+    elbowL: B('LowerArmL', 'lowerarm_l'), elbowR: B('LowerArmR', 'lowerarm_r'),
+    spine: B('Chest', 'spine_03'), head: B('Head')
+  };
+  obj.updateMatrixWorld(true);
+  const objQ = new THREE.Quaternion(); obj.getWorldQuaternion(objQ);
+  const rightW = new THREE.Vector3(1, 0, 0).applyQuaternion(objQ).normalize();
+  const rest = {}, axis = {}, hipsY = {};
+  const wq = new THREE.Quaternion();
+  for (const k in rig) {
+    const b = rig[k]; if (!b) continue;
+    rest[k] = b.quaternion.clone();
+    b.getWorldQuaternion(wq);
+    axis[k] = rightW.clone().applyQuaternion(wq.clone().invert()).normalize();
+    if (k === 'hips') hipsY[k] = b.position.y;
+  }
+  let t = 0, speed = 0;
+  const q = new THREE.Quaternion();
+  const set = (k, ang) => { const b = rig[k]; if (!b || !axis[k]) return; q.setFromAxisAngle(axis[k], ang); b.quaternion.copy(rest[k]).multiply(q); };
+  return {
+    setSpeed(v) { speed = v ? 1 : 0; },
+    play(name) { speed = /walk|run/i.test(name) ? 1 : 0; return { name }; },
+    update(dt) {
+      const moving = speed > 0;
+      const rate = moving ? 3.1 : 0.55;
+      t += dt * rate;
+      const a = Math.sin(t), c = Math.cos(t);
+      const amp = moving ? .5 : .035;
+      set('legL', a * amp);
+      set('legR', -a * amp);
+      set('kneeL', Math.max(0, -c) * amp * 1.15);
+      set('kneeR', Math.max(0, c) * amp * 1.15);
+      set('footL', -Math.max(0, -a) * amp * .35);
+      set('footR', -Math.max(0, a) * amp * .35);
+      set('armL', -a * amp * .78);
+      set('armR', a * amp * .78);
+      set('elbowL', Math.max(0, a) * (moving ? .32 : .06));
+      set('elbowR', Math.max(0, -a) * (moving ? .32 : .06));
+      set('spine', (moving ? .04 : 0) + Math.sin(t * 2) * (moving ? .015 : .006));
+      if (rig.hips) {
+        rig.hips.position.y = hipsY.hips + (moving ? Math.abs(c) * .028 : Math.sin(t) * .004);
+        set('hips', (moving ? Math.sin(t * 2) * .03 : 0));
+      }
+    }
+  };
+}
+
 // إنسان بلبس مدني عادي (Quaternius Modular Men/Women, CC0) + أنيميشن Quaternius UAL2
 // (المشي/الوقوف اتحوّلوا لمسارات على نفس الريج وبنفس أسماء العظام)
 async function makeCasual({ tint = null, sex = 'm' } = {}) {
@@ -223,29 +281,12 @@ async function makeCasual({ tint = null, sex = 'm' } = {}) {
   const h0 = Math.max(.5, b0.max.y - b0.min.y);
   if (Math.abs(h0 - 1.74) > .06) { obj.scale.multiplyScalar(1.74 / h0); obj.updateMatrixWorld(true); }
 
-  const mixer = new THREE.AnimationMixer(obj);
-  const acts = {};
-  for (const k of Object.keys(anims)) {
-    try { acts[k] = mixer.clipAction(THREE.AnimationClip.parse(anims[k])); } catch (e) { }
-  }
-  if (!acts.Walk) throw new Error('أنيميشن المشي مش متاح');
-  const ok = moves(mixer, acts.Walk);
-  const play = name => {
-    const a = acts[name] || acts[ALIAS_W[name]] || acts.Walk;
-    if (!a) return null;
-    if (a === cur) return a;
-    if (cur) cur.fadeOut(.22);
-    a.reset().fadeIn(.22).play();
-    cur = a;
-    return a;
-  };
-  let cur = null;
-  play('Idle');
-  mixer.update(.05);
+  const gait = makeGait(obj);
+  gait.setSpeed(0);
   fitPerson(obj);
   obj.userData.isPerson = true;
-  obj.userData.animMode = ok ? 'casual-retarget' : 'casual-static';
-  return { obj, kind: 'person', mixer, acts, play, mode: obj.userData.animMode, clips: Object.keys(acts) };
+  obj.userData.animMode = 'gait';
+  return { obj, kind: 'person', mixer: { update: dt => gait.update(dt) }, acts: {}, play: gait.play, mode: 'gait', clips: ['Walk', 'Idle'] };
 }
 const ALIAS_W = { walk: 'Walk', walking: 'Walk', run: 'Walk', idle: 'Idle', stand: 'Idle' };
 
