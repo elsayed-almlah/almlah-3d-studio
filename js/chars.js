@@ -220,18 +220,28 @@ function makeGait(obj) {
   obj.updateMatrixWorld(true);
   const objQ = new THREE.Quaternion(); obj.getWorldQuaternion(objQ);
   const rightW = new THREE.Vector3(1, 0, 0).applyQuaternion(objQ).normalize();
-  const rest = {}, axis = {}, hipsY = {};
+  const fwdW = new THREE.Vector3(0, 0, 1).applyQuaternion(objQ).normalize();
+  const rest = {}, axis = {}, axisF = {}, hipsY = {};
   const wq = new THREE.Quaternion();
   for (const k in rig) {
     const b = rig[k]; if (!b) continue;
     rest[k] = b.quaternion.clone();
     b.getWorldQuaternion(wq);
-    axis[k] = rightW.clone().applyQuaternion(wq.clone().invert()).normalize();
+    const iq = wq.clone().invert();
+    axis[k] = rightW.clone().applyQuaternion(iq).normalize();
+    axisF[k] = fwdW.clone().applyQuaternion(iq).normalize();
     if (k === 'hips') hipsY[k] = b.position.y;
   }
   let t = 0, speed = 0;
-  const q = new THREE.Quaternion();
+  const q = new THREE.Quaternion(), q2 = new THREE.Quaternion();
   const set = (k, ang) => { const b = rig[k]; if (!b || !axis[k]) return; q.setFromAxisAngle(axis[k], ang); b.quaternion.copy(rest[k]).multiply(q); };
+  // الذراع: تنزيل حوالين محور الأمام + مرجحة حوالين محور الجانب
+  const setArm = (k, droop, swing) => {
+    const b = rig[k]; if (!b || !axisF[k]) return;
+    q.setFromAxisAngle(axisF[k], droop);
+    q2.setFromAxisAngle(axis[k], swing);
+    b.quaternion.copy(rest[k]).multiply(q).multiply(q2);
+  };
   return {
     setSpeed(v) { speed = v ? 1 : 0; },
     play(name) { speed = /walk|run/i.test(name) ? 1 : 0; return { name }; },
@@ -247,10 +257,11 @@ function makeGait(obj) {
       set('kneeR', Math.max(0, c) * amp * 1.15);
       set('footL', -Math.max(0, -a) * amp * .35);
       set('footR', -Math.max(0, a) * amp * .35);
-      set('armL', -a * amp * .78);
-      set('armR', a * amp * .78);
-      set('elbowL', Math.max(0, a) * (moving ? .32 : .06));
-      set('elbowR', Math.max(0, -a) * (moving ? .32 : .06));
+      const droop = 1.24;
+      setArm('armL', droop, -a * amp * .62);
+      setArm('armR', -droop, a * amp * .62);
+      set('elbowL', Math.max(0, a) * (moving ? .34 : .1));
+      set('elbowR', Math.max(0, -a) * (moving ? .34 : .1));
       set('spine', (moving ? .04 : 0) + Math.sin(t * 2) * (moving ? .015 : .006));
       if (rig.hips) {
         rig.hips.position.y = hipsY.hips + (moving ? Math.abs(c) * .028 : Math.sin(t) * .004);

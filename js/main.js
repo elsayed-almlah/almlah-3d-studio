@@ -129,6 +129,7 @@ function placeFree(it) {
 
 function seatItem(it) {
   it.obj.updateMatrixWorld(true);
+  if (it.obj.userData && it.obj.userData.isPerson) return; // الشخص بيتظبط على الأرض في fitPerson بقياس السكيننج
   const box = new THREE.Box3().setFromObject(it.obj);
   if (!isFinite(box.min.y)) return;
   it.obj.position.y -= box.min.y;
