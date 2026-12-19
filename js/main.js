@@ -19,6 +19,7 @@ import { route, CHAR_NAMES } from './router.js';
 import { LIGHT, GROUND } from './env.js';
 import { makeCharacter, makeWalker, updateWalker, makePerson } from './chars.js';
 import { duneGround, dustField, updateDust, shrub, palm } from './live.js';
+import { chimneySmoke, laundryLine, palmSway } from './life.js';
 import { GameRuntime } from './game/runtime.js';
 import { exportGameHTML } from './game/export.js';
 
@@ -348,6 +349,8 @@ R.setAnimationLoop(() => {
   if (document.body.dataset.tab === 'game' || state.playing) return;
   const dt = Math.min(.05, clock.getDelta());
   if (state.live) {
+    const sa = performance.now() / 1000 * 0.012;
+    sun.position.set(Math.cos(sa) * 42, 32, Math.sin(sa) * 42);
     for (const it of state.items) {
       if (it.anim && it.anim.mixer) it.anim.mixer.update(dt);
       if (it.walk) {
@@ -472,6 +475,7 @@ async function desertScene() {
     const it = addItem(palm(6 + (i % 3)), 'نخلة', { kind: 'model' });
     it.obj.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
     it.obj.rotation.y = a;
+    palmSway(it.obj);
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
   const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11]];
@@ -494,6 +498,29 @@ async function desertScene() {
     const b = new THREE.Box3().setFromObject(it.obj), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
     return { x: c.x, z: c.z, rx: sz.x / 2 + .45, rz: sz.z / 2 + .45 };
   });
+  // حياة القرية: دخان من المداخن + حبل هدوم
+  const houses = state.items.filter(it => /^بيت/.test(it.name || ''));
+  houses.forEach((h, i) => {
+    if (i > 2) return;
+    const b = new THREE.Box3().setFromObject(h.obj);
+    const c = b.getCenter(new THREE.Vector3());
+    const top = b.max.y - 0.35;
+    const sm = chimneySmoke(c.x, c.z, top, { count: 8 });
+    sm.userData.isLife = true;
+    scene.add(sm);
+    state.items.push({ obj: sm, name: 'دخان', kind: 'prop', rad: null });
+  });
+  if (houses.length >= 2) {
+    const b1 = new THREE.Box3().setFromObject(houses[0].obj);
+    const b2 = new THREE.Box3().setFromObject(houses[1].obj);
+    const c1 = b1.getCenter(new THREE.Vector3()), c2 = b2.getCenter(new THREE.Vector3());
+    const dirv = new THREE.Vector3().subVectors(c2, c1).normalize();
+    const p1 = c1.clone().addScaledVector(dirv, 7.5), p2 = c2.clone().addScaledVector(dirv, -7.5);
+    const line = laundryLine(p1.x, p1.z, p2.x, p2.z, 2.8);
+    line.userData.isLife = true;
+    scene.add(line);
+    state.items.push({ obj: line, name: 'حبل هدوم', kind: 'prop', rad: null });
+  }
   ensureDust(true);
   state.items.forEach(it => { it.rad = null; });
   frame(); refresh();
