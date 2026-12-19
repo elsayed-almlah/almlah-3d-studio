@@ -81,14 +81,14 @@ function applyEnv() {
   ground.scale.set(600, 1, 600);
   grid.visible = showGround && !g.dunes;
   if (g.dunes) {
-    if (!dunes) { dunes = duneGround(560, 15, 4); dunes.material.userData.paint = 0; world.add(dunes); }
+    if (!dunes) { dunes = duneGround(560, 26, 4); dunes.material.userData.paint = 0; world.add(dunes); }
     dunes.visible = true;
     dunes.material.color.set(L.sky === '#05060c' ? '#8d7f63' : '#ffffff');
   } else if (dunes) dunes.visible = false;
   const s = Math.max(30, state.env.size);
   Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: s * 6 + 300 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.position.set(s * .55, s * .95, s * .95);
+  sun.position.set(s * .45, s * .9, -s * .85);
   sun.target.position.set(0, 0, 0);
 }
 

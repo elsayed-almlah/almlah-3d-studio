@@ -11,7 +11,7 @@ export function duneGround(size = 420, amp = 9, seed = 4) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
     const d = Math.hypot(x, z) / (size * .5);
-    const k = Math.min(1, Math.max(0, (d - .05) / .30));
+    const k = Math.min(1, Math.max(0, (d - .02) / .22));
     const h = (fbm(x / 46 + seed, 0, z / 46 + seed, 4) - .45) * amp * k
       + (fbm(x / 11, 3, z / 11, 3) - .5) * .55 * k;
     p.setY(i, h);
