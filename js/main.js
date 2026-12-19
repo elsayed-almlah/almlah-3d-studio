@@ -249,11 +249,12 @@ function framePerson() {
     const sz = box.getSize(new THREE.Vector3());
     h = Math.max(.4, sz.y); w = Math.max(sz.x, sz.z, .4);
   }
-  const target = c.clone();
+  const groundY = person ? (t.obj.userData.box ? c.y - h / 2 : 0) : 0;
+  const target = person ? new THREE.Vector3(c.x, groundY + h * .55, c.z) : c.clone();
 
   const ray = new THREE.Raycaster();
   const dirs = [[0, 1], [.8, .8], [-.8, .8], [1, .1], [-1, .1], [0, -1]];
-  const dists = person ? [Math.max(5.0, h * 2.2), Math.max(4.2, h * 1.8)] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
+  const dists = person ? [Math.max(3.2, h * 1.9), Math.max(4.2, h * 2.5), Math.max(5.4, h * 3.2)] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
   const clearFrom = pos => {
     const dir = target.clone().sub(pos), len = dir.length();
     ray.set(pos, dir.normalize()); ray.far = Math.max(.2, len - .4); ray.near = 0;
@@ -279,7 +280,7 @@ function framePerson() {
   for (const d of dists) {
     for (const [dx, dz] of dirs) {
       for (const hf of heights) {
-        const pos = new THREE.Vector3(c.x + dx * d, c.y + (person ? h * hf : Math.max(2.5, h * hf)), c.z + dz * d);
+        const pos = new THREE.Vector3(c.x + dx * d, person ? groundY + 1.55 : c.y + Math.max(2.5, h * hf), c.z + dz * d);
         if (clearFrom(pos)) { camPos = pos; break; }
       }
       if (camPos) break;
@@ -298,8 +299,8 @@ function framePerson() {
 
 function info() {
   const t = selItem();
-  const box = new THREE.Box3().setFromObject(t ? t.obj : root);
-  const s = box.getSize(new THREE.Vector3());
+  const ub = t && t.obj && t.obj.userData && t.obj.userData.box;
+  const s = (ub && ub.w) ? new THREE.Vector3(ub.w, ub.h, ub.d) : new THREE.Box3().setFromObject(t ? t.obj : root).getSize(new THREE.Vector3());
   let tri = 0;
   (t ? t.obj : root).traverse(m => { if (m.isMesh) { const g = m.geometry; tri += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
   const n = state.items.length;
@@ -474,7 +475,7 @@ async function desertScene() {
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
   const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11]];
   const tints = [null, null, null, null, null];
-  const kinds = ['civil', 'civil', 'civil', 'civil', 'civil'];
+  const kinds = ['m', 'w', 'm', 'w', 'm'];
   for (let i = 0; i < spots.length; i++) {
     try {
       const p = await makePerson({ tint: tints[i % tints.length], kind: kinds[i % kinds.length] });

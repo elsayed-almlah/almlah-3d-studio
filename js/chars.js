@@ -143,6 +143,16 @@ const MODELS = {
   civil: new URL('../assets/people/cesiumman.glb', import.meta.url).href
 };
 const CLIP_SRC = new URL('../assets/people/soldier.glb', import.meta.url).href;
+const CASUAL_URLS = {
+  m: new URL('../assets/people/casual_m.glb', import.meta.url).href,
+  w: new URL('../assets/people/casual_w.glb', import.meta.url).href
+};
+const ANIMS_URL = new URL('../assets/people/anims.json', import.meta.url).href;
+let _anims = null;
+function loadAnims() {
+  if (!_anims) { _anims = fetch(ANIMS_URL).then(r => r.json()); _anims.catch(() => { _anims = null; }); }
+  return _anims;
+}
 
 const loadGLB = url => new Promise((res, rej) => {
   const to = setTimeout(() => rej(new Error('تحميل الموديل أخد وقت طويل')), 30000);
@@ -192,6 +202,53 @@ async function makeCivil({ tint = null } = {}) {
 }
 
 
+// إنسان بلبس مدني عادي (Quaternius Modular Men/Women, CC0) + أنيميشن Quaternius UAL2
+// (المشي/الوقوف اتحوّلوا لمسارات على نفس الريج وبنفس أسماء العظام)
+async function makeCasual({ tint = null, sex = 'm' } = {}) {
+  const [g, anims] = await Promise.all([loadGLB(CASUAL_URLS[sex] || CASUAL_URLS.m), loadAnims()]);
+  const obj = skeletonClone(g.scene);
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    const out = ms.map(m => {
+      const c = m.clone(); c.roughness = .92; c.metalness = 0;
+      if (tint) c.color = new THREE.Color(tint);
+      return c;
+    });
+    o.material = Array.isArray(o.material) ? out : out[0];
+  });
+  obj.updateMatrixWorld(true);
+  const b0 = measureBody(obj);
+  const h0 = Math.max(.5, b0.max.y - b0.min.y);
+  if (Math.abs(h0 - 1.74) > .06) { obj.scale.multiplyScalar(1.74 / h0); obj.updateMatrixWorld(true); }
+
+  const mixer = new THREE.AnimationMixer(obj);
+  const acts = {};
+  for (const k of Object.keys(anims)) {
+    try { acts[k] = mixer.clipAction(THREE.AnimationClip.parse(anims[k])); } catch (e) { }
+  }
+  if (!acts.Walk) throw new Error('أنيميشن المشي مش متاح');
+  const ok = moves(mixer, acts.Walk);
+  const play = name => {
+    const a = acts[name] || acts[ALIAS_W[name]] || acts.Walk;
+    if (!a) return null;
+    if (a === cur) return a;
+    if (cur) cur.fadeOut(.22);
+    a.reset().fadeIn(.22).play();
+    cur = a;
+    return a;
+  };
+  let cur = null;
+  play('Idle');
+  mixer.update(.05);
+  fitPerson(obj);
+  obj.userData.isPerson = true;
+  obj.userData.animMode = ok ? 'casual-retarget' : 'casual-static';
+  return { obj, kind: 'person', mixer, acts, play, mode: obj.userData.animMode, clips: Object.keys(acts) };
+}
+const ALIAS_W = { walk: 'Walk', walking: 'Walk', run: 'Walk', idle: 'Idle', stand: 'Idle' };
+
 // قياس الجسم الحقيقي بعد السكيننج (صندوق الإحاطة العادي بيطلع غلط على الموديلات دي)
 function measureBody(obj) {
   const box = new THREE.Box3(), v = new THREE.Vector3();
@@ -219,7 +276,8 @@ function fitPerson(obj, lift = 0.02) {
   obj.updateMatrixWorld(true);
   const b2 = measureBody(obj);
   const c = b2.getCenter(new THREE.Vector3());
-  obj.userData.box = { c: c.clone().sub(obj.position), h: Math.max(.8, b2.max.y - b2.min.y) };
+  const sz = b2.getSize(new THREE.Vector3());
+  obj.userData.box = { c: c.clone().sub(obj.position), h: Math.max(.8, sz.y), w: sz.x, d: sz.z };
   return obj.userData.box;
 }
 
@@ -239,8 +297,8 @@ function moves(mixer, act) {
   return moved >= 2;
 }
 
-export async function makePerson({ tint = null, kind = 'civil' } = {}) {
-  if (kind === 'civil') return makeCivil({ tint });
+export async function makePerson({ tint = null, kind = 'm' } = {}) {
+  if (kind === 'm' || kind === 'w' || kind === 'casual' || kind === 'civil') return makeCasual({ tint, sex: kind === 'w' ? 'w' : 'm' });
   const { g, s } = await getModel(kind);
   const obj = skeletonClone(g.scene);
   obj.traverse(o => {
