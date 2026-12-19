@@ -428,6 +428,7 @@ const RPM_URLS = {
 };
 const CLIPS_URL = new URL('../assets/people/clips_all.glb', import.meta.url).href;
 const SOLDIER_CLIPS_URL = new URL('../assets/people/soldier.glb', import.meta.url).href;
+const XBOT_URL = new URL('../assets/people/xbot.glb', import.meta.url).href;
 let _rpmG = {}, _clipLib = null, _clipSrcOf = null, _rtCache = null;
 
 const stripPrefix = clip => {
@@ -460,8 +461,10 @@ async function loadClipLibrary() {
       srcOf[k] = sk;
     }
   };
-  try { add(await L.loadAsync(CLIPS_URL)); } catch (e) { }
+  // Xbot الأول: أنيميشن ميكسامو كامل الجسم (إيد ورجل) — بعدها Soldier — بعدها clips_all
+  try { add(await L.loadAsync(XBOT_URL)); } catch (e) { }
   try { add(await L.loadAsync(SOLDIER_CLIPS_URL)); } catch (e) { }
+  try { add(await L.loadAsync(CLIPS_URL)); } catch (e) { }
   _clipLib = out;
   _clipSrcOf = srcOf;
   return out;
