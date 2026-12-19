@@ -136,7 +136,7 @@ export function makeVillager({ robe = '#f2ece0', head = '#ffffff', accent = '#8a
 
 
 // إنسان حقيقي rigged (من استوديو سيد، مربوط بـ Mixamo) + أنيميشن مشي حقيقي.
-export const PERSON_URL = new URL('../assets/people/rigged_wrestler.glb', import.meta.url).href;
+export const PERSON_URL = new URL('../assets/people/michelle.glb', import.meta.url).href;
 export const CLIPS_URL = new URL('../assets/people/clips_all.glb', import.meta.url).href;
 const loadGLB = url => new Promise((res, rej) => {
   const to = setTimeout(() => rej(new Error('تحميل الموديل أخد وقت طويل')), 25000);
@@ -154,6 +154,8 @@ export function loadPeople() {
 export async function makePerson({ tint = null } = {}) {
   const { person, clips } = await loadPeople();
   const obj = skeletonClone(person.scene);
+  // ميشيل وموديلات Mixamo بتسمّي العظام mixamorig: — والمقاطع عندنا mixamorig_ ، فنوحّد الأسماء
+  obj.traverse(n => { if (n.name && n.name.indexOf('mixamorig:') === 0) n.name = n.name.replace('mixamorig:', 'mixamorig_'); });
   obj.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
