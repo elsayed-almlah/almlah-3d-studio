@@ -7,6 +7,8 @@ import { assets, games, newId } from './store.js';
 import { GameRuntime, WEAPONS, ENEMY_TYPES } from './runtime.js';
 import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
 import { exportGameHTML } from './export.js';
+import { makeAsset } from '../engine/registry.js';
+import { makeCharacter } from '../chars.js';
 
 const GROUNDS = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' };
 const ENEMY_COLORS = { soldier: '#c0392b', zombie: '#5f7d4a', ghost: '#8fb3ff', monster: '#7a3b8f', dragon: '#9b59b6' };
@@ -155,6 +157,10 @@ export class GameEditor {
       if (p.lib) {
         obj = await this.loadLib(p.lib);
         obj = obj ? obj.clone(true) : buildProp('box');
+      } else if (p.char) {
+        try { const c = await makeCharacter(p.char); obj = c.obj; } catch (e) { obj = buildProp('box'); }
+      } else if (p.engine) {
+        try { obj = makeAsset(p.engine, p.params || {}); } catch (e) { obj = buildProp('box'); }
       } else obj = buildProp(p.type);
       obj.position.set(p.pos[0], 0, p.pos[1]);
       obj.rotation.y = (p.rot || 0) * Math.PI / 180;
