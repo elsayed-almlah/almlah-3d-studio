@@ -430,6 +430,7 @@ const CLIPS_URL = new URL('../assets/people/clips_all.glb', import.meta.url).hre
 const SOLDIER_CLIPS_URL = new URL('../assets/people/soldier.glb', import.meta.url).href;
 const XBOT_URL = new URL('../assets/people/xbot.glb', import.meta.url).href;
 let _rpmG = {}, _clipLib = null, _clipSrcOf = null, _rtCache = null;
+const _srcRestCache = new WeakMap();
 
 const stripPrefix = clip => {
   const c = clip.clone();
@@ -485,17 +486,20 @@ function bakeRetarget(tsk, srcSkinned, clip, fps = 24) {
   // أوضاع الراحة: دوران كل عظمة في العالم عند الراحة (للريجين)
   const WQ = new THREE.Quaternion();
   const restWorld = (bone) => bone.getWorldQuaternion(new THREE.Quaternion());
-  tsk.bones === undefined;
-  const srcRoot = srcSkinned;
-  const tgtRoot = tsk.bones[0].parent || tsk.bones[0];
-  srcRoot.updateMatrixWorld(true);
-  // نضمن إن المصدر في وضع الراحة: نعمل كلون مؤقت بدون أنيميشن
-  const srcRestW = pairs.map(([, sb]) => restWorld(sb));
+  srcSkinned.updateMatrixWorld(true);
+  // وضع راحة المصدر يتخزن مرة واحدة (أول خَبز) قبل أي أنيميشن
+  if (!_srcRestCache.has(srcSkinned)) {
+    const m = new Map();
+    for (const b of srcSkinned.skeleton.bones) m.set(b.name, { q: b.getWorldQuaternion(new THREE.Quaternion()), p: b.position.clone() });
+    _srcRestCache.set(srcSkinned, m);
+  }
+  const srcRest = _srcRestCache.get(srcSkinned);
+  const srcRestW = pairs.map(([, sb]) => srcRest.get(sb.name).q.clone());
   const tgtRestW = pairs.map(([tb]) => restWorld(tb));
   const tgtRestParentW = pairs.map(([tb]) => tb.parent ? restWorld(tb.parent) : new THREE.Quaternion());
   const tgtRestLocal = pairs.map(([tb]) => tb.quaternion.clone());
   const hipK = pairs.findIndex(([tb]) => /Hips$/i.test(tb.name));
-  const srcHipRest = hipK >= 0 ? pairs[hipK][1].position.clone() : null;
+  const srcHipRest = hipK >= 0 ? srcRest.get(pairs[hipK][1].name).p.clone() : null;
   const tgtHipRest = hipK >= 0 ? pairs[hipK][0].position.clone() : null;
 
   const mixer = new THREE.AnimationMixer(srcSkinned);
