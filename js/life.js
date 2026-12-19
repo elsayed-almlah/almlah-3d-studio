@@ -25,11 +25,16 @@ export function chimneySmoke(x, z, top, { count = 16, drift = 0.55 } = {}) {
   const tex = smokeTex();
   const puffs = [];
   for (let i = 0; i < count; i++) {
-    const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0x9c968b });
+    const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0xb8b3aa });
     const s = new THREE.Sprite(m);
     g.add(s);
     puffs.push({ s, t: i / count, off: (i % 3) * 0.12 });
   }
+  // مدخنة صغيرة فوق السطح عشان الدخان يطلع منها
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.55), new THREE.MeshStandardMaterial({ color: '#a08b74', roughness: 0.95 }));
+  ch.position.set(0, -0.5, 0);
+  ch.castShadow = true;
+  g.add(ch);
   g.position.set(x, top, z);
   g.userData.tick = (time, dt) => {
     for (const p of puffs) {
@@ -41,8 +46,8 @@ export function chimneySmoke(x, z, top, { count = 16, drift = 0.55 } = {}) {
         k * 7.4,
         Math.cos(time * 0.45 + p.off * 7) * drift * k * 1.6
       );
-      p.s.scale.setScalar(1.6 + k * 5.4);
-      p.s.material.opacity = Math.sin(Math.PI * Math.min(1, k * 1.05)) * 0.78;
+      p.s.scale.setScalar(0.9 + k * 4.2);
+      p.s.material.opacity = Math.sin(Math.PI * Math.min(1, k * 1.05)) * 0.55;
     }
   };
   return g;
