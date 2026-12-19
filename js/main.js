@@ -483,8 +483,9 @@ async function desertScene() {
   const kinds = ['m', 'f', 'm', 'f', 'm'];
   for (let i = 0; i < spots.length; i++) {
     try {
-      const p = await makeCivilian(kinds[i % kinds.length]);
-      p.obj.userData.talk = (i % 2 === 0);
+      const preview = new URLSearchParams(location.search).has('rpm');
+      const p = preview ? await makeCivilian(kinds[i % kinds.length] === 'f' ? 'f' : 'm') : await makePerson({ tint: tints[i % tints.length], kind: kinds[i % kinds.length] === 'f' ? 'w' : 'm' });
+      if (preview) p.obj.userData.talk = (i % 2 === 0);
       const it = addItem(p.obj, 'شخص ' + (i + 1), { kind: 'model', anim: p });
       it.anim = p;
       makeWalker(it, { radius: 2.4, speed: 1.0, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] });
