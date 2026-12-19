@@ -187,18 +187,10 @@ export async function makePerson({ tint = null, kind = 'michelle' } = {}) {
     o.material.roughness = .85; o.material.metalness = 0;
     if (tint) o.material.color = new THREE.Color(tint);
   });
-  // الطول الحقيقي من عظام الريج (صندوق الإحاطة بيطلع غلط على الموديلات المنفوخة بالعظام)
-  obj.updateMatrixWorld(true);
-  const wp = n => { const b = obj.getObjectByName(n); return b ? b.getWorldPosition(new THREE.Vector3()) : null; };
-  const head = wp('mixamorigHead') || wp('mixamorig:Head');
-  const hips = wp('mixamorigHips') || wp('mixamorig:Hips');
-  const toe = wp('mixamorigLeftToeBase') || wp('mixamorig:LeftToeBase');
-  let hh = 0;
-  if (head && hips) hh = head.y + (head.y - hips.y) * 0.16;
-  if (!hh || !isFinite(hh)) { const bb0 = new THREE.Box3().setFromObject(obj); hh = Math.max(.001, bb0.max.y - bb0.min.y); }
-  const k = 1.72 / Math.max(.001, hh);
+  const bb = new THREE.Box3().setFromObject(obj), hh = Math.max(.001, bb.max.y - bb.min.y);
+  const k = 1.72 / hh;
   obj.scale.setScalar(k);
-  obj.position.y = -(toe ? toe.y : 0) * k;
+  obj.position.y = -bb.min.y * k;
 
   const tsk = skinned(obj), ssk = skinned(s.scene);
   const acts = {};
