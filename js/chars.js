@@ -321,7 +321,7 @@ function measureBody(obj) {
   if (!found) box.setFromObject(obj);
   return box;
 }
-function fitPerson(obj, lift = 0.055) {
+function fitPerson(obj, lift = 0.02) {
   obj.updateMatrixWorld(true);
   const b = measureBody(obj);
   obj.position.y += lift - b.min.y;

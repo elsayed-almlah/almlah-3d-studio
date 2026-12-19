@@ -251,11 +251,11 @@ function framePerson() {
     h = Math.max(.4, sz.y); w = Math.max(sz.x, sz.z, .4);
   }
   const groundY = person ? (t.obj.userData.box ? c.y - h / 2 : 0) : 0;
-  const target = person ? new THREE.Vector3(c.x, groundY + h * .55, c.z) : c.clone();
+  const target = person ? new THREE.Vector3(c.x, groundY + h * .5, c.z) : c.clone();
 
   const ray = new THREE.Raycaster();
   const dirs = [[0, 1], [.8, .8], [-.8, .8], [1, .1], [-1, .1], [0, -1]];
-  const dists = person ? [Math.max(3.2, h * 1.9), Math.max(4.2, h * 2.5), Math.max(5.4, h * 3.2)] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
+  const dists = person ? [Math.max(4.4, h * 2.6), Math.max(5.6, h * 3.3), Math.max(6.8, h * 4.0)] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
   const clearFrom = pos => {
     const dir = target.clone().sub(pos), len = dir.length();
     ray.set(pos, dir.normalize()); ray.far = Math.max(.2, len - .4); ray.near = 0;
