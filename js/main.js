@@ -223,13 +223,34 @@ function framePerson() {
     t.obj.traverse(n => { if (!c && n.isSkinnedMesh) c = n.getWorldPosition(new THREE.Vector3()); });
     if (!c) t.obj.traverse(n => { if (!c && n.isMesh) c = n.getWorldPosition(new THREE.Vector3()); });
     if (!c) c = t.obj.getWorldPosition(new THREE.Vector3());
+    c.y += .9;
   } else c = box.getCenter(new THREE.Vector3());
   const sz = box ? box.getSize(new THREE.Vector3()) : new THREE.Vector3(1, 2.7, 1);
-  if (person) c.y += 1.3;
-  const h = Math.max(.4, sz.y), w = Math.max(sz.x, sz.z, .4);
-  const d = person ? Math.max(3.2, h * 2.3) : Math.max(6, Math.max(w, h) * 1.7);
-  ctl.target.set(c.x, c.y + (person ? h * .12 : 0), c.z);
-  cam.position.set(c.x + d * (person ? .22 : .55), c.y + (person ? h * .3 : Math.max(2.5, h * .55)), c.z + d);
+  const h = Math.max(.4, person ? 1.8 : sz.y), w = Math.max(sz.x, sz.z, .4);
+
+  // كاميرا قريبة بزاوية مفتوحة: نجرّب مسافات واتجاهات لحد ما نلاقي واحد مش ورا حيطة
+  const target = c.clone();
+  const ray = new THREE.Raycaster();
+  const dirs = [[0, 1], [.8, .8], [-.8, .8], [1, .1], [-1, .1], [0, -1]];
+  const dists = person ? [5.5, 4, 2.8] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
+  let camPos = null;
+  for (const d of dists) {
+    for (const [dx, dz] of dirs) {
+      const pos = new THREE.Vector3(c.x + dx * d, c.y + (person ? h * .45 : Math.max(2.5, h * .55)), c.z + dz * d);
+      const dir = target.clone().sub(pos);
+      const len = dir.length();
+      ray.set(pos, dir.normalize()); ray.far = Math.max(.2, len - .4); ray.near = 0;
+      const hits = ray.intersectObjects(root.children, true).filter(o => {
+        let n = o.object; while (n) { if (n === t.obj) return false; n = n.parent; }
+        return true;
+      });
+      if (!hits.length) { camPos = pos; break; }
+    }
+    if (camPos) break;
+  }
+  if (!camPos) camPos = new THREE.Vector3(c.x, c.y + h * .6, c.z + (person ? 3.2 : 8));
+  ctl.target.copy(target);
+  cam.position.copy(camPos);
   ctl.maxDistance = 300; ctl.update();
   say('لقطة قريبة على ' + (t.name || 'العنصر'));
 }
