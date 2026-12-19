@@ -139,7 +139,8 @@ export function makeVillager({ robe = '#f2ece0', head = '#ffffff', accent = '#8a
 export const PERSON_URL = new URL('../assets/people/michelle.glb', import.meta.url).href;
 const MODELS = {
   michelle: PERSON_URL,
-  soldier: new URL('../assets/people/soldier.glb', import.meta.url).href
+  soldier: new URL('../assets/people/soldier.glb', import.meta.url).href,
+  civil: new URL('../assets/people/cesiumman.glb', import.meta.url).href
 };
 const CLIP_SRC = new URL('../assets/people/soldier.glb', import.meta.url).href;
 
@@ -161,6 +162,33 @@ export function loadPeople() { return getModel('michelle'); }
 
 // نشيل حركة الجذر (position) عشان الشخص يفضل في مكانه ومي driftingش
 const inPlace = c => new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(t => !/\.position$/.test(t.name)));
+// راجل بلبس مدني (CesiumMan) بأنيميشن مشي بتاعه — من غير إعادة استهداف
+async function makeCivil({ tint = null } = {}) {
+  const g = await loadGLB(MODELS.civil);
+  const obj = skeletonClone(g.scene);
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    o.material = o.material.clone();
+    o.material.roughness = .85; o.material.metalness = 0;
+    if (tint) o.material.color = new THREE.Color(tint);
+  });
+  const bb = new THREE.Box3().setFromObject(obj), hh = Math.max(.001, bb.max.y - bb.min.y);
+  const k = 1.72 / hh;
+  obj.scale.setScalar(k);
+  obj.position.y = -bb.min.y * k + 0.02;
+  const clip = g.animations && g.animations[0];
+  if (!clip) throw new Error('مفيش أنيميشن على الموديل المدني');
+  const mixer = new THREE.AnimationMixer(obj);
+  const walk = mixer.clipAction(new THREE.AnimationClip('Walk', clip.duration, clip.tracks.filter(t => !/\.position$/.test(t.name) || !/Hips|Root|Armature/i.test(t.name))));
+  walk.play();
+  const acts = { Walk: walk, walk, Idle: walk, idle: walk };
+  const play = () => walk;
+  obj.userData.isPerson = true;
+  obj.userData.animMode = 'civil';
+  return { obj, kind: 'person', mixer, acts, play, mode: 'civil', clips: ['Walk'] };
+}
+
 const skinned = root => { let m = null; root.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); return m; };
 
 // هل الأنيميشن بيحرّك العظام فعلاً؟ (مش T-pose)
@@ -177,7 +205,8 @@ function moves(mixer, act) {
   return moved >= 2;
 }
 
-export async function makePerson({ tint = null, kind = 'michelle' } = {}) {
+export async function makePerson({ tint = null, kind = 'civil' } = {}) {
+  if (kind === 'civil') return makeCivil({ tint });
   const { g, s } = await getModel(kind);
   const obj = skeletonClone(g.scene);
   obj.traverse(o => {
