@@ -32,7 +32,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 2.4));
 const dl = new THREE.DirectionalLight(0xffffff, 2.2); dl.position.set(2, 5, 3); scene.add(dl);
 scene.add(new THREE.GridHelper(8, 16, 0x777777, 0x333340));
 const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.05, 100);
-camera.position.set(0.6, 1.15, 3.1); camera.lookAt(0, 0.9, 0);
+camera.position.set(0, 1.0, 2.7); camera.lookAt(0, 0.95, 0);
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -57,6 +57,7 @@ const clock = new THREE.Clock();
 async function main() {
   const [rpmG, srcG] = await Promise.all([load(SEX === 'f' ? 'people/rf.glb' : 'people/rm.glb'), load(URLS[SRC])]);
   model = rpmG.scene;
+  model.traverse(o => { if (o.isMesh || o.isSkinnedMesh) o.frustumCulled = false; });
   scene.add(model);
   const target = findSkinned(model);
   const source = findSkinned(srcG.scene);
@@ -111,6 +112,9 @@ async function main() {
       T.moved = +(d).toFixed(3);
       T.anim = bboxH(model);
       T.t = +clock.elapsedTime.toFixed(1);
+      T.render = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
+      T.modelPos = model.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(2));
+      T.meshes = (() => { let n = 0, vis = 0; model.traverse(o => { if (o.isMesh) { n++; if (o.visible) vis++; } }); return n + '/' + vis; })();
       draw();
     }
     renderer.render(scene, camera);
