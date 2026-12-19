@@ -215,10 +215,11 @@ function framePerson() {
   });
   if (!list.length) { say('مفيش عنصر أقرّب له', 1); return; }
   const t = list[0];
-  const box = new THREE.Box3().setFromObject(t.obj);
-  const c = box.getCenter(new THREE.Vector3());
-  const sz = box.getSize(new THREE.Vector3());
   const person = isPerson(t);
+  const box = person ? null : new THREE.Box3().setFromObject(t.obj);
+  const c = person ? t.obj.getWorldPosition(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
+  const sz = box ? box.getSize(new THREE.Vector3()) : new THREE.Vector3(1, 2.7, 1);
+  if (person) c.y += 1.3;
   const h = Math.max(.4, sz.y), w = Math.max(sz.x, sz.z, .4);
   const d = person ? Math.max(3.2, h * 2.3) : Math.max(6, Math.max(w, h) * 1.7);
   ctl.target.set(c.x, c.y + (person ? h * .12 : 0), c.z);
@@ -388,7 +389,7 @@ async function desertScene() {
     it.obj.rotation.y = a;
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
-  const spots = [[0, 24], [7, 22], [-7, 21], [3, 27], [11, 25]];
+  const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11]];
   for (let i = 0; i < spots.length; i++) {
     try {
       const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.2, speed: 1.15, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
