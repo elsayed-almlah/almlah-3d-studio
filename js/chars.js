@@ -159,6 +159,8 @@ function getModel(kind) {
 }
 export function loadPeople() { return getModel('michelle'); }
 
+// نشيل حركة الجذر (position) عشان الشخص يفضل في مكانه ومي driftingش
+const inPlace = c => new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(t => !/\.position$/.test(t.name)));
 const skinned = root => { let m = null; root.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); return m; };
 
 // هل الأنيميشن بيحرّك العظام فعلاً؟ (مش T-pose)
@@ -203,7 +205,7 @@ export async function makePerson({ tint = null, kind = 'michelle' } = {}) {
       const m2 = new THREE.AnimationMixer(tsk);
       for (const c of s.animations) {
         const clip = retargetClip(tsk, ssk, c, { names, hip: 'mixamorigHips', fps: 24, useFirstFramePosition: false });
-        rt[c.name] = m2.clipAction(clip);
+        rt[c.name] = m2.clipAction(inPlace(clip));
       }
       if (moves(m2, rt.Walk || rt.Idle)) { mixer = m2; Object.assign(acts, rt); mode = 'retarget'; }
     } catch (e) { mode = 'retarget-failed'; }
@@ -211,7 +213,7 @@ export async function makePerson({ tint = null, kind = 'michelle' } = {}) {
     if (!mixer) {
       const m3 = new THREE.AnimationMixer(obj);
       const direct = {};
-      for (const c of s.animations) direct[c.name] = m3.clipAction(c);
+      for (const c of s.animations) direct[c.name] = m3.clipAction(inPlace(c));
       if (moves(m3, direct.Walk || direct.Idle)) { mixer = m3; Object.assign(acts, direct); mode = 'direct'; }
     }
   }

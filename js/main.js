@@ -247,7 +247,7 @@ function framePerson() {
   // كاميرا قريبة بزاوية مفتوحة: نجرّب مسافات واتجاهات لحد ما نلاقي واحد مش ورا حيطة
   const target = c.clone();
   if (person) {
-    const d0 = 5.2;
+    const d0 = 6.4;
     const pos = new THREE.Vector3(c.x + viewDir.x * d0, c.y + 1.0 + viewDir.y * d0, c.z + viewDir.z * d0);
     pos.y = Math.max(1.5, pos.y);
     ctl.target.copy(target); cam.position.copy(pos); ctl.maxDistance = 300; ctl.update();
