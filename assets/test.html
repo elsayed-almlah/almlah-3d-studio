@@ -38,7 +38,7 @@ const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 const load = u => new Promise((res, rej) => loader.load(u, res, undefined, e => rej(e && (e.message || e.type) || 'loadfail ' + u)));
 const URLS = { xbot: 'people/xbot.glb', michelle: 'people/michelle.glb', clips: 'people/clips_all.glb', soldier: 'people/soldier.glb', mage: 'people/mage.glb' };
-const strip = n => n.replace(/^mixamorig[:_]/, '');
+const strip = n => n.replace(/^mixamorig[:_]?/, '');
 
 function findSkinned(root) {
   let s = null;
@@ -64,7 +64,8 @@ async function main() {
   T.sourceBones = source ? source.skeleton.bones.length : 0;
   T.clips = srcG.animations.map(a => a.name + ':' + a.duration.toFixed(1));
   T.rest = bboxH(model);
-  T.boneNames = target.skeleton.bones.slice(0, 10).map(b => b.name);
+  T.boneNames = target.skeleton.bones.slice(0, 6).map(b => b.name);
+  T.srcBoneNames = source ? source.skeleton.bones.slice(0, 6).map(b => b.name) : null;
 
   const clip = WANT ? srcG.animations.find(a => a.name.toLowerCase().includes(WANT.toLowerCase())) : srcG.animations[0];
   if (!clip) { err('no clip ' + WANT); return; }
@@ -81,7 +82,7 @@ async function main() {
     const names = {};
     let mapped = 0;
     target.skeleton.bones.forEach(b => {
-      const cands = [b.name, 'mixamorig:' + b.name, 'mixamorig_' + b.name];
+      const cands = [b.name, 'mixamorig' + b.name, 'mixamorig:' + b.name, 'mixamorig_' + b.name];
       const hit = cands.find(c => srcNames.has(c));
       if (hit) { names[b.name] = hit; mapped++; }
     });
