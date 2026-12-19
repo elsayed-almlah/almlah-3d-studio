@@ -258,8 +258,8 @@ function makeGait(obj) {
       set('footL', -Math.max(0, -a) * amp * .35);
       set('footR', -Math.max(0, a) * amp * .35);
       const droop = 1.24;
-      setArm('armL', droop, -a * amp * .62);
-      setArm('armR', -droop, a * amp * .62);
+      setArm('armL', -droop, -a * amp * .62);
+      setArm('armR', droop, a * amp * .62);
       set('elbowL', Math.max(0, a) * (moving ? .34 : .1));
       set('elbowR', Math.max(0, -a) * (moving ? .34 : .1));
       set('spine', (moving ? .04 : 0) + Math.sin(t * 2) * (moving ? .015 : .006));
