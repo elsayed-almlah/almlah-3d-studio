@@ -206,17 +206,24 @@ function frame() {
 }
 
 function framePerson() {
-  const people = state.items.filter(it => /^شخص/.test(it.name || '') || (it.obj && it.obj.userData && it.obj.userData.person));
-  const list = people.length ? people : state.items.filter(it => it.kind === 'model' || it.kind === 'prop');
-  if (!list.length) { say('مفيش عنصر أقرب له', 1); return; }
+  const isPerson = it => /^شخص/.test(it.name || '');
+  const people = state.items.filter(isPerson);
+  const list = people.length ? people : state.items.slice().sort((a, b) => {
+    const ba = new THREE.Box3().setFromObject(a.obj), bb = new THREE.Box3().setFromObject(b.obj);
+    const sa = ba.getSize(new THREE.Vector3()), sb = bb.getSize(new THREE.Vector3());
+    return (sb.x * sb.y * sb.z) - (sa.x * sa.y * sa.z);
+  });
+  if (!list.length) { say('مفيش عنصر أقرّب له', 1); return; }
   const t = list[0];
   const box = new THREE.Box3().setFromObject(t.obj);
   const c = box.getCenter(new THREE.Vector3());
-  const h = Math.max(.6, box.max.y - box.min.y);
-  const d = Math.max(2.6, h * 1.9);
-  ctl.target.set(c.x, c.y + h * .05, c.z);
-  cam.position.set(c.x + d * .55, c.y + h * .55, c.z + d);
-  ctl.maxDistance = 200; ctl.update();
+  const sz = box.getSize(new THREE.Vector3());
+  const person = isPerson(t);
+  const h = Math.max(.4, sz.y), w = Math.max(sz.x, sz.z, .4);
+  const d = person ? Math.max(3.2, h * 2.3) : Math.max(6, Math.max(w, h) * 1.7);
+  ctl.target.set(c.x, c.y + (person ? h * .12 : 0), c.z);
+  cam.position.set(c.x + d * (person ? .5 : .55), c.y + (person ? h * .3 : Math.max(2.5, h * .55)), c.z + d);
+  ctl.maxDistance = 300; ctl.update();
   say('لقطة قريبة على ' + (t.name || 'العنصر'));
 }
 
@@ -387,7 +394,12 @@ async function desertScene() {
       const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.2, speed: 1.15, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
       it.obj.scale.setScalar(1.5);
       brightenChar(it.obj);
-    } catch (e) { say('تعذر تحميل شخصية (' + e.message + ') — كمّلت المشهد بدونها', 1); break; }
+    } catch (e) {
+      try {
+        const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.2, speed: 1.15, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
+        it.obj.scale.setScalar(1.5); brightenChar(it.obj);
+      } catch (e2) { say('تعذر تحميل شخصية — كمّلت المشهد بدونها', 1); }
+    }
   }
   ensureDust(true);
   state.items.forEach(it => { it.rad = null; });
