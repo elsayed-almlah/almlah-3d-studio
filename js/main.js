@@ -352,7 +352,8 @@ async function desertScene() {
     it.obj.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
-  await addPeople(4, 9);
+  await addPeople(4, 22);
+  await addPeople(2, 8);
   ensureDust(true);
   state.items.forEach(it => { it.rad = null; });
   frame(); refresh();
@@ -829,6 +830,7 @@ $('#exportGame').onclick = async () => {
 // ---------- تشغيل ----------
 window.__studio = {
   getScene: () => root,
+  cam, ctl, scene, getDunes: () => dunes,
   getItems: () => state.items,
   getModel: () => (selItem() ? selItem().obj : root),
   sendToLibrary, refreshLib, makeFromText, sceneToGame, addItem, clearScene,
