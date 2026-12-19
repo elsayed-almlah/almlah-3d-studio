@@ -160,6 +160,11 @@ export async function makePerson({ tint = null } = {}) {
     o.frustumCulled = false;
     if (tint) { o.material = o.material.clone(); o.material.color = new THREE.Color(tint); o.material.roughness = .95; }
   });
+  // الموديل الأصلي بالسنتيمتر — نظبطه على طول إنسان حقيقي 1.75 م
+  const bb = new THREE.Box3().setFromObject(obj), hh = bb.max.y - bb.min.y;
+  const k = hh > 4 ? 1.75 / hh : (hh > 0 ? 1.75 / hh : 1);
+  obj.scale.setScalar(k);
+  obj.position.y = -bb.min.y * k;
   const mixer = new THREE.AnimationMixer(obj);
   const acts = {};
   for (const c of clips.animations) acts[c.name] = mixer.clipAction(c);
