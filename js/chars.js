@@ -180,7 +180,7 @@ async function makeCivil({ tint = null } = {}) {
   const clip = g.animations && g.animations[0];
   if (!clip) throw new Error('مفيش أنيميشن على الموديل المدني');
   const mixer = new THREE.AnimationMixer(obj);
-  const walk = mixer.clipAction(new THREE.AnimationClip('Walk', clip.duration, clip.tracks.filter(t => !/\.position$/.test(t.name) || !/Hips|Root|Armature/i.test(t.name))));
+  const walk = mixer.clipAction(new THREE.AnimationClip('Walk', clip.duration, clip.tracks.filter(t => /\.quaternion$/.test(t.name))));
   walk.play();
   const acts = { Walk: walk, walk, Idle: walk, idle: walk };
   const play = () => walk;
