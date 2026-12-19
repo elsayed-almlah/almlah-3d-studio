@@ -154,8 +154,10 @@ export function loadPeople() {
 export async function makePerson({ tint = null } = {}) {
   const { person, clips } = await loadPeople();
   const obj = skeletonClone(person.scene);
-  // ميشيل وموديلات Mixamo بتسمّي العظام mixamorig: — والمقاطع عندنا mixamorig_ ، فنوحّد الأسماء
-  obj.traverse(n => { if (n.name && n.name.indexOf('mixamorig:') === 0) n.name = n.name.replace('mixamorig:', 'mixamorig_'); });
+  // نوحّد أسماء العظام مع أسماء المسارات في المقاطع (اللودر بيشيل النقطتين من mixamorig:)
+  const boneNames = new Set();
+  obj.traverse(n => { if (n.isBone && n.name) boneNames.add(n.name); });
+  const stripSep = boneNames.has('mixamorigHips');
   obj.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
@@ -172,7 +174,7 @@ export async function makePerson({ tint = null } = {}) {
   for (const c0 of clips.animations) {
     // أسماء المسارات في المقاطع mixamorig_ — واللودر بيسلّم عظام الموديل mixamorig، فنوحّدها
     const c = c0.clone();
-    c.tracks.forEach(t => { t.name = t.name.replace(/mixamorig_/g, 'mixamorig'); });
+    if (stripSep) c.tracks.forEach(t => { t.name = t.name.replace(/mixamorig_/g, 'mixamorig'); });
     acts[c.name] = mixer.clipAction(c);
   }
   let current = null;
