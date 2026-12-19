@@ -172,7 +172,7 @@ function getModel(kind) {
 export function loadPeople() { return getModel('michelle'); }
 
 // نشيل حركة الجذر (position) عشان الشخص يفضل في مكانه ومي driftingش
-const inPlace = c => new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(t => !/\.position$/.test(t.name)));
+const inPlace = c => new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(t => !/\.(position|scale)$/.test(t.name)));
 // راجل بلبس مدني (CesiumMan) بأنيميشن مشي بتاعه — من غير إعادة استهداف
 async function makeCivil({ tint = null } = {}) {
   const g = await loadGLB(MODELS.civil);
@@ -574,11 +574,7 @@ export async function makeCivilian(sex = 'm') {
   let mapped = 0;
   for (const k of Object.keys(lib)) {
     try {
-      if (!_rtCache[k]) {
-        const ssk = _clipSrcOf && _clipSrcOf[k];
-        if (!ssk) continue;
-        _rtCache[k] = bakeRetarget(tsk, ssk, lib[k]);
-      }
+      if (!_rtCache[k]) _rtCache[k] = inPlace(stripPrefix(lib[k]));
       acts[k] = mixer.clipAction(_rtCache[k]);
     } catch (e) { }
   }
@@ -662,7 +658,7 @@ export async function makeCivilian(sex = 'm') {
   obj.updateMatrixWorld(true);
   fitPerson(obj);
   obj.userData.isPerson = true;
-  obj.userData.animMode = 'rpm-rt';
+  obj.userData.animMode = 'rpm-direct';
   obj.userData.canBlink = canBlink;
   obj.userData.canWink = canWink;
   obj.userData.canTalk = canTalk;
