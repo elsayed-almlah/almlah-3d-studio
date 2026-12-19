@@ -234,8 +234,14 @@ function framePerson() {
   const person = isPerson(t);
   let box = null, c, h, w;
   if (person) {
-    // مركز الشخص = مكان جسمه مش مركز صندوق الإحاطة (الصندوق مزوّغ للورا)
-    c = personPoint(t.obj); c.y += .9; h = 1.8; w = .6;
+    // صندوق الشخص من عظامه (بيغطي الجسم كله: راس لرجلين)
+    const b = new THREE.Box3(), v = new THREE.Vector3();
+    let any = false;
+    t.obj.traverse(n => { if (n.isBone) { n.getWorldPosition(v); b.expandByPoint(v); any = true; } });
+    if (!any) b.setFromObject(t.obj);
+    b.expandByVector(new THREE.Vector3(.12, .16, .12));
+    c = b.getCenter(new THREE.Vector3());
+    h = Math.max(1.2, b.getSize(new THREE.Vector3()).y); w = .6;
   } else {
     box = new THREE.Box3().setFromObject(t.obj);
     c = box.getCenter(new THREE.Vector3());
@@ -246,7 +252,7 @@ function framePerson() {
 
   const ray = new THREE.Raycaster();
   const dirs = [[0, 1], [.8, .8], [-.8, .8], [1, .1], [-1, .1], [0, -1]];
-  const dists = person ? [4.6, 3.9, 5.4] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
+  const dists = person ? [Math.max(5.0, h * 2.2), Math.max(4.2, h * 1.8)] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
   const clearFrom = pos => {
     const dir = target.clone().sub(pos), len = dir.length();
     ray.set(pos, dir.normalize()); ray.far = Math.max(.2, len - .4); ray.near = 0;
