@@ -196,7 +196,7 @@ function frame() {
   const c = empty ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
   const m = Math.max(size.x, size.y, size.z, 3), d = m * 1.25 + 6;
   ctl.target.set(c.x, Math.max(.6, c.y * .5), c.z);
-  cam.position.set(c.x + d * .5, c.y + d * .32, c.z + d * 1.05);
+  cam.position.set(c.x + d * .45, c.y + d * .42, c.z + d * 1.0);
   ctl.maxDistance = d * 8; ctl.update();
 }
 
