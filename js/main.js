@@ -234,14 +234,15 @@ function framePerson() {
   const person = isPerson(t);
   let box = null, c, h, w;
   if (person) {
-    // صندوق الشخص من عظامه (بيغطي الجسم كله: راس لرجلين)
-    const b = new THREE.Box3(), v = new THREE.Vector3();
-    let any = false;
-    t.obj.traverse(n => { if (n.isBone) { n.getWorldPosition(v); b.expandByPoint(v); any = true; } });
-    if (!any) b.setFromObject(t.obj);
-    b.expandByVector(new THREE.Vector3(.12, .16, .12));
-    c = b.getCenter(new THREE.Vector3());
-    h = Math.max(1.2, b.getSize(new THREE.Vector3()).y); w = .6;
+    // مركز الشخص وطوله من قياس السكيننج الحقيقي (userData.box)
+    const ub = t.obj.userData.box;
+    const p0 = t.obj.getWorldPosition(new THREE.Vector3());
+    if (ub) { c = p0.clone().add(ub.c); h = ub.h; }
+    else {
+      const b = new THREE.Box3().setFromObject(t.obj);
+      c = b.getCenter(new THREE.Vector3()); h = Math.max(1.2, b.getSize(new THREE.Vector3()).y);
+    }
+    w = .6;
   } else {
     box = new THREE.Box3().setFromObject(t.obj);
     c = box.getCenter(new THREE.Vector3());

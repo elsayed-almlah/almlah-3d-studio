@@ -176,17 +176,51 @@ async function makeCivil({ tint = null } = {}) {
   const bb = new THREE.Box3().setFromObject(obj), hh = Math.max(.001, bb.max.y - bb.min.y);
   const k = 1.72 / hh;
   obj.scale.setScalar(k);
-  obj.position.y = -bb.min.y * k + 0.02;
   const clip = g.animations && g.animations[0];
   if (!clip) throw new Error('مفيش أنيميشن على الموديل المدني');
   const mixer = new THREE.AnimationMixer(obj);
   const walk = mixer.clipAction(new THREE.AnimationClip('Walk', clip.duration, clip.tracks.filter(t => /\.quaternion$/.test(t.name))));
   walk.play();
+  walk.play();
+  mixer.update(0.05);
+  fitPerson(obj);
   const acts = { Walk: walk, walk, Idle: walk, idle: walk };
   const play = () => walk;
   obj.userData.isPerson = true;
   obj.userData.animMode = 'civil';
   return { obj, kind: 'person', mixer, acts, play, mode: 'civil', clips: ['Walk'] };
+}
+
+
+// قياس الجسم الحقيقي بعد السكيننج (صندوق الإحاطة العادي بيطلع غلط على الموديلات دي)
+function measureBody(obj) {
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  obj.updateMatrixWorld(true);
+  let found = false;
+  obj.traverse(o => {
+    if (!o.isSkinnedMesh || !o.geometry || !o.geometry.attributes.position) return;
+    const pos = o.geometry.attributes.position;
+    const step = Math.max(1, Math.floor(pos.count / 600));
+    for (let i = 0; i < pos.count; i += step) {
+      v.fromBufferAttribute(pos, i);
+      try { o.applyBoneTransform(i, v); } catch (e) { }
+      o.localToWorld(v);
+      box.expandByPoint(v);
+      found = true;
+    }
+  });
+  if (!found) box.setFromObject(obj);
+  return box;
+}
+function fitPerson(obj, lift = 0.02) {
+  obj.updateMatrixWorld(true);
+  const b = measureBody(obj);
+  obj.position.y += lift - b.min.y;
+  obj.updateMatrixWorld(true);
+  const b2 = measureBody(obj);
+  const c = b2.getCenter(new THREE.Vector3());
+  obj.userData.box = { c: c.clone().sub(obj.position), h: Math.max(.8, b2.max.y - b2.min.y) };
+  return obj.userData.box;
 }
 
 const skinned = root => { let m = null; root.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); return m; };
@@ -260,6 +294,8 @@ export async function makePerson({ tint = null, kind = 'civil' } = {}) {
     return a;
   };
   play('Idle');
+  mixer.update(0.05);
+  fitPerson(obj);
   obj.userData.isPerson = true;
   obj.userData.animMode = mode;
   return { obj, kind: 'person', mixer, acts, play, mode, clips: Object.keys(acts) };
