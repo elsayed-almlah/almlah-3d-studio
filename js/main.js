@@ -379,6 +379,7 @@ async function desertScene() {
   frame(); refresh();
 }
 
+function brightenChar(o){try{o.traverse(n=>{if(!n.isMesh)return;const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>{if(!m||!m.color)return;const c=m.color;if(c.r*0.3+c.g*0.6+c.b*0.1<0.34){c.setHex(0xd9cbb0);}m.roughness=0.9;});});}catch(e){}}
 async function villageScene() {
   state.env.light = 'day'; state.env.ground = 'grass'; state.env.fog = .1; state.env.size = 80;
   syncEnv();
