@@ -434,7 +434,7 @@ const stripPrefix = clip => {
   const c = clip.clone();
   c.tracks = c.tracks.map(t => {
     const nt = t.clone();
-    nt.name = t.name.replace(/^mixamorig[:_]/, '');
+    nt.name = t.name.replace(/^mixamorig[:_]?/, '');
     return nt;
   });
   return c;
