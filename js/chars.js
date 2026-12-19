@@ -450,19 +450,16 @@ async function loadClipLibrary() {
   if (_clipLib) return _clipLib;
   const L = rpmLoader();
   const out = {};
-  let src = null;
   try {
     const a = await L.loadAsync(CLIPS_URL);
-    src = skinned(a.scene);
     for (const c of a.animations) { const s = stripPrefix(c); out[s.name.toLowerCase()] = s; }
   } catch (e) { }
   try {
     const b = await L.loadAsync(SOLDIER_CLIPS_URL);
-    if (!src) src = skinned(b.scene);
     for (const c of b.animations) { const s = stripPrefix(c); const k = s.name.toLowerCase(); if (!out[k]) out[k] = s; }
   } catch (e) { }
-  _clipLib = { clips: out, src };
-  return _clipLib;
+  _clipLib = out;
+  return out;
 }
 
 export async function makeCivilian(sex = 'm') {
@@ -479,29 +476,9 @@ export async function makeCivilian(sex = 'm') {
     o.material = Array.isArray(o.material) ? out : out[0];
   });
 
-  const tsk = skinned(obj);
-  const ssk = lib.src;
-  let mixer = new THREE.AnimationMixer(obj);
+  const mixer = new THREE.AnimationMixer(obj);
   const acts = {};
-  let mode = 'direct';
-  if (tsk && ssk) {
-    try {
-      const have = new Set(ssk.skeleton.bones.map(b => b.name));
-      const names = {};
-      for (const b of tsk.skeleton.bones) if (have.has(b.name)) names[b.name] = b.name;
-      const m2 = new THREE.AnimationMixer(tsk);
-      const rt = {};
-      for (const k of Object.keys(lib.clips)) {
-        const clip = retargetClip(tsk, ssk, lib.clips[k], { names, hip: 'Hips', fps: 30, useFirstFramePosition: false });
-        rt[k] = m2.clipAction(inPlace(clip));
-      }
-      if (moves(m2, rt.walk || rt.idle)) { Object.assign(acts, rt); mixer = m2; mode = 'retarget'; }
-    } catch (e) { mode = 'retarget-failed'; }
-  }
-  if (!Object.keys(acts).length) {
-    for (const k of Object.keys(lib.clips)) acts[k] = mixer.clipAction(inPlace(lib.clips[k]));
-    mode = 'direct';
-  }
+  for (const k of Object.keys(lib)) acts[k] = mixer.clipAction(inPlace(lib[k]));
   let cur = null;
   const play = name => {
     const k = String(name || '').toLowerCase();
@@ -555,7 +532,7 @@ export async function makeCivilian(sex = 'm') {
   obj.updateMatrixWorld(true);
   fitPerson(obj);
   obj.userData.isPerson = true;
-  obj.userData.animMode = mode;
+  obj.userData.animMode = 'rpm';
   obj.userData.canBlink = canBlink;
-  return { obj, kind: 'person', mixer, acts, play, mode, clips: Object.keys(acts) };
+  return { obj, kind: 'person', mixer, acts, play, mode: 'rpm', clips: Object.keys(acts) };
 }
