@@ -277,7 +277,9 @@ function framePerson() {
   ctl.target.copy(target);
   cam.position.copy(camPos);
   ctl.maxDistance = 300; ctl.update();
-  follow = person ? { item: t, off: cam.position.clone().sub(target) } : null;
+  // نوقّف الشخص عشان اللقطة تفضل عليه (بدل ما يمشي ويخرج من الكادر)
+  if (person) { t.walk = null; if (t.anim && t.anim.play) t.anim.play('Idle'); }
+  follow = null;
   say('لقطة قريبة على ' + (t.name || 'العنصر'));
 }
 
