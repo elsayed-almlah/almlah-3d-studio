@@ -103,6 +103,7 @@ export class GameEditor {
     this.tr('rebuilt');
     this.loadList();
 
+    this.frameScene();
     const fit = () => {
       const w = host.clientWidth || 1, h = host.clientHeight || 1;
       renderer.setSize(w, h, false);
@@ -118,6 +119,17 @@ export class GameEditor {
       if (this.helper) this.helper.update();
       renderer.render(scene, cam);
     });
+  }
+
+  frameScene() {
+    const box = new THREE.Box3().setFromObject(this.world);
+    if (box.isEmpty()) { this.camera.position.set(0, 26, 40); this.ctl.target.set(0, 0, 0); this.ctl.update(); return; }
+    const size = box.getSize(new THREE.Vector3());
+    const c = box.getCenter(new THREE.Vector3());
+    const m = Math.max(size.x, size.z, 10);
+    this.camera.position.set(c.x + m * .55, c.y + m * .75, c.z + m * .95);
+    this.ctl.target.set(c.x, Math.max(0, c.y * .4), c.z);
+    this.ctl.update();
   }
 
   applyEnv() {
@@ -575,6 +587,7 @@ export class GameEditor {
     this.currentId = null;
     this.syncForm();
     await this.rebuild();
+    this.frameScene();
     this.msg('تم تحميل المشهد من الورشة');
   }
 

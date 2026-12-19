@@ -344,14 +344,20 @@ async function buildScene(kind) {
 async function desertScene() {
   state.env.light = 'day'; state.env.ground = 'sand'; state.env.fog = .14; state.env.size = 90;
   syncEnv();
-  const houses = [];
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + .4;
-    const r = 13 + (i % 2) * 5;
-    const it = addEngine('arch.house', { floors: i % 3 === 0 ? 2 : 1, color: ['#e8dcc4', '#d9c7a4', '#efe6d2'][i % 3] }, 'بيت ' + (i + 1));
+  const variants = [
+    { w: 13, d: 10, floors: 1, roof: 'gable', color: '#efe6d2' },
+    { w: 11, d: 9, floors: 2, roof: 'gable', color: '#e8dcc4' },
+    { w: 9, d: 8, floors: 1, roof: 'flat', color: '#d9c7a4' },
+    { w: 15, d: 11, floors: 2, roof: 'flat', color: '#efe8da' },
+    { w: 10, d: 9, floors: 1, roof: 'gable', color: '#e2d3b4' }
+  ];
+  for (let i = 0; i < variants.length; i++) {
+    const a = (i / variants.length) * Math.PI * 2 + .35;
+    const r = 14 + (i % 2) * 5;
+    const it = addEngine('arch.house', variants[i], 'بيت ' + (i + 1));
     it.obj.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
     it.obj.rotation.y = -a + Math.PI / 2;
-    houses.push(it);
+    it.rad = null;
   }
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2 + .15, r = 7 + (i % 3) * 3;
@@ -360,11 +366,11 @@ async function desertScene() {
     it.obj.rotation.y = a;
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
-  const spots = [[0, 22], [9, 20], [-9, 20], [0, 16], [14, 24]];
+  const spots = [[0, 20], [8, 17], [-8, 17], [0, 13], [13, 21]];
   for (let i = 0; i < spots.length; i++) {
     try {
-      const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.5, speed: 1.1, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
-      it.obj.scale.setScalar(.92);
+      const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.2, speed: 1.15, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
+      it.obj.scale.setScalar(1.12);
     } catch (e) { say('تعذر تحميل شخصية (' + e.message + ') — كمّلت المشهد بدونها', 1); break; }
   }
   ensureDust(true);
