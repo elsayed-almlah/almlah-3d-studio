@@ -509,23 +509,46 @@ export async function makeCivilian(sex = 'm') {
     }
   };
   const canBlink = has('eyeBlinkLeft') || has('eyesClosed');
-  const baseS1 = spine1 ? spine1.rotation.x : 0;
+  const canWink = has('eyeBlinkLeft') && has('eyeBlinkRight');
+  const canTalk = has('mouthOpen') || has('jawOpen') || has('viseme_aa');
   let nextBlink = 1.2 + Math.random() * 2.5, blinkStart = -10;
+  let nextWink = 7 + Math.random() * 9, winkStart = -10;
+  let nextTalk = 4 + Math.random() * 8, talkUntil = -1;
   obj.userData.tick = (t) => {
-    const br = Math.sin(t * 1.35);
-    if (spine1) spine1.rotation.x = baseS1 + br * 0.012;
-    if (spine2) spine2.rotation.x = br * 0.008;
+    // تنفّس: يتضاف فوق حركة الأنيميشن كل فريم (الميكسر بيعيد ضبط العظام في كل تحديث)
+    const br = Math.sin(t * 1.4);
+    if (spine1) spine1.rotation.x += br * 0.014;
+    if (spine2) spine2.rotation.x += br * 0.009;
     if (head) {
-      head.rotation.y = Math.sin(t * 0.42) * 0.09;
-      head.rotation.x = Math.sin(t * 0.31 + 1) * 0.045;
+      head.rotation.y += Math.sin(t * 0.37) * 0.05;
+      head.rotation.x += Math.sin(t * 0.29 + 1) * 0.025;
     }
+    // رمش العينين
+    let vL = 0, vR = 0;
     if (canBlink) {
       if (t > nextBlink && t - blinkStart > 1) { blinkStart = t; nextBlink = t + 2 + Math.random() * 4; }
       const d = t - blinkStart;
-      let v = 0;
-      if (d >= 0 && d < 0.16) v = Math.sin((d / 0.16) * Math.PI);
-      if (has('eyeBlinkLeft')) { setMorph('eyeBlinkLeft', v); setMorph('eyeBlinkRight', v); }
-      else setMorph('eyesClosed', v);
+      if (d >= 0 && d < 0.16) { const v = Math.sin((d / 0.16) * Math.PI); vL = v; vR = v; }
+    }
+    // غمزة بعين واحدة
+    if (canWink) {
+      if (t > nextWink && t - winkStart > 1.2) { winkStart = t; nextWink = t + 8 + Math.random() * 10; }
+      const d = t - winkStart;
+      if (d >= 0 && d < 0.45) vL = Math.max(vL, Math.sin((d / 0.45) * Math.PI));
+    }
+    if (has('eyeBlinkLeft')) { setMorph('eyeBlinkLeft', vL); setMorph('eyeBlinkRight', vR); }
+    else if (has('eyesClosed')) setMorph('eyesClosed', Math.max(vL, vR));
+    // كلام: حركة الشفايف
+    if (canTalk) {
+      if (obj.userData.talk && t > nextTalk) { talkUntil = t + 1.4 + Math.random() * 2.6; nextTalk = talkUntil + 4 + Math.random() * 7; }
+      let mo = 0;
+      if (obj.userData.talk && t < talkUntil) {
+        const w = Math.sin(t * 12.5) * 0.5 + 0.5;
+        mo = (0.06 + w * 0.3) * (0.55 + 0.45 * Math.sin(t * 4.7));
+      }
+      if (has('mouthOpen')) setMorph('mouthOpen', mo);
+      if (has('jawOpen')) setMorph('jawOpen', mo * 0.8);
+      if (has('viseme_aa')) setMorph('viseme_aa', mo * 0.7);
     }
   };
 
@@ -534,5 +557,7 @@ export async function makeCivilian(sex = 'm') {
   obj.userData.isPerson = true;
   obj.userData.animMode = 'rpm';
   obj.userData.canBlink = canBlink;
+  obj.userData.canWink = canWink;
+  obj.userData.canTalk = canTalk;
   return { obj, kind: 'person', mixer, acts, play, mode: 'rpm', clips: Object.keys(acts) };
 }
