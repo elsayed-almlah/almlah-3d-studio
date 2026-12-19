@@ -59,9 +59,9 @@ export function house(p={},q=1){
   g.add(part(rbox(.9,1.1,.9,.03),stoneM,'مدخنة',W2*.45,top+.85,-D2*.3));
  } else {
   const x2=W2+eave, z2=D2+eave, slopeLen=Math.hypot(x2,roofH);
-  tileM.map.repeat.set((2*z2)/1.1,slopeLen/1.1);
-  if(tileM.normalMap)tileM.normalMap.repeat.set((2*z2)/1.1,slopeLen/1.1);
-  if(tileM.roughnessMap)tileM.roughnessMap.repeat.set((2*z2)/1.1,slopeLen/1.1);
+  tileM.map.repeat.set((2*z2)/0.45,slopeLen/0.45);
+  if(tileM.normalMap)tileM.normalMap.repeat.set((2*z2)/0.45,slopeLen/0.45);
+  if(tileM.roughnessMap)tileM.roughnessMap.repeat.set((2*z2)/0.45,slopeLen/0.45);
   const quad=(a,b,c,dd)=>{
    const geo=new T.BufferGeometry();
    geo.setAttribute('position',new T.BufferAttribute(new Float32Array([...a,...b,...c,...a,...c,...dd]),3));

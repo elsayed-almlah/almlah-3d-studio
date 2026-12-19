@@ -199,10 +199,25 @@ function frame() {
   const empty = box.isEmpty();
   const size = empty ? new THREE.Vector3(12, 4, 12) : box.getSize(new THREE.Vector3());
   const c = empty ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
-  const m = Math.max(size.x, size.y, size.z, 3), d = m * 1.25 + 6;
-  ctl.target.set(c.x, Math.max(.6, c.y * .5), c.z);
-  cam.position.set(c.x + d * .45, c.y + d * .42, c.z + d * 1.0);
+  const m = Math.max(size.x, size.y, size.z, 3), d = m * 0.92 + 4.2;
+  ctl.target.set(c.x, Math.max(.9, c.y * .55), c.z);
+  cam.position.set(c.x + d * .42, Math.max(2.2, c.y + d * .3), c.z + d * .95);
   ctl.maxDistance = d * 8; ctl.update();
+}
+
+function framePerson() {
+  const people = state.items.filter(it => /^شخص/.test(it.name || '') || (it.obj && it.obj.userData && it.obj.userData.person));
+  const list = people.length ? people : state.items.filter(it => it.kind === 'model' || it.kind === 'prop');
+  if (!list.length) { say('مفيش عنصر أقرب له', 1); return; }
+  const t = list[0];
+  const box = new THREE.Box3().setFromObject(t.obj);
+  const c = box.getCenter(new THREE.Vector3());
+  const h = Math.max(.6, box.max.y - box.min.y);
+  const d = Math.max(2.6, h * 1.9);
+  ctl.target.set(c.x, c.y + h * .05, c.z);
+  cam.position.set(c.x + d * .55, c.y + h * .55, c.z + d);
+  ctl.maxDistance = 200; ctl.update();
+  say('لقطة قريبة على ' + (t.name || 'العنصر'));
 }
 
 function info() {
@@ -458,6 +473,7 @@ $('#liveTgl').onchange = e => { state.live = e.target.checked; };
 $('#tgl').onclick = () => { const p = $('#panel'); p.classList.toggle('open'); $('#tgl').setAttribute('aria-expanded', p.classList.contains('open') ? 'true' : 'false'); };
 $('#panelClose').onclick = () => { $('#panel').classList.remove('open'); $('#tgl').setAttribute('aria-expanded', 'false'); };
 $('#rst').onclick = frame;
+$('#closeup').onclick = framePerson;
 $('#clearScene').onclick = () => { clearScene(); say('تم مسح المشهد'); };
 
 for (const k of ['W', 'H', 'D']) $('#' + k).oninput = applyDims;
