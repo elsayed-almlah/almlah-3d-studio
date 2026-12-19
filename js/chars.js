@@ -411,7 +411,7 @@ export async function makePerson({ tint = null, kind = 'm' } = {}) {
     if (b && (b.h > 2.6 || b.h < 1.2)) {
       const k = 1.72 / b.h;
       obj.scale.multiplyScalar(k);
-      obj.position.y *= k;
+      obj.position.y = 0;
       fitPerson(obj);
     }
   } catch (e) {}
