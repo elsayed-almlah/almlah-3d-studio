@@ -251,7 +251,18 @@ function framePerson() {
       let n = o.object; while (n) { if (n === t.obj) return false; n = n.parent; }
       return true;
     });
-    return hits.length === 0;
+    if (hits.length) return false;
+    // نتأكد إن الكاميرا نفسها مش جوّه حيطة: نرمي أشعة قصيرة في الاتجاهات الستة
+    const axes = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+    for (const a of axes) {
+      ray.set(pos, new THREE.Vector3(a[0], a[1], a[2])); ray.near = 0; ray.far = 1.1;
+      const near = ray.intersectObjects(root.children, true).filter(o => {
+        let n = o.object; while (n) { if (n === t.obj) return false; n = n.parent; }
+        return true;
+      });
+      if (near.length) return false;
+    }
+    return true;
   };
   let camPos = null;
   const heights = person ? [.45, .95, 1.35] : [.55, .9];
