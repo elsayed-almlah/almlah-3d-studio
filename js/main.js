@@ -291,6 +291,7 @@ async function addCharacter(type, opts = {}) {
   const c = await makeCharacter(type);
   const it = addItem(c.obj, opts.name || CHAR_NAMES[type] || 'شخصية', { kind: 'character' });
   if (c.mixer) it.anim = { mixer: c.mixer, acts: c.acts, play: c.play };
+  it.charType = type;
   if (opts.walk) makeWalker(it, opts.walk);
   return it;
 }
@@ -801,8 +802,16 @@ async function sceneToGame() {
     player: { pos: [0, 0] }, goal: [0, 0],
     rules: { objective: 'reach', time: 0, health: 100, weapon: 'pistol', speed: 5.5 }
   };
+  say('بحوّل المشهد للعب…');
+  let k = 0;
   for (const it of state.items) {
     const p = it.obj.position, rot = Math.round(it.obj.rotation.y * 180 / Math.PI), sc = it.obj.scale.x;
+    k++;
+    if (k % 3 === 0) say('بحوّل المشهد للعب… ' + k + '/' + state.items.length);
+    if (it.charType) {
+      cfg.props.push({ char: it.charType, pos: [p.x, p.z], rot, scale: sc });
+      continue;
+    }
     if (it.asset && it.asset.engine && !it.asset.edited) {
       cfg.props.push({ engine: it.asset.engine, params: it.asset.params, pos: [p.x, p.z], rot, scale: sc });
     } else {
