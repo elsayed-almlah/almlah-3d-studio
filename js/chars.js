@@ -135,9 +135,8 @@ export function makeVillager({ robe = '#f2ece0', head = '#ffffff', accent = '#8a
 }
 
 
-// إنسان حقيقي rigged (من استوديو سيد، مربوط بـ Mixamo) + أنيميشن مشي حقيقي.
-export const PERSON_URL = new URL('../assets/people/rigged_wrestler.glb', import.meta.url).href;
-export const CLIPS_URL = new URL('../assets/people/clips_all.glb', import.meta.url).href;
+// إنسان لابس هدوم (Quaternius/KayKit CC0) بأنيميشن مشي جاهز — مش جندي ومش بلبس رياضة.
+export const PERSON_URL = new URL('../assets/people/mage.glb', import.meta.url).href;
 const loadGLB = url => new Promise((res, rej) => {
   const to = setTimeout(() => rej(new Error('تحميل الموديل أخد وقت طويل')), 25000);
   new GLTFLoader().load(url, g => { clearTimeout(to); res(g); }, undefined, e => { clearTimeout(to); rej(e); });
@@ -145,49 +144,39 @@ const loadGLB = url => new Promise((res, rej) => {
 let _people = null;
 export function loadPeople() {
   if (!_people) {
-    _people = Promise.all([loadGLB(PERSON_URL), loadGLB(CLIPS_URL)]).then(([p, c]) => ({ person: p, clips: c }));
+    _people = loadGLB(PERSON_URL).then(g => ({ model: g }));
     _people.catch(() => { _people = null; });
   }
   return _people;
 }
 
 export async function makePerson({ tint = null } = {}) {
-  const { person, clips } = await loadPeople();
-  const obj = skeletonClone(person.scene);
-  // نوحّد أسماء العظام مع أسماء المسارات في المقاطع (اللودر بيشيل النقطتين من mixamorig:)
-  const boneNames = new Set();
-  obj.traverse(n => { if (n.isBone && n.name) boneNames.add(n.name); });
-  const stripSep = boneNames.has('mixamorigHips');
+  const { model } = await loadPeople();
+  const obj = skeletonClone(model.scene);
   obj.traverse(o => {
     if (!o.isMesh) return;
-    o.castShadow = true; o.receiveShadow = true;
-    o.frustumCulled = false;
-    if (tint) { o.material = o.material.clone(); o.material.color = new THREE.Color(tint); o.material.roughness = .95; }
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    if (tint) { o.material = o.material.clone(); o.material.color = new THREE.Color(tint); o.material.roughness = .9; }
   });
-  // الموديل الأصلي بالسنتيمتر — نظبطه على طول إنسان حقيقي 1.75 م
-  const bb = new THREE.Box3().setFromObject(obj), hh = bb.max.y - bb.min.y;
-  const k = hh > 4 ? 1.75 / hh : (hh > 0 ? 1.75 / hh : 1);
+  const bb = new THREE.Box3().setFromObject(obj), hh = Math.max(.001, bb.max.y - bb.min.y);
+  const k = 1.75 / hh;
   obj.scale.setScalar(k);
   obj.position.y = -bb.min.y * k;
   const mixer = new THREE.AnimationMixer(obj);
   const acts = {};
-  for (const c0 of clips.animations) {
-    // أسماء المسارات في المقاطع mixamorig_ — واللودر بيسلّم عظام الموديل mixamorig، فنوحّدها
-    const c = c0.clone();
-    if (stripSep) c.tracks.forEach(t => { t.name = t.name.replace(/mixamorig_/g, 'mixamorig'); });
-    acts[c.name] = mixer.clipAction(c);
-  }
+  for (const c of model.animations) acts[c.name] = mixer.clipAction(c);
   let current = null;
+  const ALIAS = { walk: 'Walking_A', Walk: 'Walking_A', walking: 'Walking_A', run: 'Running_A', Run: 'Running_A', idle: 'Idle', Idle: 'Idle' };
   const play = name => {
-    const a = acts[name] || acts[String(name).toLowerCase()] || acts.walk || acts.idle;
+    const a = acts[name] || acts[ALIAS[name]] || acts.Idle;
     if (!a) return null;
     if (a === current) return a;
-    if (current) current.fadeOut(.2);
-    a.reset().fadeIn(.2).play();
+    if (current) current.fadeOut(.25);
+    a.reset().fadeIn(.25).play();
     current = a;
     return a;
   };
-  play('idle');
+  play('Idle');
   obj.userData.isPerson = true;
-  return { obj, kind: 'person', mixer, acts, play, clips: clips.animations };
+  return { obj, kind: 'person', mixer, acts, play, clips: model.animations };
 }

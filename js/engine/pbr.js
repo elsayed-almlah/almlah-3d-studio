@@ -24,7 +24,7 @@ function gen(k){if(cvs.has(k))return cvs.get(k);const R=RC[k],mk=()=>{const c=do
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let nx=(h(x-1,y)-h(x+1,y))*R.b,ny=(h(x,y-1)-h(x,y+1))*R.b,nz=1;const l=Math.hypot(nx,ny,nz);ni.data.set([(nx/l*.5+.5)*255,(ny/l*.5+.5)*255,(nz/l*.5+.5)*255,255],(y*N+x)*4)}
  Nm.getContext('2d').putImageData(ni,0,0);const o={A,Nm,Rg,R};cvs.set(k,o);return o}
 // خامات حقيقية من Poly Haven (CC0) — تُحمّل كصور، والتكرار بالمتر حسب كل سطح.
-const REAL_SRC={sand:{file:'aerial_sand'},plaster:{file:'beige_wall_001'},brick:{file:'clay_roof_tiles'},wood:{file:'oak_wood_planks'}};
+const REAL_SRC={sand:{file:'dense_sand'},plaster:{file:'beige_wall_001'},brick:{file:'clay_roof_tiles'},wood:{file:'oak_wood_planks'}};
 const _ld=new T.TextureLoader(), _tc=new Map();
 function realTex(file,suffix,srgb){
  const key=file+'|'+suffix;
