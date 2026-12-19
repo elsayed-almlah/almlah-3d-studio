@@ -419,3 +419,113 @@ export async function makePerson({ tint = null, kind = 'm' } = {}) {
   obj.userData.animMode = mode;
   return { obj, kind: 'person', mixer, acts, play, mode, clips: Object.keys(acts) };
 }
+
+// ---------- شخصيات واقعية (Ready Player Me) + أنيميشن مسجّل + وش (مورف) ----------
+const RPM_URLS = {
+  m: new URL('../assets/people/rm.glb', import.meta.url).href,
+  f: new URL('../assets/people/rf.glb', import.meta.url).href
+};
+const CLIPS_URL = new URL('../assets/people/clips_all.glb', import.meta.url).href;
+const SOLDIER_CLIPS_URL = new URL('../assets/people/soldier.glb', import.meta.url).href;
+let _rpmG = {}, _clipLib = null;
+
+const stripPrefix = clip => {
+  const c = clip.clone();
+  c.tracks = c.tracks.map(t => {
+    const nt = t.clone();
+    nt.name = t.name.replace(/^mixamorig[:_]/, '');
+    return nt;
+  });
+  return c;
+};
+
+async function loadClipLibrary() {
+  if (_clipLib) return _clipLib;
+  const L = new GLTFLoader();
+  const out = {};
+  try {
+    const a = await L.loadAsync(CLIPS_URL);
+    for (const c of a.animations) { const s = stripPrefix(c); out[s.name.toLowerCase()] = s; }
+  } catch (e) { }
+  try {
+    const b = await L.loadAsync(SOLDIER_CLIPS_URL);
+    for (const c of b.animations) { const s = stripPrefix(c); const k = s.name.toLowerCase(); if (!out[k]) out[k] = s; }
+  } catch (e) { }
+  _clipLib = out;
+  return out;
+}
+
+export async function makeCivilian(sex = 'm') {
+  const key = sex === 'f' ? 'f' : 'm';
+  const L = new GLTFLoader();
+  if (!_rpmG[key]) _rpmG[key] = L.loadAsync(RPM_URLS[key]);
+  const [g, lib] = await Promise.all([_rpmG[key], loadClipLibrary()]);
+  const obj = skeletonClone(g.scene);
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    const out = ms.map(m => { const c = m.clone(); c.metalness = 0; if (c.roughness !== undefined) c.roughness = Math.min(1, (c.roughness || .8)); return c; });
+    o.material = Array.isArray(o.material) ? out : out[0];
+  });
+
+  const mixer = new THREE.AnimationMixer(obj);
+  const acts = {};
+  for (const k of Object.keys(lib)) acts[k] = mixer.clipAction(inPlace(lib[k]));
+  let cur = null;
+  const play = name => {
+    const k = String(name || '').toLowerCase();
+    const a = acts[k] || acts.idle;
+    if (!a) return null;
+    if (cur === a) return a;
+    if (cur) cur.fadeOut(.22);
+    a.reset().fadeIn(.22).play();
+    cur = a;
+    return a;
+  };
+  play('idle');
+
+  let spine1 = null, spine2 = null, head = null;
+  obj.traverse(o => {
+    if (!o.isBone) return;
+    if (o.name === 'Spine1') spine1 = o;
+    else if (o.name === 'Spine2') spine2 = o;
+    else if (o.name === 'Head') head = o;
+  });
+  const morphMeshes = [];
+  obj.traverse(o => { if (o.isMesh && o.morphTargetDictionary) morphMeshes.push(o); });
+  const has = n => morphMeshes.some(m => m.morphTargetDictionary[n] !== undefined);
+  const setMorph = (n, v) => {
+    for (const m of morphMeshes) {
+      const i = m.morphTargetDictionary[n];
+      if (i !== undefined) m.morphTargetInfluences[i] = v;
+    }
+  };
+  const canBlink = has('eyeBlinkLeft') || has('eyesClosed');
+  const baseS1 = spine1 ? spine1.rotation.x : 0;
+  let nextBlink = 1.2 + Math.random() * 2.5, blinkStart = -10;
+  obj.userData.tick = (t) => {
+    const br = Math.sin(t * 1.35);
+    if (spine1) spine1.rotation.x = baseS1 + br * 0.012;
+    if (spine2) spine2.rotation.x = br * 0.008;
+    if (head) {
+      head.rotation.y = Math.sin(t * 0.42) * 0.09;
+      head.rotation.x = Math.sin(t * 0.31 + 1) * 0.045;
+    }
+    if (canBlink) {
+      if (t > nextBlink && t - blinkStart > 1) { blinkStart = t; nextBlink = t + 2 + Math.random() * 4; }
+      const d = t - blinkStart;
+      let v = 0;
+      if (d >= 0 && d < 0.16) v = Math.sin((d / 0.16) * Math.PI);
+      if (has('eyeBlinkLeft')) { setMorph('eyeBlinkLeft', v); setMorph('eyeBlinkRight', v); }
+      else setMorph('eyesClosed', v);
+    }
+  };
+
+  obj.updateMatrixWorld(true);
+  fitPerson(obj);
+  obj.userData.isPerson = true;
+  obj.userData.animMode = 'rpm';
+  obj.userData.canBlink = canBlink;
+  return { obj, kind: 'person', mixer, acts, play, mode: 'rpm', clips: Object.keys(acts) };
+}

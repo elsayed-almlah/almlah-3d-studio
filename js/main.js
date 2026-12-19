@@ -17,7 +17,7 @@ import { rbox } from './engine/kit.js';
 import { assets, newId } from './game/store.js';
 import { route, CHAR_NAMES } from './router.js';
 import { LIGHT, GROUND } from './env.js';
-import { makeCharacter, makeWalker, updateWalker, makePerson } from './chars.js';
+import { makeCharacter, makeWalker, updateWalker, makePerson, makeCivilian } from './chars.js';
 import { duneGround, dustField, updateDust, shrub, palm } from './live.js';
 import { chimneySmoke, laundryLine, palmSway } from './life.js';
 import { GameRuntime } from './game/runtime.js';
@@ -480,10 +480,10 @@ async function desertScene() {
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
   const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11]];
   const tints = [null, null, null, null, null];
-  const kinds = ['m', 'w', 'm', 'w', 'm'];
+  const kinds = ['m', 'f', 'm', 'f', 'm'];
   for (let i = 0; i < spots.length; i++) {
     try {
-      const p = await makePerson({ tint: tints[i % tints.length], kind: kinds[i % kinds.length] });
+      const p = await makeCivilian(kinds[i % kinds.length] === 'f' ? 'f' : 'm');
       const it = addItem(p.obj, 'شخص ' + (i + 1), { kind: 'model', anim: p });
       it.anim = p;
       makeWalker(it, { radius: 2.4, speed: 1.0, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] });
