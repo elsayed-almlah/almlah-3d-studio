@@ -352,7 +352,7 @@ async function desertScene() {
     it.obj.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
-  await addPeople(4, 10);
+  await addPeople(4, 9);
   ensureDust(true);
   state.items.forEach(it => { it.rad = null; });
   frame(); refresh();
