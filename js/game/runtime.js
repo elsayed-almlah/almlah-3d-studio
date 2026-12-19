@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture } from './models.js';
 import { assets } from './store.js';
+import { makeAsset } from '../engine/registry.js';
 
 export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
 
@@ -160,6 +161,8 @@ export class GameRuntime {
           obj = gltf.scene;
           obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         } catch (e) { obj = buildProp('box'); }
+      } else if (p.engine) {
+        try { obj = makeAsset(p.engine, p.params || {}); } catch (e) { obj = buildProp('box'); }
       } else {
         obj = buildProp(p.type || 'box');
       }

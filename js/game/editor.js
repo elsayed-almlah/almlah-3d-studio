@@ -6,6 +6,7 @@ import { buildProp, PROP_NAMES, skyTexture } from './models.js';
 import { assets, games, newId } from './store.js';
 import { GameRuntime, WEAPONS, ENEMY_TYPES } from './runtime.js';
 import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
+import { exportGameHTML } from './export.js';
 
 const GROUNDS = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' };
 const ENEMY_COLORS = { soldier: '#c0392b', zombie: '#5f7d4a', ghost: '#8fb3ff', monster: '#7a3b8f', dragon: '#9b59b6' };
@@ -558,31 +559,17 @@ export class GameEditor {
   async exportHTML() {
     const cfg = JSON.parse(JSON.stringify(this.cfg));
     cfg.name = (document.getElementById('gName').value || cfg.name || 'لعبة').trim();
-    const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
-    const playUrl = new URL('./play.js', import.meta.url).href;
-    let css = '';
-    try { css = await fetch(new URL('../../css/game.css', import.meta.url)).then(r => r.text()); } catch (e) { }
-    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${cfg.name}</title>
-<style>html,body{margin:0;height:100%;background:#050505;overflow:hidden;font-family:Tahoma,Arial,sans-serif}
-#game{position:fixed;inset:0}.boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d4af37;font-size:1.1rem}
-${css}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}<\/script>
-</head><body><div id="game"><div class="boot">بيتحمّل…</div></div>
-<script type="module">
-import { startGame } from '${playUrl}';
-startGame(document.getElementById('game'), ${json});
-<\/script></body></html>`;
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const a = document.createElement('a');
-    const safe = (cfg.name || 'game').replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 40) || 'game';
-    a.href = URL.createObjectURL(blob);
-    a.download = safe + '.html';
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    await exportGameHTML(cfg);
     this.msg('تم تصدير اللعبة كملف HTML');
   }
+
+  async loadCfg(cfg) {
+    this.cfg = JSON.parse(JSON.stringify(cfg));
+    this.sel = null;
+    this.currentId = null;
+    this.syncForm();
+    await this.rebuild();
+    this.msg('تم تحميل المشهد من الورشة');
+  }
+
 }

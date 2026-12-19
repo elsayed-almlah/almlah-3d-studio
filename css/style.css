@@ -78,3 +78,20 @@ button.gold{background:linear-gradient(var(--g2),var(--g));color:#000;font-weigh
 /* V5.1: ملاحظات محرك الذكاء الاصطناعي */
 .ai-create .note{overflow-wrap:anywhere}
 .ai-create input[type=url]{direction:ltr;text-align:left}
+
+/* v18: محرك واحد — اكتب أي حاجة، بيئة، شخصيات، مشهد حي */
+.smart{border:1px solid #7b6324;border-radius:11px;padding:11px;margin:0 0 12px;background:linear-gradient(145deg,#1b170b,#101010)}
+.smart textarea{min-height:74px;line-height:1.6;resize:vertical}
+#smartGo{min-height:46px;margin-top:8px}
+.pbr-grid,.char-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.pbr-grid button,.char-grid button{padding:9px 4px;font-size:.76rem;min-height:40px;margin:0}
+.prop-grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.prop-grid2 button{padding:9px 4px;font-size:.74rem;min-height:40px;margin:0}
+#cam button{font-size:.72rem}
+#sceneTop{position:absolute;z-index:30;top:10px;left:10px;display:none}
+#vStudio.scene-playing #sceneTop{display:block}
+#vStudio.scene-playing #panel,#vStudio.scene-playing #cam,#vStudio.scene-playing #hud{display:none}
+#vStudio.scene-playing .game-stage{z-index:20}
+#sceneStop{background:#b3261e;color:#fff;border-color:#fff3}
+@media(max-width:800px){.pbr-grid,.char-grid,.prop-grid2{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .pbr-grid button,.char-grid button,.prop-grid2 button{font-size:.7rem;padding:8px 3px}}

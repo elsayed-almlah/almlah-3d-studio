@@ -16,9 +16,22 @@
 
 <main id="vStudio">
 <canvas id="c"></canvas><div id="hud"></div><div id="msg"></div><div id="dlbox" hidden></div>
-<div id="cam"><button id="rst">⟲ إعادة الكاميرا</button><label><input type="checkbox" id="rot"> دوران تلقائي</label></div>
+<div id="cam"><button id="rst">⟲ إعادة الكاميرا</button><label><input type="checkbox" id="rot"> دوران تلقائي</label><button id="clearScene">🗑 مسح المشهد</button></div>
+<div id="sceneTop" aria-hidden="true"><button id="sceneStop" type="button">■ خروج من اللعب</button></div>
 <aside id="panel" aria-label="لوحة أدوات الاستوديو">
-<div class="panel-head"><div><strong>استوديو إنشاء المجسمات</strong><small>اختر نوع المجسم للبدء</small></div><button id="panelClose" type="button" aria-label="إغلاق الأدوات">✕</button></div>
+<div class="panel-head"><div><strong>استوديو واحد يصنع أي حاجة</strong><small>مجسم · شخصية · مشهد · صحراء · لعبة</small></div><button id="panelClose" type="button" aria-label="إغلاق الأدوات">✕</button></div>
+
+<section class="smart">
+  <div class="section-title">اكتب اللي في دماغك</div>
+  <textarea id="smart" rows="3" maxlength="1200" placeholder="مثال: صحراء طبيعية برملة وبيوت وناس بتمشي
+أو: سيارة رياضية حمراء
+أو: شخصية جندي
+أو: مشهد غرفة معيشة
+أو: لعبة رعب"></textarea>
+  <button id="smartGo" class="gold" type="button">✦ اصنع</button>
+  <p class="note">المحرك بيفهم العربي: بيبني المجسمات والبيوت والمركبات والشخصيات والمشاهد والكثبان الرملية فورًا، وأي حاجة تانية بيولّدها بالذكاء الاصطناعي.</p>
+</section>
+
 <section class="category-section">
 <div class="section-title">الأقسام الرئيسية</div>
 <div class="category-grid">
@@ -32,62 +45,108 @@
 <button class="category-card" data-t="عالم طبيعي" data-cat="nature"><span>🌳</span><b>الطبيعة والعوالم</b><small>أشجار وتضاريس</small></button>
 <button class="category-card" data-t="غرفة معيشة" data-cat="furniture"><span>▣</span><b>الأثاث والديكور</b><small>غرف ومكونات</small></button>
 <button class="category-card" data-t="بحيرة" data-cat="nature"><span>◉</span><b>المياه</b><small>بحيرات ومسطحات</small></button>
+<button class="category-card" data-t="صحراء طبيعية برملة وبيوت"><span>🏜</span><b>الصحراء</b><small>كثبان وبيوت وناس</small></button>
+<button class="category-card" data-t="شخصية جندي"><span>🧍</span><b>الشخصيات</b><small>ناس بتمشي</small></button>
+<button class="category-card" data-t="وحش خرافي"><span>👹</span><b>الكائنات</b><small>وحوش وتنانين</small></button>
+<button class="category-card" data-t="صندوق خشب"><span>📦</span><b>عناصر اللعبة</b><small>صناديق وبراميل</small></button>
+<button class="category-card" data-t="مشهد قرية"><span>🏘</span><b>القرى</b><small>بيوت ونخيل وناس</small></button>
+<button class="category-card" data-t="لعبة أكشن"><span>🎮</span><b>لعبة كاملة</b><small>افتحها في المصنع</small></button>
 </div>
 </section>
-<div class="ai-status" id="aiStatus" data-state="configured"><span class="status-dot"></span><div><b>محرك تحويل النص والصورة إلى مجسم</b><small id="aiStatusText">أدخل رابط Worker لتفعيل التوليد</small></div></div>
+
+<div class="ai-status" id="aiStatus" data-state="configured"><span class="status-dot"></span><div><b>محرك التوليد الحر (أي حاجة تتخيلها)</b><small id="aiStatusText">أدخل رابط Worker لتفعيل التوليد</small></div></div>
 <section class="ai-create" aria-labelledby="aiCreateTitle">
-  <div class="section-title" id="aiCreateTitle">إنشاء تلقائي بالذكاء الاصطناعي</div>
+  <div class="section-title" id="aiCreateTitle">توليد أي حاجة بالذكاء الاصطناعي</div>
   <label for="aiPrompt">اكتب وصف المجسم الذي تريده</label>
   <textarea id="aiPrompt" rows="3" maxlength="1200" placeholder="مثال: سيارة رياضية مستقبلية حمراء، تصميم واقعي، تفاصيل داخلية وخارجية..."></textarea>
   <div class="row ai-options">
     <label>القسم<select id="aiCategory"><option value="general">تلقائي</option><option value="architecture">منازل ومباني</option><option value="vehicle">سيارات ومركبات</option><option value="character">شخصيات</option><option value="environment">مدن وعوالم</option><option value="furniture">أثاث وديكور</option><option value="nature">طبيعة</option></select></label>
-    <label>الجودة<select id="aiQuality"><option value="draft">مسودة</option><option value="standard" selected>قياسية مجانية — تفاصيل أعلى من المسودة</option></select></label>
+    <label>الجودة<select id="aiQuality"><option value="draft">مسودة</option><option value="standard" selected>قياسية مجانية</option></select></label>
   </div>
   <label for="threeWsProxy">رابط خادم الاتصال (Cloudflare Worker)</label>
   <input id="threeWsProxy" type="url" inputmode="url" autocomplete="url" dir="ltr" placeholder="https://اسم-العامل.اسمك.workers.dev">
   <label for="aiBatch">أوامر متعددة (كل سطر مجسم مستقل — اتركه فارغًا للتوليد الفردي)</label>
-  <textarea id="aiBatch" rows="4" maxlength="6000" placeholder="سيارة رياضية حمراء
+  <textarea id="aiBatch" rows="3" maxlength="6000" placeholder="سيارة رياضية حمراء
 فيلا حديثة بواجهة زجاجية
 شجرة بلوط واقعية"></textarea>
-  <small class="note">يمكن تنفيذ حتى 8 أوصاف في الدفعة الواحدة، بالتتابع. اكتب كل وصف في سطر مستقل. النتائج تُجمع داخل المشهد ويمكن تحديد كل مجسم من قائمة المكونات.</small>
   <button id="aiTextGo" class="gold" type="button">✦ أنشئ المجسم / نفّذ الأوامر</button>
-  <p class="note">التوليد المجاني يعتمد على إتاحة مسار الخدمة. Standard هو الخيار المتوازن؛ إذا أعادت الخدمة طلب دفع أو حسابًا غير متاح، يتوقف الاستوديو ولا ينفذ أي دفعة. لا تستخدم High المدفوع. لا يلزم مفتاح API للمسار المجاني؛ وقد تتوقف الخدمة عند نفاد الحصة أو تعطل محرك التوليد.</p>
+  <p class="note">التوليد المجاني حسب الحصة. النتائج بتتضاف للمشهد. لا تستخدم High المدفوع.</p>
 </section>
-<details open><summary>مولّد إجرائي مبدئي (بدون ذكاء اصطناعي)</summary>
-<textarea id="txt" rows="2" placeholder="مثال: فيلا حديثة من 3 طوابق بيضاء"></textarea>
-<button id="gen" class="gold">إنشاء مجسم مبدئي</button>
-<div class="chips"><button data-t="فيلا من طابقين بيضاء">منزل</button><button data-t="برج 25 طابق رمادي">برج</button><button data-t="سيارة حمراء">سيارة</button><button data-t="شاحنة زرقاء">شاحنة</button><button data-t="حافلة صفراء">حافلة</button><button data-t="شارع 4 حارات طوله 100 متر">شارع</button><button data-t="مدينة 4 بلوك">مدينة</button><button data-t="عالم">عالم</button></div>
-<p class="note">تنبيه: هذا المحرك الحالي يعتمد على قواعد وكلمات مفتاحية، وليس توليدًا بالذكاء الاصطناعي. لن نعرضه على أنه AI حقيقي.</p></details>
-<details open><summary>١ب. تحويل صورة إلى مجسم 3D بالذكاء الاصطناعي</summary>
-<label for="aiImages">اختر صورة واحدة إلى 6 صور لنفس العنصر من زوايا مختلفة</label>
+
+<details><summary>١ب. تحويل صورة إلى مجسم 3D</summary>
+<label for="aiImages">اختر صورة واحدة إلى 6 صور لنفس العنصر</label>
 <input type="file" id="aiImages" accept="image/png,image/jpeg,image/webp" multiple>
-<label for="aiImagePrompt">وصف اختياري يساعد في فهم الصورة</label>
+<label for="aiImagePrompt">وصف اختياري</label>
 <input id="aiImagePrompt" maxlength="500" placeholder="مثال: كرسي خشبي بني، تجاهل الخلفية">
 <button id="aiImageGo" class="gold" type="button">▧ حوّل الصور إلى مجسم 3D</button>
-<p class="note">يُسمح حتى 6 صور، PNG/JPG/WebP، بحد أقصى 8 ميجابايت للصورة. لا تحتاج الصور إلى مفتاح API في المسار المجاني؛ تُرفع مؤقتًا إلى مخزن الخدمة ثم يبدأ التوليد. الصور تُستخدم كمرجع لإعادة بناء العنصر، وليست تحويلًا مضمونًا للوجوه إلى شخصيات متحركة.</p>
 </details>
-<details><summary>٢. صورة مرجعية</summary>
+
+<details><summary>٢. صورة مرجعية ونقش</summary>
 <input type="file" id="img" accept="image/*"><img id="prev" alt="">
 <label>عمق النقش <input type="range" id="depth" min=".3" max="4" step=".1" value="1.5"></label>
-<button id="relief">إنشاء نقش بارز من الصورة</button><button id="imgtex">تطبيق الصورة كخامة على المجسم</button><button id="imgcol">استخدام متوسط لون الصورة</button>
-<p class="note">هذه أداة منفصلة لتحويل الصورة إلى مجسم حقيقي. اختر صورًا واضحة للعنصر نفسه ومن زوايا مختلفة. لا تُنتج عظامًا أو تحريكًا تلقائيًا.</p></details>
-<details><summary>٣. الأبعاد والخامات</summary>
+<button id="relief">إنشاء نقش بارز من الصورة</button><button id="imgtex">تطبيق الصورة كخامة</button><button id="imgcol">استخدام متوسط اللون</button>
+</details>
+
+<details open><summary>٣. الأبعاد والخامات</summary>
 <div class="row"><label>العرض م<input type="number" id="W" step=".1" min=".1"></label><label>الارتفاع م<input type="number" id="H" step=".1" min=".1"></label><label>العمق م<input type="number" id="D" step=".1" min=".1"></label></div>
 <label>اللون <input type="color" id="col" value="#d4af37"></label>
 <label>الخشونة <input type="range" id="rough" min="0" max="1" step=".02" value=".5"></label>
 <label>المعدنية <input type="range" id="metal" min="0" max="1" step=".02" value=".2"></label>
 <label><input type="checkbox" id="wire"> شبكة سلكية</label><label><input type="checkbox" id="shd" checked> الظلال</label>
-<label>الإضاءة <input type="range" id="sun" min=".2" max="4" step=".1" value="2.2"></label></details>
-<details><summary>٣ب. المكونات والتجميع</summary><ul id="tree"></ul><div class="row"><button id="tvis">إخفاء/إظهار</button><button id="tgrp">تجميع</button><button id="tung">فك</button></div><div class="row"><button id="tren">إعادة تسمية</button><button id="tdel">حذف</button></div><p class="note">حدّد عناصر بالنقر. تعديل اللون والخشونة يطبّق على المحدد. التجميع/الحذف يلغي مستويات LOD.</p></details>
-<details><summary>٤. استيراد وتصدير</summary>
-<input type="file" id="imp" accept=".glb,.gltf,.obj">
+<label>الإضاءة <input type="range" id="sun" min=".2" max="4" step=".1" value="2.2"></label>
+<div class="section-title" style="margin-top:10px">خامات واقعية</div>
+<div class="pbr-grid">
+<button class="pbr-btn" data-k="wood">خشب</button><button class="pbr-btn" data-k="metal">معدن</button><button class="pbr-btn" data-k="concrete">أسمنت</button><button class="pbr-btn" data-k="brick">طوب</button><button class="pbr-btn" data-k="asphalt">أسفلت</button><button class="pbr-btn" data-k="grass">عشب</button><button class="pbr-btn" data-k="rock">صخر</button><button class="pbr-btn" data-k="sand">رمل</button><button class="pbr-btn" data-k="water">ماء</button>
+</div>
+</details>
+
+<details open><summary>٣ج. البيئة والحياة</summary>
+<label>الإضاءة<select id="envLight"><option value="day">نهار</option><option value="dusk">غروب</option><option value="night">ليل</option></select></label>
+<label>الأرضية<select id="envGround"><option value="sand">رمل (كثبان)</option><option value="grass">عشب</option><option value="asphalt">أسفلت</option><option value="stone">حجر</option><option value="none">بدون</option></select></label>
+<label>الضباب <input type="range" id="envFog" min="0" max="1" step=".02" value=".12"></label>
+<label>مساحة المشهد <input type="range" id="envSize" min="30" max="160" step="5" value="70"></label>
+<label><input type="checkbox" id="liveTgl" checked> حركة وحياة (ناس وغبار)</label>
+</details>
+
+<details><summary>٣د. شخصيات وعناصر جاهزة</summary>
+<div class="char-grid">
+<button class="char-btn" data-c="soldier">🧍 شخصية</button><button class="char-btn" data-c="zombie">🧟 زومبي</button><button class="char-btn" data-c="ghost">👻 شبح</button><button class="char-btn" data-c="monster">👹 وحش</button><button class="char-btn" data-c="dragon">🐉 تنين</button>
+</div>
+<div class="prop-grid2">
+<button class="prop-btn" data-p="crate">صندوق خشب</button><button class="prop-btn" data-p="barrel">برميل</button><button class="prop-btn" data-p="wall">حائط</button><button class="prop-btn" data-p="pillar">عمود</button><button class="prop-btn" data-p="tree">شجرة</button><button class="prop-btn" data-p="rock">صخرة</button><button class="prop-btn" data-p="car">عربية</button><button class="prop-btn" data-p="lamp">عمود نور</button><button class="prop-btn" data-p="grave">شاهد قبر</button><button class="prop-btn" data-p="box">صندوق</button>
+</div>
+<p class="note">الشخصيات بأنيميشن حقيقي (وقوف/مشي). تقدر تخليها تمشي من قسم «العنصر المحدد».</p>
+</details>
+
+<details open><summary>٣هـ. العنصر المحدد</summary>
+<div id="selBox2" class="note">دوس على أي عنصر في الشاشة أو من شجرة المكونات.</div>
+<div class="row"><button data-nudge="left" type="button">←</button><button data-nudge="fwd" type="button">↑</button><button data-nudge="back" type="button">↓</button><button data-nudge="right" type="button">→</button></div>
+<label>الدوران <input type="range" id="selRot2" min="0" max="360" step="5" value="0"></label>
+<label>الحجم <input type="range" id="selScale2" min=".2" max="5" step=".1" value="1"></label>
+<label>حركة الشخصية<select id="selAnim"><option value="Idle">وقوف</option><option value="Walk">مشي</option><option value="Run">جري</option></select></label>
+<label><input type="checkbox" id="selWalk"> يمشي في دايرة (حياة)</label>
+<div class="row"><button id="selDel2" type="button">حذف</button><button id="selDup2" type="button">نسخة</button></div>
+</details>
+
+<details><summary>٣و. المكونات والتجميع</summary><ul id="tree"></ul><div class="row"><button id="tvis">إخفاء/إظهار</button><button id="tgrp">تجميع</button><button id="tung">فك</button></div><div class="row"><button id="tren">إعادة تسمية</button><button id="tdel">حذف</button></div><p class="note">حدّد عناصر بالنقر. اللون والخامات بتتطبق على المحدد.</p></details>
+
+<details open><summary>٤. جرّب وصدّر</summary>
 <div class="row"><button id="eglb">GLB</button><button id="egltf">GLTF</button><button id="eobj">OBJ</button></div>
-<p class="note">GLTF المستورد يجب أن يكون مضمّن الموارد (embedded). OBJ يُستورد بدون خامات.</p></details>
-<details open><summary>٥. المشاريع وإرسال المجسم للألعاب</summary>
-<input id="pname" placeholder="اسم المشروع"><button id="psave" class="gold">حفظ</button>
+<input type="file" id="imp" accept=".glb,.gltf,.obj">
+<button id="playScene" class="gold" type="button">▶ العب المشهد</button>
+<button id="factoryBtn" type="button">🎮 افتحه في مصنع الألعاب (أعداء وقواعد)</button>
+<button id="exportGame" class="gold" type="button">⤓ صدّر لعبة HTML تشتغل لوحدها</button>
+<p class="note">اللعب بيستخدم نفس محرك مصنع الألعاب: عصا لمس على الموبايل، ماوس على الكمبيوتر.</p>
+</details>
+
+<details open><summary>٥. المشاريع ومكتبة الألعاب</summary>
+<input id="pname" placeholder="اسم المشروع"><button id="psave" class="gold">حفظ المشروع</button>
 <select id="plist" size="4"></select><div class="row"><button id="popen">فتح</button><button id="pdel">حذف</button></div>
-<p class="note">تُحفظ في ذاكرة المتصفح على هذا الجهاز فقط.</p>
-<div class="to-game"><button id="sendGame" class="gold" type="button">🎮 أرسل المجسم الحالي لمكتبة الألعاب</button><small class="note">المجسم يتحول GLB ويتحفظ في مكتبة مصنع الألعاب بنفس الجهاز، ويظهر جوه كعنصر تحطه في المشهد أو شخصية.</small><div id="gameLibInfo" class="note"></div></div>
+<p class="note">المشاريع محفوظة في ذاكرة المتصفح على هذا الجهاز.</p>
+<div class="to-game"><button id="sendGame" class="gold" type="button">🎮 أرسل المشهد/المجسم لمكتبة الألعاب</button><div id="gameLibInfo" class="note"></div></div>
+<label>مكتبة الألعاب<select id="libSel"><option value="">— اختر مجسم —</option></select></label>
+<button id="libAdd" type="button">أضف المجسم المختار للمشهد</button>
+<div id="libInfo" class="note"></div>
 </details>
 </aside></main>
 
