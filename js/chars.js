@@ -133,3 +133,47 @@ export function makeVillager({ robe = '#f2ece0', head = '#ffffff', accent = '#8a
   g.userData.isPerson = true;
   return g;
 }
+
+
+// إنسان حقيقي rigged (من استوديو سيد، مربوط بـ Mixamo) + أنيميشن مشي حقيقي.
+export const PERSON_URL = new URL('../assets/people/rigged_wrestler.glb', import.meta.url).href;
+export const CLIPS_URL = new URL('../assets/people/clips_all.glb', import.meta.url).href;
+const loadGLB = url => new Promise((res, rej) => {
+  const to = setTimeout(() => rej(new Error('تحميل الموديل أخد وقت طويل')), 25000);
+  new GLTFLoader().load(url, g => { clearTimeout(to); res(g); }, undefined, e => { clearTimeout(to); rej(e); });
+});
+let _people = null;
+export function loadPeople() {
+  if (!_people) {
+    _people = Promise.all([loadGLB(PERSON_URL), loadGLB(CLIPS_URL)]).then(([p, c]) => ({ person: p, clips: c }));
+    _people.catch(() => { _people = null; });
+  }
+  return _people;
+}
+
+export async function makePerson({ tint = null } = {}) {
+  const { person, clips } = await loadPeople();
+  const obj = skeletonClone(person.scene);
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    o.frustumCulled = false;
+    if (tint) { o.material = o.material.clone(); o.material.color = new THREE.Color(tint); o.material.roughness = .95; }
+  });
+  const mixer = new THREE.AnimationMixer(obj);
+  const acts = {};
+  for (const c of clips.animations) acts[c.name] = mixer.clipAction(c);
+  let current = null;
+  const play = name => {
+    const a = acts[name] || acts[String(name).toLowerCase()] || acts.walk || acts.idle;
+    if (!a) return null;
+    if (a === current) return a;
+    if (current) current.fadeOut(.2);
+    a.reset().fadeIn(.2).play();
+    current = a;
+    return a;
+  };
+  play('idle');
+  obj.userData.isPerson = true;
+  return { obj, kind: 'person', mixer, acts, play, clips: clips.animations };
+}

@@ -23,5 +23,26 @@ function gen(k){if(cvs.has(k))return cvs.get(k);const R=RC[k],mk=()=>{const c=do
  const ni=Nm.getContext('2d').createImageData(N,N),h=(x,y)=>H[((y+N)%N)*N+((x+N)%N)];
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let nx=(h(x-1,y)-h(x+1,y))*R.b,ny=(h(x,y-1)-h(x,y+1))*R.b,nz=1;const l=Math.hypot(nx,ny,nz);ni.data.set([(nx/l*.5+.5)*255,(ny/l*.5+.5)*255,(nz/l*.5+.5)*255,255],(y*N+x)*4)}
  Nm.getContext('2d').putImageData(ni,0,0);const o={A,Nm,Rg,R};cvs.set(k,o);return o}
-export function pbr(kind,rep=1){const{A,Nm,Rg,R}=gen(kind),t=(c,s)=>{const x=new T.CanvasTexture(c);x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(rep,rep);x.anisotropy=4;if(s)x.colorSpace=T.SRGBColorSpace;return x};
+// خامات حقيقية من Poly Haven (CC0) — تُحمّل كصور، والتكرار بالمتر حسب كل سطح.
+const REAL_SRC={sand:{file:'aerial_sand'},plaster:{file:'beige_wall_001'},brick:{file:'clay_roof_tiles'},wood:{file:'oak_wood_planks'}};
+const _ld=new T.TextureLoader(), _tc=new Map();
+function realTex(file,suffix,srgb){
+ const key=file+'|'+suffix;
+ if(!_tc.has(key)){
+  const url=new URL('../../assets/tex/s_'+file+'_'+suffix+'.jpg',import.meta.url).href;
+  const t=_ld.load(url); t.wrapS=t.wrapT=T.RepeatWrapping; t.anisotropy=8;
+  if(srgb)t.colorSpace=T.SRGBColorSpace;
+  _tc.set(key,t);
+ }
+ return _tc.get(key);
+}
+export function pbr(kind,rep=1){
+ const cfg=REAL_SRC[kind];
+ if(cfg){
+  const mk=(suffix,srgb)=>{const t=realTex(cfg.file,suffix,srgb).clone();t.needsUpdate=true;t.repeat.set(rep,rep);return t};
+  return new T.MeshStandardMaterial({map:mk('diff',1),normalMap:mk('nor'),roughnessMap:mk('rough'),roughness:1,metalness:0});
+ }
+ return pbrProc(kind,rep);
+}
+function pbrProc(kind,rep=1){const{A,Nm,Rg,R}=gen(kind),t=(c,s)=>{const x=new T.CanvasTexture(c);x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(rep,rep);x.anisotropy=4;if(s)x.colorSpace=T.SRGBColorSpace;return x};
  return new T.MeshStandardMaterial({map:t(A,1),normalMap:t(Nm),roughnessMap:t(Rg),roughness:1,metalness:R.metal?.95:0})}

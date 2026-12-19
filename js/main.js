@@ -17,7 +17,7 @@ import { rbox } from './engine/kit.js';
 import { assets, newId } from './game/store.js';
 import { route, CHAR_NAMES } from './router.js';
 import { LIGHT, GROUND } from './env.js';
-import { makeCharacter, makeWalker, updateWalker, makeVillager } from './chars.js';
+import { makeCharacter, makeWalker, updateWalker, makePerson } from './chars.js';
 import { duneGround, dustField, updateDust, shrub, palm } from './live.js';
 import { GameRuntime } from './game/runtime.js';
 import { exportGameHTML } from './game/export.js';
@@ -195,6 +195,7 @@ function sceneBase() {
 }
 
 let follow = null;
+let houseBoxes = [];
 
 function personPoint(obj) {
   let p = null;
@@ -349,7 +350,20 @@ R.setAnimationLoop(() => {
   if (state.live) {
     for (const it of state.items) {
       if (it.anim && it.anim.mixer) it.anim.mixer.update(dt);
-      if (it.walk) updateWalker(it, dt);
+      if (it.walk) {
+        updateWalker(it, dt);
+        if (houseBoxes.length) {
+          const p = it.obj.position;
+          for (const b of houseBoxes) {
+            const dx = p.x - b.x, dz = p.z - b.z;
+            if (Math.abs(dx) < b.rx && Math.abs(dz) < b.rz) {
+              const ox = b.rx - Math.abs(dx), oz = b.rz - Math.abs(dz);
+              if (ox < oz) p.x = b.x + Math.sign(dx || 1) * b.rx;
+              else p.z = b.z + Math.sign(dz || 1) * b.rz;
+            }
+          }
+        }
+      }
       if (it.obj.userData.tick) it.obj.userData.tick(performance.now() / 1000, dt);
       if (follow && follow.item === it) { const p = personPoint(it.obj); p.y += .9; ctl.target.copy(p); cam.position.copy(p).add(follow.off); }
       if (it.obj.userData.floats || it.obj.userData.wings) animateCreature(it.obj, performance.now() / 1000, !!it.walk);
@@ -461,15 +475,13 @@ async function desertScene() {
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
   const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11]];
-  const robes = ['#f4efe3', '#e6dcc6', '#cfd8e6', '#e8d9c0', '#dcd3c2'];
-  const turbans = ['#ffffff', '#eae4d6', '#d7dfe8', '#f0e7d2', '#e2dccb'];
-  const accents = ['#8a5a2b', '#4a5d7a', '#7a3b3b', '#5d6b46', '#3f4a5c'];
+  const tints = [null, '#d8c9a8', '#c9d6e0', '#e6dcc4', '#cdbfa8'];
   for (let i = 0; i < spots.length; i++) {
     try {
-      const v = makeVillager({ robe: robes[i % robes.length], head: turbans[i % turbans.length], accent: accents[i % accents.length], skin: i % 2 ? '#b07a4e' : '#c8956a' });
-      const it = addItem(v, 'شخص ' + (i + 1), { kind: 'model' });
-      makeWalker(it, { radius: 2.6, speed: 1.05, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] });
-      it.obj.scale.setScalar(1.0);
+      const p = await makePerson({ tint: tints[i % tints.length] });
+      const it = addItem(p.obj, 'شخص ' + (i + 1), { kind: 'model', anim: p });
+      it.anim = p;
+      makeWalker(it, { radius: 2.4, speed: 1.0, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] });
     } catch (e) {
       try {
         const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.2, speed: 1.15, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
@@ -477,6 +489,10 @@ async function desertScene() {
       } catch (e2) { say('تعذر تحميل شخصية — كمّلت المشهد بدونها', 1); }
     }
   }
+  houseBoxes = state.items.filter(it => /^بيت/.test(it.name || '')).map(it => {
+    const b = new THREE.Box3().setFromObject(it.obj), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+    return { x: c.x, z: c.z, rx: sz.x / 2 + .45, rz: sz.z / 2 + .45 };
+  });
   ensureDust(true);
   state.items.forEach(it => { it.rad = null; });
   frame(); refresh();

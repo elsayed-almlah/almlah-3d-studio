@@ -19,7 +19,7 @@ export function duneGround(size = 420, amp = 9, seed = 4) {
     p.setY(i, h);
   }
   geo.computeVertexNormals();
-  const m = pbr('sand', size / 34);
+  const m = pbr('sand', size / 6);
   const mesh = new THREE.Mesh(geo, m);
   mesh.receiveShadow = true;
   mesh.name = 'صحراء';
