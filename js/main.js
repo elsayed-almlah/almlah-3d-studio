@@ -475,10 +475,11 @@ async function desertScene() {
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
   const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11]];
-  const tints = ['#f2ece0', '#e2d9c2', '#dfe7ee', '#efe6d0', '#e8ddc6'];
+  const tints = [null, null, null, null, null];
+  const kinds = ['michelle', 'michelle', 'soldier', 'michelle', 'soldier'];
   for (let i = 0; i < spots.length; i++) {
     try {
-      const p = await makePerson({ tint: tints[i % tints.length] });
+      const p = await makePerson({ tint: tints[i % tints.length], kind: kinds[i % kinds.length] });
       const it = addItem(p.obj, 'شخص ' + (i + 1), { kind: 'model', anim: p });
       it.anim = p;
       makeWalker(it, { radius: 2.4, speed: 1.0, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] });

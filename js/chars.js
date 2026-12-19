@@ -1,7 +1,7 @@
 // الشخصيات والكائنات: مجسم جندي حقيقي بأنيميشن + كائنات (شبح/وحش/تنين/زومبي).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
+import { clone as skeletonClone, retargetClip } from 'three/addons/utils/SkeletonUtils.js';
 import { buildGhost, buildMonster, buildDragon } from './game/models.js';
 
 export const SOLDIER_URL = new URL('../assets/soldier.glb', import.meta.url).href;
@@ -135,80 +135,90 @@ export function makeVillager({ robe = '#f2ece0', head = '#ffffff', accent = '#8a
 }
 
 
-// إنسان لابس هدوم (Quaternius/KayKit CC0) بأنيميشن مشي جاهز — مش جندي ومش بلبس رياضة.
-export const PERSON_URL = new URL('../assets/people/mage.glb', import.meta.url).href;
+// إنسان واقعي لابس (three.js: Michelle / Soldier) + أنيميشن Mixamo حقيقي
+export const PERSON_URL = new URL('../assets/people/michelle.glb', import.meta.url).href;
+const MODELS = {
+  michelle: PERSON_URL,
+  soldier: new URL('../assets/people/soldier.glb', import.meta.url).href
+};
+const CLIP_SRC = new URL('../assets/people/soldier.glb', import.meta.url).href;
+
 const loadGLB = url => new Promise((res, rej) => {
-  const to = setTimeout(() => rej(new Error('تحميل الموديل أخد وقت طويل')), 25000);
+  const to = setTimeout(() => rej(new Error('تحميل الموديل أخد وقت طويل')), 30000);
   new GLTFLoader().load(url, g => { clearTimeout(to); res(g); }, undefined, e => { clearTimeout(to); rej(e); });
 });
 
-// موديل KayKit لابس جلابية — بنشيل القبعة والعصاية والكاب، ونصبغ الجلابية باللون اللي عايزينه
-const HIDE = /hat|staff|wand|spellbook|book|cape|shield|sword/i;
-const _texCache = new Map();
-function robeTexture(map, robeHex) {
-  const key = robeHex + '|' + (map.image && map.image.src ? map.image.src : 'img');
-  if (_texCache.has(key)) return _texCache.get(key);
-  const img = map.image;
-  if (!img || !img.width) return map;
-  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-  const t = new THREE.Color(robeHex);
-  const tr = t.r * 255, tg = t.g * 255, tb = t.b * 255;
-  for (let i = 0; i < p.length; i += 4) {
-    const r = p[i], g = p[i + 1], b = p[i + 2];
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-    const sat = mx ? (mx - mn) / mx : 0;
-    if (sat < 0.22 || mx < 30) continue;
-    let h;
-    const dd = mx - mn;
-    if (mx === r) h = ((g - b) / dd + 6) % 6; else if (mx === g) h = (b - r) / dd + 2; else h = (r - g) / dd + 4;
-    h *= 60;
-    if (h > 235 && h < 350) { // بنفسجي/موف = لون الجلابية
-      const k = mx / 255;
-      p[i] = tr * k; p[i + 1] = tg * k; p[i + 2] = tb * k;
-    }
+const _models = new Map();
+function getModel(kind) {
+  if (!_models.has(kind)) {
+    const pr = Promise.all([loadGLB(MODELS[kind] || MODELS.michelle), loadGLB(CLIP_SRC)]).then(([g, s]) => ({ g, s }));
+    pr.catch(() => _models.delete(kind));
+    _models.set(kind, pr);
   }
-  x.putImageData(d, 0, 0);
-  const tex = new THREE.CanvasTexture(c);
-  tex.flipY = map.flipY; tex.colorSpace = map.colorSpace; tex.wrapS = map.wrapS; tex.wrapT = map.wrapT;
-  tex.needsUpdate = true;
-  _texCache.set(key, tex);
-  return tex;
+  return _models.get(kind);
+}
+export function loadPeople() { return getModel('michelle'); }
+
+const skinned = root => { let m = null; root.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); return m; };
+
+// هل الأنيميشن بيحرّك العظام فعلاً؟ (مش T-pose)
+function moves(mixer, act) {
+  act.reset().play();
+  mixer.update(0.001);
+  const b = [];
+  act.getMixer()._root.traverse(o => { if (o.isBone) b.push(o); });
+  const before = b.slice(0, 6).map(x => x.quaternion.clone());
+  mixer.update(0.4);
+  let moved = 0;
+  b.slice(0, 6).forEach((x, i) => { if (before[i] && before[i].angleTo(x.quaternion) > 0.02) moved++; });
+  act.stop();
+  return moved >= 2;
 }
 
-let _people = null;
-export function loadPeople() {
-  if (!_people) {
-    _people = loadGLB(PERSON_URL).then(g => ({ model: g }));
-    _people.catch(() => { _people = null; });
-  }
-  return _people;
-}
-
-export async function makePerson({ tint = null } = {}) {
-  const { model } = await loadPeople();
-  const obj = skeletonClone(model.scene);
-  const robe = tint || '#f0e9da';
+export async function makePerson({ tint = null, kind = 'michelle' } = {}) {
+  const { g, s } = await getModel(kind);
+  const obj = skeletonClone(g.scene);
   obj.traverse(o => {
-    if (HIDE.test(o.name || '')) { o.visible = false; return; }
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
     o.material = o.material.clone();
-    o.material.roughness = .85;
-    o.material.metalness = 0;
-    if (o.material.map) o.material.map = robeTexture(o.material.map, robe);
-    o.material.color = new THREE.Color('#ffffff');
+    o.material.roughness = .85; o.material.metalness = 0;
+    if (tint) o.material.color = new THREE.Color(tint);
   });
   const bb = new THREE.Box3().setFromObject(obj), hh = Math.max(.001, bb.max.y - bb.min.y);
-  const k = 1.75 / hh;
+  const k = 1.72 / hh;
   obj.scale.setScalar(k);
   obj.position.y = -bb.min.y * k;
-  const mixer = new THREE.AnimationMixer(obj);
+
+  const tsk = skinned(obj), ssk = skinned(s.scene);
   const acts = {};
-  for (const c of model.animations) acts[c.name] = mixer.clipAction(c);
+  let mixer = null, mode = 'none';
+  if (tsk && ssk) {
+    // ١) إعادة استهداف حقيقية من ريج Soldier لريج الشخص
+    const names = {};
+    const have = new Set(ssk.skeleton.bones.map(b => b.name));
+    for (const b of tsk.skeleton.bones) if (have.has(b.name)) names[b.name] = b.name;
+    const rt = {};
+    try {
+      const m2 = new THREE.AnimationMixer(tsk);
+      for (const c of s.animations) {
+        const clip = retargetClip(tsk, ssk, c, { names, hip: 'mixamorigHips', fps: 24, useFirstFramePosition: false });
+        rt[c.name] = m2.clipAction(clip);
+      }
+      if (moves(m2, rt.Walk || rt.Idle)) { mixer = m2; Object.assign(acts, rt); mode = 'retarget'; }
+    } catch (e) { mode = 'retarget-failed'; }
+    // ٢) لو فشل: ربط مباشر (نفس ريج Mixamo بالظبط)
+    if (!mixer) {
+      const m3 = new THREE.AnimationMixer(obj);
+      const direct = {};
+      for (const c of s.animations) direct[c.name] = m3.clipAction(c);
+      if (moves(m3, direct.Walk || direct.Idle)) { mixer = m3; Object.assign(acts, direct); mode = 'direct'; }
+    }
+  }
+  if (!mixer) throw new Error('الأنيميشن مش بيشتغل على الموديل');
+
+  const ALIAS = { walk: 'Walk', Walk: 'Walk', walking: 'Walk', run: 'Run', Run: 'Run', idle: 'Idle', Idle: 'Idle' };
   let current = null;
-  const ALIAS = { walk: 'Walking_A', Walk: 'Walking_A', walking: 'Walking_A', run: 'Running_A', Run: 'Running_A', idle: 'Idle', Idle: 'Idle' };
   const play = name => {
     const a = acts[name] || acts[ALIAS[name]] || acts.Idle;
     if (!a) return null;
@@ -220,5 +230,6 @@ export async function makePerson({ tint = null } = {}) {
   };
   play('Idle');
   obj.userData.isPerson = true;
-  return { obj, kind: 'person', mixer, acts, play, clips: model.animations };
+  obj.userData.animMode = mode;
+  return { obj, kind: 'person', mixer, acts, play, mode, clips: Object.keys(acts) };
 }
