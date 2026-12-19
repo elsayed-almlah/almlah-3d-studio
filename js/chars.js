@@ -169,7 +169,12 @@ export async function makePerson({ tint = null } = {}) {
   obj.position.y = -bb.min.y * k;
   const mixer = new THREE.AnimationMixer(obj);
   const acts = {};
-  for (const c of clips.animations) acts[c.name] = mixer.clipAction(c);
+  for (const c0 of clips.animations) {
+    // أسماء المسارات في المقاطع mixamorig_ — واللودر بيسلّم عظام الموديل mixamorig، فنوحّدها
+    const c = c0.clone();
+    c.tracks.forEach(t => { t.name = t.name.replace(/mixamorig_/g, 'mixamorig'); });
+    acts[c.name] = mixer.clipAction(c);
+  }
   let current = null;
   const play = name => {
     const a = acts[name] || acts[String(name).toLowerCase()] || acts.walk || acts.idle;
