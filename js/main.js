@@ -244,18 +244,24 @@ function framePerson() {
   const ray = new THREE.Raycaster();
   const dirs = [[0, 1], [.8, .8], [-.8, .8], [1, .1], [-1, .1], [0, -1]];
   const dists = person ? [5.5, 4, 2.8] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
+  const clearFrom = pos => {
+    const dir = target.clone().sub(pos), len = dir.length();
+    ray.set(pos, dir.normalize()); ray.far = Math.max(.2, len - .4); ray.near = 0;
+    const hits = ray.intersectObjects(root.children, true).filter(o => {
+      let n = o.object; while (n) { if (n === t.obj) return false; n = n.parent; }
+      return true;
+    });
+    return hits.length === 0;
+  };
   let camPos = null;
+  const heights = person ? [.45, .95, 1.35] : [.55, .9];
   for (const d of dists) {
     for (const [dx, dz] of dirs) {
-      const pos = new THREE.Vector3(c.x + dx * d, c.y + (person ? h * .45 : Math.max(2.5, h * .55)), c.z + dz * d);
-      const dir = target.clone().sub(pos);
-      const len = dir.length();
-      ray.set(pos, dir.normalize()); ray.far = Math.max(.2, len - .4); ray.near = 0;
-      const hits = ray.intersectObjects(root.children, true).filter(o => {
-        let n = o.object; while (n) { if (n === t.obj) return false; n = n.parent; }
-        return true;
-      });
-      if (!hits.length) { camPos = pos; break; }
+      for (const hf of heights) {
+        const pos = new THREE.Vector3(c.x + dx * d, c.y + (person ? h * hf : Math.max(2.5, h * hf)), c.z + dz * d);
+        if (clearFrom(pos)) { camPos = pos; break; }
+      }
+      if (camPos) break;
     }
     if (camPos) break;
   }
