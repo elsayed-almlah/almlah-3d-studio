@@ -232,32 +232,15 @@ function framePerson() {
   if (!list.length) { say('مفيش عنصر أقرّب له', 1); return; }
   const t = list[0];
   const person = isPerson(t);
-  const box = person ? null : new THREE.Box3().setFromObject(t.obj);
-  let c;
-  if (person) {
-    c = null;
-    t.obj.traverse(n => { if (!c && n.isSkinnedMesh) c = n.getWorldPosition(new THREE.Vector3()); });
-    if (!c) t.obj.traverse(n => { if (!c && n.isMesh) c = n.getWorldPosition(new THREE.Vector3()); });
-    if (!c) c = t.obj.getWorldPosition(new THREE.Vector3());
-    c.y += .9;
-  } else c = box.getCenter(new THREE.Vector3());
-  const sz = box ? box.getSize(new THREE.Vector3()) : new THREE.Vector3(1, 2.7, 1);
-  const h = Math.max(.4, person ? 1.8 : sz.y), w = Math.max(sz.x, sz.z, .4);
-
-  // كاميرا قريبة بزاوية مفتوحة: نجرّب مسافات واتجاهات لحد ما نلاقي واحد مش ورا حيطة
+  const box = new THREE.Box3().setFromObject(t.obj);
+  const c = box.getCenter(new THREE.Vector3());
+  const sz = box.getSize(new THREE.Vector3());
+  const h = Math.max(.4, sz.y), w = Math.max(sz.x, sz.z, .4);
   const target = c.clone();
-  if (person) {
-    const d0 = 6.4;
-    const pos = new THREE.Vector3(c.x + viewDir.x * d0, c.y + 1.0 + viewDir.y * d0, c.z + viewDir.z * d0);
-    pos.y = Math.max(1.5, pos.y);
-    ctl.target.copy(target); cam.position.copy(pos); ctl.maxDistance = 300; ctl.update();
-    follow = { item: t, off: cam.position.clone().sub(target) };
-    say('لقطة قريبة على ' + (t.name || 'العنصر'));
-    return;
-  }
+
   const ray = new THREE.Raycaster();
   const dirs = [[0, 1], [.8, .8], [-.8, .8], [1, .1], [-1, .1], [0, -1]];
-  const dists = person ? [5.5, 4, 2.8] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
+  const dists = person ? [Math.max(4.5, h * 2.6), Math.max(4.5, h * 1.8)] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
   const clearFrom = pos => {
     const dir = target.clone().sub(pos), len = dir.length();
     ray.set(pos, dir.normalize()); ray.far = Math.max(.2, len - .4); ray.near = 0;
