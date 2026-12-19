@@ -481,19 +481,29 @@ function bakeRetarget(tsk, srcSkinned, clip, fps = 24) {
     if (sb) pairs.push([tb, sb]);
   }
   if (pairs.length < 10) throw new Error('مفيش عظام متطابقة كفاية');
-  const mixer = new THREE.AnimationMixer(srcSkinned);
-  const act = mixer.clipAction(clip);
-  act.reset().play();
-  mixer.update(0);
-  srcSkinned.updateMatrixWorld(true);
-  const srcRestQ = pairs.map(([, sb]) => sb.quaternion.clone());
-  const tgtRestQ = pairs.map(([tb]) => tb.quaternion.clone());
+
+  // أوضاع الراحة: دوران كل عظمة في العالم عند الراحة (للريجين)
+  const WQ = new THREE.Quaternion();
+  const restWorld = (bone) => bone.getWorldQuaternion(new THREE.Quaternion());
+  tsk.bones === undefined;
+  const srcRoot = srcSkinned;
+  const tgtRoot = tsk.bones[0].parent || tsk.bones[0];
+  srcRoot.updateMatrixWorld(true);
+  // نضمن إن المصدر في وضع الراحة: نعمل كلون مؤقت بدون أنيميشن
+  const srcRestW = pairs.map(([, sb]) => restWorld(sb));
+  const tgtRestW = pairs.map(([tb]) => restWorld(tb));
+  const tgtRestParentW = pairs.map(([tb]) => tb.parent ? restWorld(tb.parent) : new THREE.Quaternion());
+  const tgtRestLocal = pairs.map(([tb]) => tb.quaternion.clone());
   const hipK = pairs.findIndex(([tb]) => /Hips$/i.test(tb.name));
   const srcHipRest = hipK >= 0 ? pairs[hipK][1].position.clone() : null;
   const tgtHipRest = hipK >= 0 ? pairs[hipK][0].position.clone() : null;
+
+  const mixer = new THREE.AnimationMixer(srcSkinned);
+  const act = mixer.clipAction(clip);
+  act.reset().play();
   const frames = Math.max(2, Math.round(clip.duration * fps));
   const times = [], rot = pairs.map(() => []), hip = [];
-  const qd = new THREE.Quaternion(), qo = new THREE.Quaternion(), dv = new THREE.Vector3();
+  const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qC = new THREE.Quaternion(), dv = new THREE.Vector3();
   for (let i = 0; i <= frames; i++) {
     const t = (i / frames) * clip.duration;
     mixer.setTime(t);
@@ -501,9 +511,13 @@ function bakeRetarget(tsk, srcSkinned, clip, fps = 24) {
     times.push(t);
     for (let k = 0; k < pairs.length; k++) {
       const sb = pairs[k][1];
-      qd.copy(srcRestQ[k]).invert().multiply(sb.quaternion);
-      qo.copy(tgtRestQ[k]).multiply(qd);
-      rot[k].push(qo.x, qo.y, qo.z, qo.w);
+      // فرق الدوران في فضاء العالم: delta = srcRestW⁻¹ * srcWorld
+      qA.copy(srcRestW[k]).invert().multiply(sb.getWorldQuaternion(qB));
+      // الدوران المطلوب في العالم للعظمة الهدف
+      qC.copy(tgtRestW[k]).multiply(qA);
+      // تحويله لمحلي باستخدام دوران الأب في الراحة
+      const local = tgtRestParentW[k].clone().invert().multiply(qC);
+      rot[k].push(local.x, local.y, local.z, local.w);
     }
     if (hipK >= 0) {
       dv.copy(pairs[hipK][1].position).sub(srcHipRest);
