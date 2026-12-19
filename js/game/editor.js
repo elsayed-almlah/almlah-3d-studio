@@ -13,9 +13,9 @@ import { makeCharacter } from '../chars.js';
 const GROUNDS = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' };
 const ENEMY_COLORS = { soldier: '#c0392b', zombie: '#5f7d4a', ghost: '#8fb3ff', monster: '#7a3b8f', dragon: '#9b59b6' };
 const LIGHT_PRESETS = {
-  day: { sky: '#9ec5e8', fog: '#9ec5e8', hemi: 1.1, sun: 2.4, color: '#fff4de' },
-  dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, color: '#ffb06a' },
-  night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, color: '#8fb3ff' }
+  day: { sky: '#5f9fd6', horizon: '#e6eef2', fog: '#dfe7ea', hemi: 1.0, sun: 2.3, color: '#fff4de' },
+  dusk: { sky: '#2c1f3a', horizon: '#c9784f', fog: '#8a5a4a', hemi: .6, sun: 1.4, color: '#ffb06a' },
+  night: { sky: '#04050b', horizon: '#141a2c', fog: '#0a0e1a', hemi: .24, sun: .4, color: '#8fb3ff' }
 };
 
 export class GameEditor {
@@ -127,7 +127,7 @@ export class GameEditor {
     const size = box.getSize(new THREE.Vector3());
     const c = box.getCenter(new THREE.Vector3());
     const m = Math.max(size.x, size.z, 10);
-    this.camera.position.set(c.x + m * .55, c.y + m * .75, c.z + m * .95);
+    this.camera.position.set(c.x + m * .5, c.y + m * .55, c.z + m * .82);
     this.ctl.target.set(c.x, Math.max(0, c.y * .4), c.z);
     this.ctl.update();
   }
@@ -135,10 +135,10 @@ export class GameEditor {
   applyEnv() {
     const env = this.cfg.env;
     const L = LIGHT_PRESETS[env.light] || LIGHT_PRESETS.day;
-    this.scene.background = new THREE.Color(L.sky);
+    this.scene.background = skyTexture(L.sky, L.horizon || '#dfe7ea');
     const size = env.size || 70;
-    const far = size * (1.6 - (env.fog || 0) * 1.15);
-    this.scene.fog = new THREE.Fog(new THREE.Color(L.fog), Math.max(6, far * .25), Math.max(20, far));
+    const far = Math.max(140, size * (2.8 - (env.fog || 0) * 1.5));
+    this.scene.fog = new THREE.Fog(new THREE.Color(L.fog), far * .5, far);
     this.hemi.intensity = L.hemi;
     this.hemi.color.set(L.color);
     this.sun.intensity = L.sun;
