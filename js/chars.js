@@ -428,7 +428,7 @@ const RPM_URLS = {
 };
 const CLIPS_URL = new URL('../assets/people/clips_all.glb', import.meta.url).href;
 const SOLDIER_CLIPS_URL = new URL('../assets/people/soldier.glb', import.meta.url).href;
-let _rpmG = {}, _clipLib = null;
+let _rpmG = {}, _clipLib = null, _clipSrcOf = null, _rtCache = null;
 
 const stripPrefix = clip => {
   const c = clip.clone();
@@ -449,17 +449,36 @@ function rpmLoader() {
 async function loadClipLibrary() {
   if (_clipLib) return _clipLib;
   const L = rpmLoader();
-  const out = {};
-  try {
-    const a = await L.loadAsync(CLIPS_URL);
-    for (const c of a.animations) { const s = stripPrefix(c); out[s.name.toLowerCase()] = s; }
-  } catch (e) { }
-  try {
-    const b = await L.loadAsync(SOLDIER_CLIPS_URL);
-    for (const c of b.animations) { const s = stripPrefix(c); const k = s.name.toLowerCase(); if (!out[k]) out[k] = s; }
-  } catch (e) { }
+  const out = {}, srcOf = {};
+  const add = gltf => {
+    const sk = skinned(gltf.scene);
+    if (!sk) return;
+    for (const c of gltf.animations) {
+      const k = c.name.toLowerCase();
+      if (out[k]) continue;
+      out[k] = c;
+      srcOf[k] = sk;
+    }
+  };
+  try { add(await L.loadAsync(CLIPS_URL)); } catch (e) { }
+  try { add(await L.loadAsync(SOLDIER_CLIPS_URL)); } catch (e) { }
   _clipLib = out;
+  _clipSrcOf = srcOf;
   return out;
+}
+
+// إعادة استهداف حقيقية: أنيميشن ميكسامو → هيكل RPM (مع خريطة أسماء بادئة مرنة)
+function retargetFor(tsk, ssk, clip) {
+  const have = new Set(ssk.skeleton.bones.map(b => b.name));
+  const names = {};
+  for (const b of tsk.skeleton.bones) {
+    for (const c of [b.name, 'mixamorig' + b.name, 'mixamorig:' + b.name, 'mixamorig_' + b.name]) {
+      if (have.has(c)) { names[b.name] = c; break; }
+    }
+  }
+  const hipB = ssk.skeleton.bones.find(b => /Hips$/i.test(b.name));
+  const hip = hipB ? hipB.name : 'Hips';
+  return retargetClip(tsk, ssk, clip, { names, hip, fps: 24, useFirstFramePosition: false });
 }
 
 export async function makeCivilian(sex = 'm') {
@@ -476,9 +495,24 @@ export async function makeCivilian(sex = 'm') {
     o.material = Array.isArray(o.material) ? out : out[0];
   });
 
+  const tsk = skinned(obj);
+  if (!tsk) throw new Error('مفيش هيكل في موديل RPM');
+  if (!_rtCache) _rtCache = {};
+  obj.updateMatrixWorld(true);
   const mixer = new THREE.AnimationMixer(obj);
   const acts = {};
-  for (const k of Object.keys(lib)) acts[k] = mixer.clipAction(inPlace(lib[k]));
+  let mapped = 0;
+  for (const k of Object.keys(lib)) {
+    try {
+      if (!_rtCache[k]) {
+        const ssk = _clipSrcOf && _clipSrcOf[k];
+        if (!ssk) continue;
+        _rtCache[k] = inPlace(retargetFor(tsk, ssk, lib[k]));
+      }
+      acts[k] = mixer.clipAction(_rtCache[k]);
+    } catch (e) { }
+  }
+  if (!acts.idle && !acts.walk) throw new Error('فشل استهداف الأنيميشن على RPM');
   let cur = null;
   const play = name => {
     const k = String(name || '').toLowerCase();
@@ -491,6 +525,7 @@ export async function makeCivilian(sex = 'm') {
     return a;
   };
   play('idle');
+  mixer.update(0.05);
 
   let spine1 = null, spine2 = null, head = null;
   obj.traverse(o => {
@@ -555,7 +590,7 @@ export async function makeCivilian(sex = 'm') {
   obj.updateMatrixWorld(true);
   fitPerson(obj);
   obj.userData.isPerson = true;
-  obj.userData.animMode = 'rpm';
+  obj.userData.animMode = 'rpm-rt';
   obj.userData.canBlink = canBlink;
   obj.userData.canWink = canWink;
   obj.userData.canTalk = canTalk;
