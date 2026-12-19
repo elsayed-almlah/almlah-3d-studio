@@ -141,6 +141,42 @@ const loadGLB = url => new Promise((res, rej) => {
   const to = setTimeout(() => rej(new Error('تحميل الموديل أخد وقت طويل')), 25000);
   new GLTFLoader().load(url, g => { clearTimeout(to); res(g); }, undefined, e => { clearTimeout(to); rej(e); });
 });
+
+// موديل KayKit لابس جلابية — بنشيل القبعة والعصاية والكاب، ونصبغ الجلابية باللون اللي عايزينه
+const HIDE = /hat|staff|wand|spellbook|book|cape|shield|sword/i;
+const _texCache = new Map();
+function robeTexture(map, robeHex) {
+  const key = robeHex + '|' + (map.image && map.image.src ? map.image.src : 'img');
+  if (_texCache.has(key)) return _texCache.get(key);
+  const img = map.image;
+  if (!img || !img.width) return map;
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  const t = new THREE.Color(robeHex);
+  const tr = t.r * 255, tg = t.g * 255, tb = t.b * 255;
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const sat = mx ? (mx - mn) / mx : 0;
+    if (sat < 0.22 || mx < 30) continue;
+    let h;
+    const dd = mx - mn;
+    if (mx === r) h = ((g - b) / dd + 6) % 6; else if (mx === g) h = (b - r) / dd + 2; else h = (r - g) / dd + 4;
+    h *= 60;
+    if (h > 235 && h < 350) { // بنفسجي/موف = لون الجلابية
+      const k = mx / 255;
+      p[i] = tr * k; p[i + 1] = tg * k; p[i + 2] = tb * k;
+    }
+  }
+  x.putImageData(d, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.flipY = map.flipY; tex.colorSpace = map.colorSpace; tex.wrapS = map.wrapS; tex.wrapT = map.wrapT;
+  tex.needsUpdate = true;
+  _texCache.set(key, tex);
+  return tex;
+}
+
 let _people = null;
 export function loadPeople() {
   if (!_people) {
@@ -153,10 +189,16 @@ export function loadPeople() {
 export async function makePerson({ tint = null } = {}) {
   const { model } = await loadPeople();
   const obj = skeletonClone(model.scene);
+  const robe = tint || '#f0e9da';
   obj.traverse(o => {
+    if (HIDE.test(o.name || '')) { o.visible = false; return; }
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-    if (tint) { o.material = o.material.clone(); o.material.color = new THREE.Color(tint); o.material.roughness = .9; }
+    o.material = o.material.clone();
+    o.material.roughness = .85;
+    o.material.metalness = 0;
+    if (o.material.map) o.material.map = robeTexture(o.material.map, robe);
+    o.material.color = new THREE.Color('#ffffff');
   });
   const bb = new THREE.Box3().setFromObject(obj), hh = Math.max(.001, bb.max.y - bb.min.y);
   const k = 1.75 / hh;
