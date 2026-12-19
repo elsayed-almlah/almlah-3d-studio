@@ -19,13 +19,13 @@ function smokeTex() {
 }
 
 // دخان مدخنة: بخار خفيف بيطلع وبيتلاشى
-export function chimneySmoke(x, z, top, { count = 14, drift = 0.5 } = {}) {
+export function chimneySmoke(x, z, top, { count = 16, drift = 0.55 } = {}) {
   const g = new THREE.Group();
   g.name = 'دخان';
   const tex = smokeTex();
   const puffs = [];
   for (let i = 0; i < count; i++) {
-    const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0xc7c1b4 });
+    const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0x9c968b });
     const s = new THREE.Sprite(m);
     g.add(s);
     puffs.push({ s, t: i / count, off: (i % 3) * 0.12 });
@@ -38,11 +38,11 @@ export function chimneySmoke(x, z, top, { count = 14, drift = 0.5 } = {}) {
       const k = p.t;
       p.s.position.set(
         Math.sin(time * 0.6 + p.off * 9) * drift * k * 2.2,
-        k * 6.2,
+        k * 7.4,
         Math.cos(time * 0.45 + p.off * 7) * drift * k * 1.6
       );
-      p.s.scale.setScalar(1.0 + k * 3.6);
-      p.s.material.opacity = Math.sin(Math.PI * Math.min(1, k * 1.08)) * 0.62;
+      p.s.scale.setScalar(1.6 + k * 5.4);
+      p.s.material.opacity = Math.sin(Math.PI * Math.min(1, k * 1.05)) * 0.78;
     }
   };
   return g;

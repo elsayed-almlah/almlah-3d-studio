@@ -501,7 +501,6 @@ async function desertScene() {
   // حياة القرية: دخان من المداخن + حبل هدوم
   const houses = state.items.filter(it => /^بيت/.test(it.name || ''));
   houses.forEach((h, i) => {
-    if (i > 2) return;
     const b = new THREE.Box3().setFromObject(h.obj);
     const c = b.getCenter(new THREE.Vector3());
     const top = b.max.y - 0.35;
