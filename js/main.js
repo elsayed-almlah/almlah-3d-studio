@@ -232,15 +232,21 @@ function framePerson() {
   if (!list.length) { say('مفيش عنصر أقرّب له', 1); return; }
   const t = list[0];
   const person = isPerson(t);
-  const box = new THREE.Box3().setFromObject(t.obj);
-  const c = box.getCenter(new THREE.Vector3());
-  const sz = box.getSize(new THREE.Vector3());
-  const h = Math.max(.4, sz.y), w = Math.max(sz.x, sz.z, .4);
+  let box = null, c, h, w;
+  if (person) {
+    // مركز الشخص = مكان جسمه مش مركز صندوق الإحاطة (الصندوق مزوّغ للورا)
+    c = personPoint(t.obj); c.y += .9; h = 1.8; w = .6;
+  } else {
+    box = new THREE.Box3().setFromObject(t.obj);
+    c = box.getCenter(new THREE.Vector3());
+    const sz = box.getSize(new THREE.Vector3());
+    h = Math.max(.4, sz.y); w = Math.max(sz.x, sz.z, .4);
+  }
   const target = c.clone();
 
   const ray = new THREE.Raycaster();
   const dirs = [[0, 1], [.8, .8], [-.8, .8], [1, .1], [-1, .1], [0, -1]];
-  const dists = person ? [Math.max(4.5, h * 2.6), Math.max(4.5, h * 1.8)] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
+  const dists = person ? [4.6, 3.9, 5.4] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
   const clearFrom = pos => {
     const dir = target.clone().sub(pos), len = dir.length();
     ray.set(pos, dir.normalize()); ray.far = Math.max(.2, len - .4); ray.near = 0;
@@ -262,7 +268,7 @@ function framePerson() {
     return true;
   };
   let camPos = null;
-  const heights = person ? [.45, .95, 1.35] : [.55, .9];
+  const heights = person ? [.15, .35] : [.55, .9];
   for (const d of dists) {
     for (const [dx, dz] of dirs) {
       for (const hf of heights) {
