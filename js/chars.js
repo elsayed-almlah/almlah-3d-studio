@@ -264,7 +264,7 @@ function makeGait(obj) {
       set('elbowR', Math.max(0, -a) * (moving ? .34 : .1));
       set('spine', (moving ? .04 : 0) + Math.sin(t * 2) * (moving ? .015 : .006));
       if (rig.hips) {
-        rig.hips.position.y = hipsY.hips + (moving ? Math.abs(c) * .028 : Math.sin(t) * .004);
+        rig.hips.position.y = hipsY.hips + (moving ? Math.abs(c) * .028 : (Math.sin(t) * .5 + .5) * .008);
         set('hips', (moving ? Math.sin(t * 2) * .03 : 0));
       }
     }
@@ -321,7 +321,7 @@ function measureBody(obj) {
   if (!found) box.setFromObject(obj);
   return box;
 }
-function fitPerson(obj, lift = 0.02) {
+function fitPerson(obj, lift = 0.055) {
   obj.updateMatrixWorld(true);
   const b = measureBody(obj);
   obj.position.y += lift - b.min.y;
