@@ -9,7 +9,14 @@ export const SOLDIER_URL = new URL('../assets/soldier.glb', import.meta.url).hre
 let cache = null;
 export function loadSoldier() {
   if (!cache) {
-    cache = new Promise((res, rej) => new GLTFLoader().load(SOLDIER_URL, res, undefined, rej));
+    cache = new Promise((res, rej) => {
+      let done = false;
+      const to = setTimeout(() => { if (!done) { done = true; rej(new Error('تحميل الشخصية أخد وقت طويل')); } }, 18000);
+      new GLTFLoader().load(SOLDIER_URL,
+        g => { if (done) return; done = true; clearTimeout(to); res(g); },
+        undefined,
+        e => { if (done) return; done = true; clearTimeout(to); rej(e); });
+    });
     cache.catch(() => { cache = null; });
   }
   return cache;

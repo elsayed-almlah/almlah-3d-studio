@@ -356,8 +356,10 @@ async function desertScene() {
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
   const spots = [[0, 22], [9, 20], [-9, 20], [0, 16], [14, 24]];
   for (let i = 0; i < spots.length; i++) {
-    const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.5, speed: 1.1, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
-    it.obj.scale.setScalar(.92);
+    try {
+      const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.5, speed: 1.1, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
+      it.obj.scale.setScalar(.92);
+    } catch (e) { say('تعذر تحميل شخصية (' + e.message + ') — كمّلت المشهد بدونها', 1); break; }
   }
   ensureDust(true);
   state.items.forEach(it => { it.rad = null; });
@@ -385,8 +387,10 @@ async function villageScene() {
 
 async function addPeople(n, radius) {
   for (let i = 0; i < n; i++) {
-    const it = await addCharacter(i % 4 === 3 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: radius + (i % 2) * 3, speed: 1 + (i % 3) * .25, phase: (i / n) * Math.PI * 2 } });
-    it.obj.scale.setScalar(.92);
+    try {
+      const it = await addCharacter(i % 4 === 3 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: radius + (i % 2) * 3, speed: 1 + (i % 3) * .25, phase: (i / n) * Math.PI * 2 } });
+      it.obj.scale.setScalar(.92);
+    } catch (e) { say('تعذر تحميل شخصية — كمّلت المشهد بدونها', 1); break; }
   }
 }
 
