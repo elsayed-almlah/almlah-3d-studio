@@ -366,11 +366,11 @@ async function desertScene() {
     it.obj.rotation.y = a;
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
-  const spots = [[0, 20], [8, 17], [-8, 17], [0, 13], [13, 21]];
+  const spots = [[0, 19], [6, 15], [-6, 15], [0, 12], [11, 20]];
   for (let i = 0; i < spots.length; i++) {
     try {
       const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.2, speed: 1.15, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });
-      it.obj.scale.setScalar(1.12);
+      it.obj.scale.setScalar(1.25);
     } catch (e) { say('تعذر تحميل شخصية (' + e.message + ') — كمّلت المشهد بدونها', 1); break; }
   }
   ensureDust(true);
