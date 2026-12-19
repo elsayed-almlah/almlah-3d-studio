@@ -1,6 +1,7 @@
 // الشخصيات والكائنات: مجسم جندي حقيقي بأنيميشن + كائنات (شبح/وحش/تنين/زومبي).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as skeletonClone, retargetClip } from 'three/addons/utils/SkeletonUtils.js';
 import { buildGhost, buildMonster, buildDragon } from './game/models.js';
 
@@ -439,9 +440,15 @@ const stripPrefix = clip => {
   return c;
 };
 
+function rpmLoader() {
+  const L = new GLTFLoader();
+  try { L.setMeshoptDecoder(MeshoptDecoder); } catch (e) { }
+  return L;
+}
+
 async function loadClipLibrary() {
   if (_clipLib) return _clipLib;
-  const L = new GLTFLoader();
+  const L = rpmLoader();
   const out = {};
   try {
     const a = await L.loadAsync(CLIPS_URL);
@@ -457,7 +464,7 @@ async function loadClipLibrary() {
 
 export async function makeCivilian(sex = 'm') {
   const key = sex === 'f' ? 'f' : 'm';
-  const L = new GLTFLoader();
+  const L = rpmLoader();
   if (!_rpmG[key]) _rpmG[key] = L.loadAsync(RPM_URLS[key]);
   const [g, lib] = await Promise.all([_rpmG[key], loadClipLibrary()]);
   const obj = skeletonClone(g.scene);
