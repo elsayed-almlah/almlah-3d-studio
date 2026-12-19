@@ -475,7 +475,7 @@ async function desertScene() {
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
   const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11]];
-  const tints = [null, '#d8c9a8', '#c9d6e0', '#e6dcc4', '#cdbfa8'];
+  const tints = [null, '#e6dcc4', null, '#cfd8e6', null];
   for (let i = 0; i < spots.length; i++) {
     try {
       const p = await makePerson({ tint: tints[i % tints.length] });
