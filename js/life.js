@@ -25,7 +25,7 @@ export function chimneySmoke(x, z, top, { count = 16, drift = 0.55 } = {}) {
   const tex = smokeTex();
   const puffs = [];
   for (let i = 0; i < count; i++) {
-    const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0xb8b3aa });
+    const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: 0xd2cdc4 });
     const s = new THREE.Sprite(m);
     g.add(s);
     puffs.push({ s, t: i / count, off: (i % 3) * 0.12 });
@@ -38,16 +38,16 @@ export function chimneySmoke(x, z, top, { count = 16, drift = 0.55 } = {}) {
   g.position.set(x, top, z);
   g.userData.tick = (time, dt) => {
     for (const p of puffs) {
-      p.t += dt * 0.16;
+      p.t += dt * 0.26;
       if (p.t > 1) p.t -= 1;
       const k = p.t;
       p.s.position.set(
         Math.sin(time * 0.6 + p.off * 9) * drift * k * 2.2,
-        k * 7.4,
+        k * 9.2,
         Math.cos(time * 0.45 + p.off * 7) * drift * k * 1.6
       );
-      p.s.scale.setScalar(0.9 + k * 4.2);
-      p.s.material.opacity = Math.sin(Math.PI * Math.min(1, k * 1.05)) * 0.55;
+      p.s.scale.setScalar(1.2 + k * 6.0);
+      p.s.material.opacity = Math.sin(Math.PI * Math.min(1, k * 1.05)) * 0.62;
     }
   };
   return g;
