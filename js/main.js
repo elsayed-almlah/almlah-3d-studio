@@ -219,6 +219,10 @@ function frame() {
 function framePerson() {
   const isPerson = it => /^شخص/.test(it.name || '');
   const people = state.items.filter(isPerson);
+  const viewDir = cam.position.clone().sub(ctl.target).normalize();
+  if (people.length) {
+    people.sort((a, b) => personPoint(b.obj).dot(viewDir) - personPoint(a.obj).dot(viewDir));
+  }
   const list = people.length ? people : state.items.slice().sort((a, b) => {
     const ba = new THREE.Box3().setFromObject(a.obj), bb = new THREE.Box3().setFromObject(b.obj);
     const sa = ba.getSize(new THREE.Vector3()), sb = bb.getSize(new THREE.Vector3());
@@ -241,6 +245,15 @@ function framePerson() {
 
   // كاميرا قريبة بزاوية مفتوحة: نجرّب مسافات واتجاهات لحد ما نلاقي واحد مش ورا حيطة
   const target = c.clone();
+  if (person) {
+    const d0 = 5.2;
+    const pos = new THREE.Vector3(c.x + viewDir.x * d0, c.y + 1.0 + viewDir.y * d0, c.z + viewDir.z * d0);
+    pos.y = Math.max(1.5, pos.y);
+    ctl.target.copy(target); cam.position.copy(pos); ctl.maxDistance = 300; ctl.update();
+    follow = { item: t, off: cam.position.clone().sub(target) };
+    say('لقطة قريبة على ' + (t.name || 'العنصر'));
+    return;
+  }
   const ray = new THREE.Raycaster();
   const dirs = [[0, 1], [.8, .8], [-.8, .8], [1, .1], [-1, .1], [0, -1]];
   const dists = person ? [5.5, 4, 2.8] : [Math.max(7, Math.max(w, h) * 1.8), Math.max(5, Math.max(w, h) * 1.3)];
