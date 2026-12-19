@@ -501,6 +501,8 @@ export async function makeCivilian(sex = 'm') {
   obj.updateMatrixWorld(true);
   const mixer = new THREE.AnimationMixer(obj);
   const acts = {};
+  // ناخد وضع الراحة قبل الاستهداف (retargetClip بيعدّل عظام الهدف أثناء الخَبز)
+  const restPose = tsk.skeleton.bones.map(b => ({ b, p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone() }));
   let mapped = 0;
   for (const k of Object.keys(lib)) {
     try {
@@ -512,6 +514,8 @@ export async function makeCivilian(sex = 'm') {
       acts[k] = mixer.clipAction(_rtCache[k]);
     } catch (e) { }
   }
+  for (const r of restPose) { r.b.position.copy(r.p); r.b.quaternion.copy(r.q); r.b.scale.copy(r.s); }
+  obj.updateMatrixWorld(true);
   if (!acts.idle && !acts.walk) throw new Error('فشل استهداف الأنيميشن على RPM');
   let cur = null;
   const play = name => {
