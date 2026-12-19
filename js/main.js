@@ -194,7 +194,18 @@ function sceneBase() {
   return b.getSize(new THREE.Vector3()).max(new THREE.Vector3(.001, .001, .001));
 }
 
+let follow = null;
+
+function personPoint(obj) {
+  let p = null;
+  obj.traverse(n => { if (!p && n.isSkinnedMesh) p = n.getWorldPosition(new THREE.Vector3()); });
+  if (!p) obj.traverse(n => { if (!p && n.isMesh) p = n.getWorldPosition(new THREE.Vector3()); });
+  if (!p) p = obj.getWorldPosition(new THREE.Vector3());
+  return p;
+}
+
 function frame() {
+  follow = null;
   const box = new THREE.Box3().setFromObject(root);
   const empty = box.isEmpty();
   const size = empty ? new THREE.Vector3(12, 4, 12) : box.getSize(new THREE.Vector3());
@@ -252,6 +263,7 @@ function framePerson() {
   ctl.target.copy(target);
   cam.position.copy(camPos);
   ctl.maxDistance = 300; ctl.update();
+  follow = person ? { item: t, off: cam.position.clone().sub(target) } : null;
   say('لقطة قريبة على ' + (t.name || 'العنصر'));
 }
 
@@ -309,6 +321,7 @@ R.setAnimationLoop(() => {
       if (it.anim && it.anim.mixer) it.anim.mixer.update(dt);
       if (it.walk) updateWalker(it, dt);
       if (it.obj.userData.tick) it.obj.userData.tick(performance.now() / 1000, dt);
+      if (follow && follow.item === it) { const p = personPoint(it.obj); p.y += .9; ctl.target.copy(p); cam.position.copy(p).add(follow.off); }
       if (it.obj.userData.floats || it.obj.userData.wings) animateCreature(it.obj, performance.now() / 1000, !!it.walk);
     }
     if (dust) updateDust(dust, dt);
