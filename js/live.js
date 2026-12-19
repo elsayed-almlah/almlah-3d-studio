@@ -1,6 +1,6 @@
 // حياة المشهد: أرضية رملية بكثبان، غبار متطاير، وناس بتمشي.
 import * as THREE from 'three';
-import { fbm, rng, sphere, displace } from './engine/kit.js';
+import { fbm, ridge, rng, sphere, displace } from './engine/kit.js';
 import { pbr } from './engine/pbr.js';
 
 // أرضية صحراء: كثبان في الأطراف وأرض مستوية في النص عشان البيوت تقف عليها.
@@ -11,13 +11,14 @@ export function duneGround(size = 420, amp = 9, seed = 4) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
     const d = Math.hypot(x, z) / (size * .5);
-    const k = Math.min(1, Math.max(0, (d - .02) / .22));
-    const h = (fbm(x / 46 + seed, 0, z / 46 + seed, 4) - .45) * amp * k
-      + (fbm(x / 11, 3, z / 11, 3) - .5) * .55 * k;
+    const k = Math.min(1, Math.max(0, (d - .03) / .16));
+    const crest = ridge(x / 62 + seed, 3.1, z / 62 + seed, 3);
+    const h = (crest - .42) * amp * k * 1.5
+      + (fbm(x / 13, 3, z / 13, 3) - .5) * 1.4 * k;
     p.setY(i, h);
   }
   geo.computeVertexNormals();
-  const m = pbr('sand', size / 14);
+  const m = pbr('sand', size / 34);
   const mesh = new THREE.Mesh(geo, m);
   mesh.receiveShadow = true;
   mesh.name = 'صحراء';
