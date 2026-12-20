@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 import { parse, COLORS } from './parser.js';
 import { makeAsset, engines } from './engine/registry.js';
@@ -144,7 +145,6 @@ function addItem(obj, name, meta = {}) {
   obj.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   root.add(obj);
   const it = { obj, name: obj.name, kind: meta.kind || 'model', asset: meta.asset || null, base: null };
-  obj.userData.item = it;
   obj.updateMatrixWorld(true);
   it.base = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()).max(new THREE.Vector3(.001, .001, .001));
   state.items.push(it);
@@ -666,7 +666,7 @@ $('#selScale2').oninput = e => { const t = selItem(); if (t) { t.obj.scale.setSc
 $('#selDel2').onclick = () => { const t = cur(); if (!t) return; removeItem(t); refresh(); };
 $('#selDup2').onclick = async () => {
   const t = cur(); if (!t) return;
-  const copy = t.obj.clone(true);
+  const copy = cloneSkeleton(t.obj);
   const it = addItem(copy, t.name + ' (نسخة)', { kind: t.kind, asset: t.asset ? { ...t.asset } : null });
   it.obj.position.set(t.obj.position.x + 2, t.obj.position.y, t.obj.position.z + 2);
   refresh();
@@ -869,17 +869,17 @@ function sceneClips() {
   state.items.forEach(it => { if (it.anim && it.anim.acts) Object.values(it.anim.acts).forEach(a => { if (a && a.getClip && !clips.includes(a.getClip())) clips.push(a.getClip()); }); });
   return clips;
 }
-function exportGLB(cb) {
+function exportGLTF(cb, { binary = true } = {}) {
   if (!state.items.length) return say('المشهد فاضي', 1);
   const anims = sceneClips();
-  const opts = anims.length === 1 || state.items.filter(i => i.anim).length <= 1 ? { binary: true, animations: anims } : { binary: true };
+  const opts = anims.length === 1 || state.items.filter(i => i.anim).length <= 1 ? { binary, animations: anims } : { binary };
   try {
     new GLTFExporter().parse(root, r => cb(r), er => say('فشل التصدير: ' + (er && er.message || er), 1), opts);
   } catch (er) { say('فشل التصدير: ' + er.message, 1); }
 }
 const fbase = () => 'elmallah-' + (root.userData.slug || 'scene');
-$('#eglb').onclick = () => exportGLB(r => saveBlob(r, fbase() + '.glb', 'model/gltf-binary'));
-$('#egltf').onclick = () => exportGLB(r => saveBlob(JSON.stringify(r), fbase() + '.gltf', 'model/gltf+json'));
+$('#eglb').onclick = () => exportGLTF(r => saveBlob(r, fbase() + '.glb', 'model/gltf-binary'));
+$('#egltf').onclick = () => exportGLTF(r => saveBlob(JSON.stringify(r), fbase() + '.gltf', 'model/gltf+json'), { binary: false });
 $('#eobj').onclick = () => {
   if (!state.items.length) return say('المشهد فاضي', 1);
   try { saveBlob(new OBJExporter().parse(root), fbase() + '.obj', 'text/plain'); }
@@ -899,7 +899,7 @@ async function listProjects() {
     }
   } catch (e) { say('تعذر فتح قاعدة المشاريع: ' + errm(e), 1); }
 }
-$('#psave').onclick = () => exportGLB(async r => {
+$('#psave').onclick = () => exportGLTF(async r => {
   const n = $('#pname').value.trim() || 'مشروع ' + new Date().toLocaleString('ar');
   try { await projects.put({ name: n, t: Date.now(), glb: r, env: { ...state.env } }); await listProjects(); say('تم حفظ المشروع: ' + n); }
   catch (e) { say('تعذر الحفظ: ' + errm(e), 1); }
@@ -952,7 +952,7 @@ async function sendToLibrary() {
   if (!state.items.length) return say('المشهد فاضي', 1);
   const t = selItem();
   const name = (t ? t.name : $('#pname').value.trim() || 'مشهد') + ' — ' + new Date().toLocaleTimeString('ar-EG');
-  exportGLB(async r => {
+  exportGLTF(async r => {
     try {
       await assets.put({ id: newId(), name, glb: r, t: Date.now() });
       await refreshLib();
