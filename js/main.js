@@ -1045,6 +1045,7 @@ $('#exportGame').onclick = async () => {
 
 // ---------- تشغيل ----------
 window.__studio = {
+  R,
   getScene: () => root,
   cam, ctl, scene, getDunes: () => dunes,
   getItems: () => state.items,
