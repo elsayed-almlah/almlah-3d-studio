@@ -709,8 +709,8 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
   let cur = null;
   const play = name => {
     const k = String(name || '').toLowerCase();
-    const a = acts[k] || acts.idle;
-    if (!a) return null;
+    const a = acts[k] || acts.idle || acts.walk;
+    if (!a) return cur;
     if (cur === a) return a;
     if (cur) cur.fadeOut(.22);
     a.reset().fadeIn(.22).play();
@@ -740,6 +740,8 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
   const jaw = n => { if (has('jawOpen')) setMorph('jawOpen', n); if (has('mouthOpen')) setMorph('mouthOpen', n); };
 
   obj.userData.tick = (t) => {
+    // مفيش أكشن شغال؟ (كان بيرجع لوضع الراحة T-pose) — نرجّع الأكشن الحالي أو الـidle على طول
+    if (!cur || !cur.isRunning() || cur.getEffectiveWeight() < 0.02) play(cur && cur !== acts.idle ? cur.getClip().name : 'idle');
     // تنفّس: بيتضاف فوق حركة الأنيميشن كل فريم (الميكسر بيعيد ضبط العظام في كل تحديث)
     const br = Math.sin(t * 1.35);
     if (spine1) spine1.rotation.x += br * 0.012;
