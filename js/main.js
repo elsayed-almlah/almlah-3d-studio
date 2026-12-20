@@ -969,9 +969,19 @@ mountCatalog($, async a => {
     inner.scale.multiplyScalar(scale);
     inner.position.add(new THREE.Vector3(-center.x*scale,-box.min.y*scale,-center.z*scale));
     group.add(inner);
+    const clips = g.animations || [];
     it = addItem(group, a.ar, { kind: 'catalog', asset: attribution });
+    if (clips.length) {
+      const mixer = new THREE.AnimationMixer(inner);
+      const acts = {};
+      for (const c of clips) acts[c.name] = mixer.clipAction(c);
+      const first = acts.Walk || acts.Run || acts.Survey || Object.values(acts)[0];
+      first.play();
+      it.anim = { mixer, acts, play: name => { for (const [k, act] of Object.entries(acts)) act.enabled = k === name; if (acts[name]) acts[name].reset().play(); } };
+    }
   }
   it.obj.userData.catalogSource = attribution;
+  it.obj.userData.catalogLicense = a.license;
   follow = null;
   const box = new THREE.Box3().setFromObject(it.obj), focus = box.getCenter(new THREE.Vector3());
   const extent = Math.max(.15, box.getSize(new THREE.Vector3()).length());

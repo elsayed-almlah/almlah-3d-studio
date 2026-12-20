@@ -5,10 +5,11 @@ const assets = {
   laser: 'https://kenney.nl/assets/blaster-kit', man: 'https://quaternius.com/packs/ultimatemodularcharacters.html',
   woman: 'https://quaternius.com/packs/ultimatemodularwomen.html', bread: 'https://ambientcg.com/view?id=3DBread003'
 };
-const model = (id, ar, en, section, source, url, size, tags, character) => ({
-  id, ar, en, section, source, url, size, tags, character,
+const model = (id, ar, en, section, source, url, size, tags, character, license = 'CC0-1.0') => ({
+  id, ar, en, section, source, url, size, tags, character, license,
   image: new URL(`../assets/catalog/${id}.webp`, import.meta.url).href,
-  file: character ? null : new URL(`../assets/catalog/${id}.glb`, import.meta.url).href
+  file: character ? null : new URL(`../assets/catalog/${id}.glb`, import.meta.url).href,
+  animated: ['fox', 'walking-man'].includes(id)
 });
 const vehicles = 'عربية عربيات سيارة سيارات عربة مركبة car vehicle auto';
 const houses = 'منزل منازل بيت بيوت فيلا ڤيلا دار مبنى عمارة فلل house villa home building';
@@ -67,9 +68,9 @@ export function mountCatalog($, add, say) {
     for (const a of items.slice(0,n)) {
       const tile=document.createElement('article');tile.className='catalog-tile';
       const img=document.createElement('img');img.src=a.image;img.alt='';img.loading='lazy';img.width=240;img.height=150;
-      const title=document.createElement('strong');title.textContent=a.ar;
+      const title=document.createElement('strong');title.textContent=a.ar+(a.animated?' ▶':'');
       const en=document.createElement('span');en.className='catalog-en';en.textContent=a.en;
-      const vendor=document.createElement('a');vendor.href=a.url;vendor.target='_blank';vendor.rel='noopener noreferrer';vendor.textContent=a.source+' · CC0';
+      const vendor=document.createElement('a');vendor.href=a.url;vendor.target='_blank';vendor.rel='noopener noreferrer';vendor.textContent=a.source+' · '+(a.license==='CC-BY-4.0'?'CC BY 4.0':'CC0');
       const b=document.createElement('button');b.type='button';b.textContent='+ أضف للمشهد';b.dataset.assetId=a.id;b.setAttribute('aria-label','أضف '+a.ar+' للمشهد');
       b.onclick=async()=>{if(working) return;working=true;b.disabled=true;b.textContent='جارٍ التحميل…';
         try { await add(a);say('اتضاف للمشهد: '+a.ar); }
@@ -84,3 +85,8 @@ export function mountCatalog($, add, say) {
   area.addEventListener('toggle',()=>{if(area.open&&!grid.children.length) render()});
   render();
 }
+// كائنات وشخصيات بريج وحركات جاهزة — CC BY 4.0 من Khronos glTF Sample Assets (نسب المؤلف مطلوب)
+catalog.push(
+  model('fox','تعلب متحرك','Animated fox','characters','Khronos glTF Samples','https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox',1.1,'تعلب ثعلب حيوان كائن متحرك مشي جري fox animal animated walk run','', 'CC-BY-4.0'),
+  model('walking-man','راجل بيمشي (بريج)','Rigged walking man','characters','Khronos glTF Samples','https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan',1.8,'راجل رجل انسان إنسان شخصية بريج مشي متحرك man human character rigged walking animated','', 'CC-BY-4.0')
+);

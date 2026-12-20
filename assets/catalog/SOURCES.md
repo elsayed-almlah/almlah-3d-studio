@@ -10,3 +10,8 @@ All files in this directory are ready-made game assets, not AI-generated. The li
 - [Poly Haven](https://polyhaven.com/license): Coffee Table Round 01, Dining Chair 02, Rock Moss Set 01 and Potted Plant 01, packaged with 1K textures.
 - [ambientCG 3D Bread 003](https://ambientcg.com/view?id=3DBread003), converted from OBJ with the color map.
 - Civilian characters: [Quaternius Ultimate Modular Men](https://quaternius.com/packs/ultimatemodularcharacters.html) and [Ultimate Modular Women](https://quaternius.com/packs/ultimatemodularwomen.html), using the studio's existing character GLBs.
+
+## CC BY 4.0 models (attribution required)
+
+- Animated fox: Khronos glTF Sample Assets, Models/Fox, model and animations by PixelMannen / @AsoboStudio / @scurest, CC BY 4.0.
+- Rigged walking man: Khronos glTF Sample Assets, Models/CesiumMan, (c) 2017 Cesium, CC BY 4.0.
