@@ -17,7 +17,7 @@ import { rbox } from './engine/kit.js';
 import { assets, newId } from './game/store.js';
 import { route, CHAR_NAMES } from './router.js';
 import { LIGHT, GROUND } from './env.js';
-import { makeCharacter, makeWalker, updateWalker, makePerson, makeCivilian } from './chars.js';
+import { makeCharacter, makeWalker, updateWalker, makePerson, makeCivilian, makeHF } from './chars.js';
 import { duneGround, dustField, updateDust, shrub, palm } from './live.js';
 import { chimneySmoke, laundryLine, palmSway } from './life.js';
 import { GameRuntime } from './game/runtime.js';
@@ -478,17 +478,24 @@ async function desertScene() {
     palmSway(it.obj);
   }
   for (let i = 0; i < 4; i++) addItem(shrub(1 + (i % 2) * .4), 'شجيرة', { kind: 'prop' });
-  const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11]];
-  const tints = [null, null, null, null, null];
+  const spots = [[0, 10], [6, 9], [-6, 9.5], [2.5, 12], [10, 11], [-10.5, 12.5]];
   const kinds = ['m', 'f', 'm', 'f', 'm'];
+  // ٦ أشخاص واقعيين من HumanForge: مشي حقيقي، واحد منهم بيجري
+  const hfKeys = ['m1', 'f1', 'm2', 'f2', 'm3', 'm2'];
+  const preview = new URLSearchParams(location.search).has('rpm');
   for (let i = 0; i < spots.length; i++) {
     try {
-      const preview = new URLSearchParams(location.search).has('rpm');
-      const p = preview ? await makeCivilian(kinds[i % kinds.length] === 'f' ? 'f' : 'm') : await makePerson({ tint: tints[i % tints.length], kind: kinds[i % kinds.length] === 'f' ? 'w' : 'm' });
+      let p;
+      if (preview) p = await makeCivilian(kinds[i % kinds.length] === 'f' ? 'f' : 'm');
+      else {
+        try { p = await makeHF(hfKeys[i], { talk: i % 3 === 0, garment: i === 5 ? '#2f4f6f' : null }); }
+        catch (eHF) { p = await makePerson({ kind: kinds[i % kinds.length] === 'f' ? 'w' : 'm' }); }
+      }
       if (preview) p.obj.userData.talk = (i % 2 === 0);
       const it = addItem(p.obj, 'شخص ' + (i + 1), { kind: 'model', anim: p });
       it.anim = p;
-      makeWalker(it, { radius: 2.4, speed: 1.0, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] });
+      makeWalker(it, { radius: 2.6 + (i % 3) * 1.3, speed: 0.95 + (i % 2) * 0.15, phase: i * 1.1, cx: spots[i][0], cz: spots[i][1] });
+      if (i === 2) { p.play('run'); it.walk.speed = 2.5; it.walk.radius = 4.4; }
     } catch (e) {
       try {
         const it = await addCharacter(i === 4 ? 'zombie' : 'soldier', { name: 'شخص ' + (i + 1), walk: { radius: 3.2, speed: 1.15, phase: i * 1.3, cx: spots[i][0], cz: spots[i][1] } });

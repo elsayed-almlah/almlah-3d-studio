@@ -664,3 +664,116 @@ export async function makeCivilian(sex = 'm') {
   obj.userData.canTalk = canTalk;
   return { obj, kind: 'person', mixer, acts, play, mode: 'rpm', clips: Object.keys(acts) };
 }
+
+
+// ---------- ناس واقعية: HumanForge (أصول CC0، ريج ميكسامو، مورف وش) ----------
+// المجسمات دي اتبنت من HumanForge (كود MIT + أصول CC0) واتصدّرت GLB بعظام ميكسامو من غير بادئة،
+// فأنيميشن ميكسامو بيتركب عليها مباشرة بالـ quaternion بس (من غير position/scale).
+const HF_URLS = {
+  m1: new URL('../assets/people/hf_m1.glb', import.meta.url).href,
+  m2: new URL('../assets/people/hf_m2.glb', import.meta.url).href,
+  m3: new URL('../assets/people/hf_m3.glb', import.meta.url).href,
+  f1: new URL('../assets/people/hf_f1.glb', import.meta.url).href,
+  f2: new URL('../assets/people/hf_f2.glb', import.meta.url).href,
+  f3: new URL('../assets/people/hf_f3.glb', import.meta.url).href
+};
+let _hfClips = null;
+async function loadHFClips() {
+  if (_hfClips) return _hfClips;
+  const g = await loadGLB(XBOT_URL);
+  const out = {};
+  for (const c of g.animations) out[c.name.toLowerCase()] = inPlace(stripPrefix(c));
+  _hfClips = out;
+  return out;
+}
+
+export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) {
+  const url = HF_URLS[key] || HF_URLS.m1;
+  const [g, clips] = await Promise.all([loadGLB(url), loadHFClips()]);
+  const obj = skeletonClone(g.scene);
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    if (garment) {
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      const out = ms.map(m => {
+        if (!/clothes/i.test(o.name || '') || !m || !m.color) return m;
+        const c = m.clone(); c.color = new THREE.Color(garment); return c;
+      });
+      o.material = Array.isArray(o.material) ? out : out[0];
+    }
+  });
+  const mixer = new THREE.AnimationMixer(obj);
+  const acts = {};
+  for (const k of Object.keys(clips)) acts[k] = mixer.clipAction(clips[k]);
+  let cur = null;
+  const play = name => {
+    const k = String(name || '').toLowerCase();
+    const a = acts[k] || acts.idle;
+    if (!a) return null;
+    if (cur === a) return a;
+    if (cur) cur.fadeOut(.22);
+    a.reset().fadeIn(.22).play();
+    cur = a;
+    return a;
+  };
+  play('idle');
+  mixer.update(0.05);
+
+  const morphMeshes = [];
+  obj.traverse(o => { if (o.isMesh && o.morphTargetDictionary) morphMeshes.push(o); });
+  const setMorph = (n, v) => { for (const m of morphMeshes) { const i = m.morphTargetDictionary[n]; if (i !== undefined) m.morphTargetInfluences[i] = v; } };
+  const has = n => morphMeshes.some(m => m.morphTargetDictionary[n] !== undefined);
+  const canBlink = has('eyeBlinkLeft') && has('eyeBlinkRight');
+  const canTalk = has('jawOpen') || has('mouthOpen');
+
+  let spine1 = null, spine2 = null, head = null;
+  obj.traverse(o => {
+    if (!o.isBone) return;
+    if (o.name === 'Spine1') spine1 = o;
+    else if (o.name === 'Spine2') spine2 = o;
+    else if (o.name === 'Head') head = o;
+  });
+  let nextBlink = 1.2 + Math.random() * 2.6, blinkStart = -10;
+  let nextWink = 9 + Math.random() * 9, winkStart = -10;
+  let nextTalk = 3 + Math.random() * 5, talkUntil = -1;
+  const jaw = n => { if (has('jawOpen')) setMorph('jawOpen', n); if (has('mouthOpen')) setMorph('mouthOpen', n); };
+
+  obj.userData.tick = (t) => {
+    // تنفّس: بيتضاف فوق حركة الأنيميشن كل فريم (الميكسر بيعيد ضبط العظام في كل تحديث)
+    const br = Math.sin(t * 1.35);
+    if (spine1) spine1.rotation.x += br * 0.012;
+    if (spine2) spine2.rotation.x += br * 0.008;
+    if (head) { head.rotation.y += Math.sin(t * 0.31) * 0.045; head.rotation.x += Math.sin(t * 0.27 + 1) * 0.018; }
+    // رمش تلقائي كل ٢–٦ ثواني
+    let vL = 0, vR = 0;
+    if (canBlink) {
+      if (t > nextBlink && t - blinkStart > 1) { blinkStart = t; nextBlink = t + 2 + Math.random() * 4; }
+      const d = t - blinkStart;
+      if (d >= 0 && d < 0.16) { const v = Math.sin((d / 0.16) * Math.PI); vL = v; vR = v; }
+      if (t > nextWink && t - winkStart > 1.5) { winkStart = t; nextWink = t + 9 + Math.random() * 10; }
+      const w = t - winkStart;
+      if (w >= 0 && w < 0.42) vL = Math.max(vL, Math.sin((w / 0.42) * Math.PI));
+      setMorph('eyeBlinkLeft', vL);
+      setMorph('eyeBlinkRight', vR);
+    }
+    // كلام: حركة الفم
+    if (canTalk) {
+      if (obj.userData.talk && t > nextTalk) { talkUntil = t + 1.4 + Math.random() * 2.4; nextTalk = talkUntil + 4 + Math.random() * 6; }
+      let mo = 0;
+      if (obj.userData.talk && t < talkUntil) {
+        const w = Math.sin(t * 11.5) * 0.5 + 0.5;
+        mo = (0.05 + w * 0.26) * (0.55 + 0.45 * Math.sin(t * 4.3));
+      }
+      jaw(mo);
+    }
+  };
+  obj.userData.talk = !!talk;
+  obj.updateMatrixWorld(true);
+  fitPerson(obj);
+  obj.userData.isPerson = true;
+  obj.userData.animMode = 'hf';
+  obj.userData.canBlink = canBlink;
+  obj.userData.canTalk = canTalk;
+  return { obj, kind: 'person', mixer, acts, play, mode: 'hf', clips: Object.keys(acts) };
+}
