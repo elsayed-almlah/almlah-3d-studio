@@ -1,8 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>السيد الملاح — استوديو المجسمات وصناعة الألعاب</title>
-<link rel="stylesheet" href="v123/css/style.css">
-<link rel="stylesheet" href="v123/css/game.css">
+<link rel="stylesheet" href="v124/css/style.css">
+<link rel="stylesheet" href="v124/css/game.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
 </head><body>
 <header>
@@ -29,8 +29,20 @@
 أو: مشهد غرفة معيشة
 أو: لعبة رعب"></textarea>
   <button id="smartGo" class="gold" type="button">✦ اصنع</button>
-  <p class="note">المحرك بيفهم العربي: بيبني المجسمات والبيوت والمركبات والشخصيات والمشاهد والكثبان الرملية فورًا، وأي حاجة تانية بيولّدها بالذكاء الاصطناعي.</p>
+  <p class="note">المحرك المحلي بيبني أشكال ومشاهد من الوصف. للمجسمات الجاهزة، افتح المكتبة المجانية.</p>
 </section>
+
+<button id="openFreeCatalog" type="button" class="catalog-jump">◈ مكتبة المجسمات المجانية</button>
+<details id="freeCatalog" class="free-catalog">
+  <summary>مكتبة المجسمات المجانية · من غير حساب</summary>
+  <p class="note">مجسمات جاهزة للمشهد من Kenney وQuaternius وPoly Haven وambientCG. دي مكتبة جاهزة، مش توليد بالذكاء الاصطناعي.</p>
+  <label for="catalogQuery">ابحث بالعربي أو الإنجليزي</label>
+  <input id="catalogQuery" type="search" dir="auto" placeholder="عربية، بيت، tree، chair…" autocomplete="off">
+  <label for="catalogCategory">نوع المجسم</label><select id="catalogCategory"></select>
+  <p id="catalogSummary" class="note" role="status"></p>
+  <div class="catalog-grid" id="catalogGrid"></div>
+  <button id="catalogMore" type="button" hidden>اعرض مجسمات أكتر</button>
+</details>
 
 <section class="category-section">
 <div class="section-title">الأقسام الرئيسية</div>
@@ -54,8 +66,8 @@
 </div>
 </section>
 
-<div class="ai-status" id="aiStatus" data-state="configured"><span class="status-dot"></span><div><b>محرك التوليد الحر (أي حاجة تتخيلها)</b><small id="aiStatusText">أدخل رابط Worker لتفعيل التوليد</small></div></div>
-<section class="ai-create" aria-labelledby="aiCreateTitle">
+<div class="ai-status" id="aiStatus" data-state="off"><span class="status-dot"></span><div><b>التوليد بالذكاء الاصطناعي غير متاح حاليًا</b><small id="aiStatusText">محتاج حساب Hugging Face مجاني</small></div></div>
+<section class="ai-create" aria-labelledby="aiCreateTitle" hidden>
   <div class="section-title" id="aiCreateTitle">توليد أي حاجة بالذكاء الاصطناعي</div>
   <label for="aiPrompt">اكتب وصف المجسم الذي تريده</label>
   <textarea id="aiPrompt" rows="3" maxlength="1200" placeholder="مثال: سيارة رياضية مستقبلية حمراء، تصميم واقعي، تفاصيل داخلية وخارجية..."></textarea>
@@ -73,7 +85,7 @@
   <p class="note">التوليد المجاني حسب الحصة. النتائج بتتضاف للمشهد. لا تستخدم High المدفوع.</p>
 </section>
 
-<details><summary>١ب. تحويل صورة إلى مجسم 3D</summary>
+<details id="aiImageSection" hidden><summary>١ب. تحويل صورة إلى مجسم 3D</summary>
 <label for="aiImages">اختر صورة واحدة إلى 6 صور لنفس العنصر</label>
 <input type="file" id="aiImages" accept="image/png,image/jpeg,image/webp" multiple>
 <label for="aiImagePrompt">وصف اختياري</label>
@@ -234,5 +246,5 @@
   </aside>
 </main>
 
-<script type="module" src="v123/js/boot.js"></script>
+<script type="module" src="v124/js/boot.js"></script>
 </body></html>

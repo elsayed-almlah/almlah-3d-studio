@@ -7,14 +7,13 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
-import { parse, COLORS } from './parser.js';
+import { parse } from './parser.js';
 import { makeAsset, engines } from './engine/registry.js';
 import { pbr } from './engine/pbr.js';
 import { initTree } from './tree.js';
-import { textToGLB, imagesToGLB, parseBatchPrompts } from './ai.js';
+import { mountCatalog } from './catalog.js';
 import { saveBlob, projects, migrate } from './io.js';
 import { buildProp, PROP_NAMES, animateCreature, skyTexture } from './game/models.js';
-import { rbox } from './engine/kit.js';
 import { assets, newId } from './game/store.js';
 import { route, CHAR_NAMES } from './router.js';
 import { LIGHT, GROUND } from './env.js';
@@ -697,105 +696,13 @@ $('#selWalk').onchange = e => {
   });
 })();
 
-// ---------- الذكاء الاصطناعي ----------
-const PROXYK = 'elmallah3d.ai.threews.proxy';
-$('#threeWsProxy').value = localStorage.getItem(PROXYK) || 'https://el-sayed-mallah-3d-proxy.mnzxgh1.workers.dev';
-function updateAIStatus() {
-  const ready = !!$('#threeWsProxy').value.trim();
-  $('#aiStatus').dataset.state = ready ? 'configured' : 'off';
-  $('#aiStatusText').textContent = ready ? 'خادم التوليد متصل — اكتب أي حاجة مش موجودة في المحركات وهتتولد' : 'أدخل رابط Cloudflare Worker لتفعيل التوليد';
+// ---------- الذكاء الاصطناعي (موقوف لحد تفعيل Hugging Face على الخادم) ----------
+// ما نعملش مكعب أو بديل إجرائي من ورا المستخدم لو طلب توليد AI.
+async function aiGenerate() {
+  say('التوليد بالذكاء الاصطناعي محتاج حساب Hugging Face مجاني. تقدر تستخدم مكتبة المجسمات الجاهزة دلوقتي.', 1);
 }
-$('#threeWsProxy').addEventListener('change', () => {
-  try { const u = $('#threeWsProxy').value.trim(); if (u) localStorage.setItem(PROXYK, u); else localStorage.removeItem(PROXYK); } catch (e) { }
-  updateAIStatus();
-});
-updateAIStatus();
-
-const parseAIGLB = buffer => new Promise((res, rej) => new GLTFLoader().parse(buffer, '', g => { res(g.scene); }, rej));
-
-// بديل فوري لو التوليد وقع: يبني أقرب مجسم من المحركات أو نموذج مبدئي بلون الوصف
-function fallbackBuild(text) {
-  const raw = String(text || '').trim();
-  const p = parse(raw);
-  if (p) {
-    const it = addEngine(EN[p.type], paramsFromParsed(p), p.label);
-    frame(); refresh();
-    say('التوليد وقع — بنيت «' + p.label + '» من المحرك الإجرائي، تقدر تعدله');
-    return it;
-  }
-  const norm = s2 => String(s2 || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
-  const t = norm(raw);
-  let color = '#b08d57';
-  let best = 1e9;
-  for (const [k, h] of COLORS) { const i = t.indexOf(k); if (i >= 0 && i < best) { best = i; color = h; } }
-  const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: .55, metalness: .35 });
-  const body = new THREE.Mesh(rbox(1.2, 1.6, 1.2, .12), mat);
-  body.position.y = .8; body.castShadow = body.receiveShadow = true;
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(.35, .5, .5, 16), mat);
-  top.position.y = 1.85; top.castShadow = true;
-  g.add(body, top);
-  const it = addItem(g, raw.slice(0, 24) || 'نموذج مبدئي', { kind: 'fallback' });
-  frame(); refresh();
-  say('التوليد وقع — عملتلك نموذج مبدئي بلون الوصف، تقدر تعدله أو تغيّر مقاسه');
-  return it;
-}
-
-async function aiGenerate(text) {
-  const proxy = $('#threeWsProxy').value.trim();
-  if (!proxy) { say('مفيش خادم توليد — ببني من المحركات', 1); return fallbackBuild(text || $('#aiPrompt').value); }
-  let prompts;
-  try { prompts = parseBatchPrompts(text || $('#aiPrompt').value, $('#aiBatch').value, 8); }
-  catch (e) { return say(e.message, 1); }
-  const btn = $('#aiTextGo');
-  btn.disabled = true;
-  try {
-    for (let i = 0; i < prompts.length; i++) {
-      say(`بدء المجسم ${i + 1} من ${prompts.length}...`);
-      try {
-        const b = await textToGLB(prompts[i], proxy, {
-          category: $('#aiCategory').value, tier: $('#aiQuality').value,
-          onStatus: t => say(`(${i + 1}/${prompts.length}) ${t}`)
-        });
-        const obj = await parseAIGLB(b);
-        const it = addItem(obj, prompts[i].slice(0, 30), { kind: 'ai' });
-        it.rad = null;
-        frame();
-        say(`تم تحميل مجسم ${i + 1} من ${prompts.length}`);
-      } catch (e) {
-        say(`تعذر التوليد (${e.message}) — ببني بديل فوري`, 1);
-        fallbackBuild(prompts[i]);
-        if (/طلبت دفعًا/.test(e.message)) break;
-      }
-    }
-    refresh();
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '✦ أنشئ المجسم / نفّذ الأوامر';
-  }
-}
-$('#aiTextGo').onclick = () => aiGenerate($('#aiPrompt').value);
-
-$('#aiImageGo').onclick = async () => {
-  const files = $('#aiImages').files, proxy = $('#threeWsProxy').value.trim();
-  if (!files.length) return say('اختر صورة واحدة على الأقل', 1);
-  if (!proxy) return say('أدخل رابط Cloudflare Worker أولًا', 1);
-  const btn = $('#aiImageGo');
-  btn.disabled = true;
-  try {
-    const b = await imagesToGLB(files, proxy, { prompt: $('#aiImagePrompt').value, tier: $('#aiQuality').value, onStatus: say });
-    const obj = await parseAIGLB(b);
-    const it = addItem(obj, 'مجسم من صورة', { kind: 'ai' });
-    it.rad = null;
-    frame(); refresh();
-    say('تم تحويل الصورة لمجسم ووضعه في المشهد');
-  } catch (e) {
-    say('لم يكتمل تحويل الصورة: ' + e.message, 1);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '▧ حوّل الصور إلى مجسم 3D';
-  }
-};
+$('#aiTextGo').onclick = aiGenerate;
+$('#aiImageGo').onclick = aiGenerate;
 
 // ---------- الصورة المرجعية ----------
 let img = null, imgUrl = null, avg = '#d4af37';
@@ -1042,6 +949,43 @@ $('#exportGame').onclick = async () => {
   exportGameHTML(cfg);
   say('تم تصدير اللعبة كملف HTML');
 };
+
+// المكتبة المحلية: ارفع/حمّل الأصل الفعلي فقط عند اختياره، من غير حساب أو خدمة خارجية.
+mountCatalog($, async a => {
+  let it;
+  const attribution = { catalogId: a.id, source: a.source, url: a.url, license: 'CC0-1.0' };
+  if (a.character) {
+    const ch = await makePerson({ kind: a.character });
+    it = addItem(ch.obj, a.ar, { kind: 'person', asset: attribution });
+    it.anim = ch;
+  } else {
+    const g = await new GLTFLoader().loadAsync(a.file);
+    const inner = g.scene;
+    inner.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3());
+    if (box.isEmpty() || !Number.isFinite(size.lengthSq()) || size.lengthSq() <= 1e-8) throw new Error('empty asset');
+    const scale = a.size / Math.max(size.x,size.y,size.z), center = box.getCenter(new THREE.Vector3());
+    const group = new THREE.Group();
+    inner.scale.multiplyScalar(scale);
+    inner.position.add(new THREE.Vector3(-center.x*scale,-box.min.y*scale,-center.z*scale));
+    group.add(inner);
+    it = addItem(group, a.ar, { kind: 'catalog', asset: attribution });
+  }
+  it.obj.userData.catalogSource = attribution;
+  follow = null;
+  const box = new THREE.Box3().setFromObject(it.obj), focus = box.getCenter(new THREE.Vector3());
+  const extent = Math.max(.15, box.getSize(new THREE.Vector3()).length());
+  ctl.target.copy(focus);
+  ctl.minDistance = Math.min(ctl.minDistance, extent * .4);
+  ctl.maxDistance = Math.max(ctl.maxDistance, extent * 12);
+  const v = THREE.MathUtils.degToRad(cam.fov) / 2;
+  const h = Math.atan(Math.tan(v) * cam.aspect);
+  const distance = (extent * .56) / Math.sin(Math.min(h,v));
+  ctl.maxDistance = Math.max(ctl.maxDistance, distance * 2);
+  cam.position.copy(focus).addScaledVector(new THREE.Vector3(.72,.42,1).normalize(), distance);
+  ctl.update();
+  if (matchMedia('(max-width:800px)').matches) { $('#panel').classList.remove('open'); $('#tgl').setAttribute('aria-expanded','false'); }
+}, say);
 
 // ---------- تشغيل ----------
 window.__studio = {
