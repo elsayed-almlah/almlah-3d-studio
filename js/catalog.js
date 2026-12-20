@@ -35,6 +35,14 @@ export const catalog = [
   model('real-chair','كرسي سفرة','Dining chair','furniture',P,'https://polyhaven.com/a/dining_chair_02',.95,'مقعد كرسي خشب كراسي سفرة مطبخ chair seat dining furniture أثاث'),
   model('potted-plant','نبات في أصيص','Potted plant','nature',P,'https://polyhaven.com/a/potted_plant_01',.8,'نبات زرع أصيص شجرة نباتات plant pot indoor nature shrub'),
   model('bread','رغيف خبز','Bread loaf','props',A,assets.bread,.32,'رغيف عيش خبز مخبز اكل أكل طعام bread loaf food bakery'),
+  model('road','طريق مستقيم','Straight road','props',K,assets.town,6,'طريق شارع رصيف اسفلت road street asphalt path'),
+  model('road-corner','منحنى طريق','Road bend','props',K,assets.town,6,'طريق شارع منحنى اسفلت road street bend corner'),
+  model('fence','سور خشب','Wooden fence','props',K,assets.town,2.4,'سور سياج خشب حديقة fence wall garden'),
+  model('cart','عربة خشب','Wooden cart','props',K,assets.town,2.2,'عربة كارو خشب نقل cart wagon wood'),
+  model('lantern','فانوس','Lantern','props',K,assets.town,1.6,'فانوس نور اضاءة ضوء lamp light lantern'),
+  model('rock-small','صخرة صغيرة','Small rock','nature',K,assets.town,.7,'صخر حجر حصى صخرة rock stone boulder pebble'),
+  model('lounge-chair','كنبة فردية','Lounge chair','furniture',K,assets.furniture,1.5,'كنبة كنب مقعد صالون أثاث sofa armchair lounge furniture'),
+  model('single-bed','سرير فردي','Single bed','furniture',K,assets.furniture,2,'سرير سراير غرفة نوم bed bedroom furniture'),
   model('civilian-man','شخصية راجل مدني','Civilian man','characters',Q,assets.man,1.74,'ناس انسان إنسان راجل رجل شخص شخصيات مدني character human man npc person','m'),
   model('civilian-woman','شخصية ست مدنية','Civilian woman','characters',Q,assets.woman,1.7,'ناس انسان إنسان ست امرأة بنت شخص شخصيات مدني character human woman npc person','w')
 ];
