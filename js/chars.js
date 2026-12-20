@@ -779,7 +779,7 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
       uv0 = [uvs.getX(bi), uvs.getY(bi)];
     }
     const srcMat = Array.isArray(bodyMesh.material) ? bodyMesh.material[0] : bodyMesh.material;
-    const lidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, metalness: 0 });
+    const lidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, metalness: 0, side: THREE.DoubleSide });
     if (srcMat && srcMat.map) lidMat.map = srcMat.map;
     if (srcMat && srcMat.color) lidMat.color = srcMat.color.clone();
     const headQ = head.getWorldQuaternion(new THREE.Quaternion());
