@@ -792,7 +792,8 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
       auv.needsUpdate = true;
       const lid = new THREE.Mesh(geo, lidMat);
       lid.frustumCulled = false; lid.renderOrder = 6;
-      const rx = bw * 0.235, ry = bh * 0.72;
+      const es = eyeMesh.getWorldScale(new THREE.Vector3());
+      const rx = bw * 0.235 * es.x, ry = bh * 0.72 * es.y;
       const p = new THREE.Vector3(bb.min.x + bw * sx, (bb.min.y + bb.max.y) / 2, bb.max.z + bd * 0.25);
       p.applyMatrix4(eyeMesh.matrixWorld);
       lid.position.copy(head.worldToLocal(p.clone()));
