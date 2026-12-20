@@ -751,6 +751,68 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
   let nextTalk = 3 + Math.random() * 5, talkUntil = -1;
   const jaw = n => { if (has('jawOpen')) setMorph('jawOpen', n); if (has('mouthOpen')) setMorph('mouthOpen', n); };
 
+  // جفون حقيقية: مورف الرمشة في HumanForge ضعيف جدًا، فبنقفل العين بغطا جلد
+  // لونه متاخد من تكستشر الوش نفسه، وبيتحرك مع عظمة الراس.
+  const lids = [];
+  let eyeMesh = null, bodyMesh = null;
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    if (/^eyes/i.test(o.name || '')) eyeMesh = o;
+    if (/^body/i.test(o.name || '')) bodyMesh = o;
+  });
+  if (eyeMesh && head && bodyMesh && bodyMesh.geometry) {
+    obj.updateMatrixWorld(true);
+    const g = eyeMesh.geometry;
+    g.computeBoundingBox();
+    const bb = g.boundingBox;
+    const bw = bb.max.x - bb.min.x, bh = bb.max.y - bb.min.y, bd = bb.max.z - bb.min.z;
+    const pos = bodyMesh.geometry.attributes.position, uvs = bodyMesh.geometry.attributes.uv;
+    let uv0 = [0.5, 0.5];
+    if (pos && uvs) {
+      const cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = bb.max.z;
+      let best = Infinity, bi = 0;
+      for (let i = 0; i < pos.count; i++) {
+        const dx = pos.getX(i) - cx, dy = pos.getY(i) - cy, dz = pos.getZ(i) - cz;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < best) { best = d2; bi = i; }
+      }
+      uv0 = [uvs.getX(bi), uvs.getY(bi)];
+    }
+    const srcMat = Array.isArray(bodyMesh.material) ? bodyMesh.material[0] : bodyMesh.material;
+    const lidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, metalness: 0 });
+    if (srcMat && srcMat.map) lidMat.map = srcMat.map;
+    if (srcMat && srcMat.color) lidMat.color = srcMat.color.clone();
+    const headQ = head.getWorldQuaternion(new THREE.Quaternion());
+    const eyeQ = eyeMesh.getWorldQuaternion(new THREE.Quaternion());
+    const q = headQ.clone().invert().multiply(eyeQ);
+    for (const sx of [0.27, 0.73]) {
+      const geo = new THREE.CircleGeometry(1, 22);
+      const auv = geo.attributes.uv;
+      for (let i = 0; i < auv.count; i++) auv.setXY(i, uv0[0], uv0[1]);
+      auv.needsUpdate = true;
+      const lid = new THREE.Mesh(geo, lidMat);
+      lid.frustumCulled = false; lid.renderOrder = 6;
+      const rx = bw * 0.235, ry = bh * 0.72;
+      const p = new THREE.Vector3(bb.min.x + bw * sx, (bb.min.y + bb.max.y) / 2, bb.max.z + bd * 0.25);
+      p.applyMatrix4(eyeMesh.matrixWorld);
+      lid.position.copy(head.worldToLocal(p.clone()));
+      lid.quaternion.copy(q);
+      lid.scale.set(rx, ry * 0.02, 1);
+      lid.userData.topY = lid.position.y + ry;
+      lid.userData.ry = ry;
+      head.add(lid);
+      lids.push(lid);
+    }
+  }
+  const setLids = (v) => {
+    for (const l of lids) {
+      const k = Math.max(0.02, v);
+      l.scale.y = l.userData.ry * k;
+      l.position.y = l.userData.topY - l.userData.ry * k;
+    }
+  };
+  setLids(0);
+
   obj.userData.tick = (t) => {
     // مفيش أكشن شغال؟ (كان بيرجع لوضع الراحة T-pose) — نرجّع الأكشن الحالي أو الـidle على طول
     if (!cur || !cur.isRunning() || cur.getEffectiveWeight() < 0.02) play(cur && cur !== acts.idle ? cur.getClip().name : 'idle');
@@ -770,6 +832,7 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
       if (w >= 0 && w < 0.42) vL = Math.max(vL, Math.sin((w / 0.42) * Math.PI));
       setMorph('eyeBlinkLeft', vL);
       setMorph('eyeBlinkRight', vR);
+      setLids(Math.max(vL, vR));
     }
     // كلام: حركة الفم
     if (canTalk) {
