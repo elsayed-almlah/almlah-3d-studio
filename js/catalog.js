@@ -5,11 +5,12 @@ const assets = {
   laser: 'https://kenney.nl/assets/blaster-kit', man: 'https://quaternius.com/packs/ultimatemodularcharacters.html',
   woman: 'https://quaternius.com/packs/ultimatemodularwomen.html', bread: 'https://ambientcg.com/view?id=3DBread003'
 };
+const ANIM = new Set(['fox','walking-man','wolf','husky','shiba','horse','stag','deer','cow','bull','donkey','alpaca']);
 const model = (id, ar, en, section, source, url, size, tags, character, license = 'CC0-1.0') => ({
   id, ar, en, section, source, url, size, tags, character, license,
   image: new URL(`../assets/catalog/${id}.webp`, import.meta.url).href,
   file: character ? null : new URL(`../assets/catalog/${id}.glb`, import.meta.url).href,
-  animated: ['fox', 'walking-man'].includes(id)
+  animated: ANIM.has(id)
 });
 const vehicles = 'عربية عربيات سيارة سيارات عربة مركبة car vehicle auto';
 const houses = 'منزل منازل بيت بيوت فيلا ڤيلا دار مبنى عمارة فلل house villa home building';
@@ -45,7 +46,38 @@ export const catalog = [
   model('civilian-man','شخصية راجل مدني','Civilian man','characters',Q,assets.man,1.74,'ناس انسان إنسان راجل رجل شخص شخصيات مدني character human man npc person','m'),
   model('civilian-woman','شخصية ست مدنية','Civilian woman','characters',Q,assets.woman,1.7,'ناس انسان إنسان ست امرأة بنت شخص شخصيات مدني character human woman npc person','w')
 ];
-export const groups = [['all','الكل'],['vehicles','عربيات'],['houses','بيوت'],['nature','طبيعة'],['characters','شخصيات'],['furniture','أثاث'],['props','عناصر لعبة']];
+
+// حيوانات متحركة وشوارع أسفلت ومباني كاملة وأسلحة — كلها CC0 من Quaternius
+const animal = 'حيوان حيوانات كائن كائنات بري متحرك مشي جري animal animals creature animated walk';
+catalog.push(
+  model('wolf','ذيب','Wolf','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',0.9,animal+' ذيب ذئب كلب صحرا wolf dog predator',),
+  model('husky','كلب هاسكي','Husky dog','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',0.6,animal+' كلب كلاب هاسكي dog husky pet'),
+  model('shiba','كلب شيبا','Shiba dog','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',0.45,animal+' كلب كلاب شيبا dog shiba pet'),
+  model('horse','حصان','Horse','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',1.7,animal+' حصان خيل خيول horse pony ride'),
+  model('stag','ايل بقرون','Stag','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',1.3,animal+' ايل غزال قرون stag deer antlers'),
+  model('deer','غزال','Deer','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',1.2,animal+' غزال غزلان deer doe'),
+  model('cow','بقرة','Cow','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',1.4,animal+' بقرة بقر حلوب مزرعة cow cattle farm'),
+  model('bull','توري','Bull','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',1.5,animal+' تور توري ثور بقر bull ox farm'),
+  model('donkey','حمار','Donkey','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',1.3,animal+' حمار حمير donkey mule farm'),
+  model('alpaca','الاكا','Alpaca','animals',Q,'https://quaternius.com/packs/ultimateanimatedanimals.html',1.0,animal+' الاكا لاما صوف alpaca llama farm'),
+  model('street-straight','طريق اسفلت مستقيم','Asphalt street straight','streets',Q,'https://quaternius.com/packs/street.html',6,'طريق طرق شارع شوارع اسفلت اسفلتة عربية road street asphalt avenue'),
+  model('street-curve','طريق منحنى','Asphalt street curve','streets',Q,'https://quaternius.com/packs/street.html',6,'طريق طرق شارع منحنى اسفلت road street curve asphalt'),
+  model('street-4way','تقاطع اربع طرق','Four-way crossing','streets',Q,'https://quaternius.com/packs/street.html',6,'طريق طرق شارع تقاطع ملتقى اسفلت road street crossing intersection asphalt'),
+  model('building-large','عمارة كبيرة','Large building','houses',Q,'https://quaternius.com/packs/ultimatetexturedbuildings.html',14,houses+' عمارة مبنى كبير city block'),
+  model('building-mid','عمارة متوسطة','Mid building','houses',Q,'https://quaternius.com/packs/ultimatetexturedbuildings.html',10,houses+' عمارة مبنى city block'),
+  model('building-big','برج سكني','Big building tower','houses',Q,'https://quaternius.com/packs/ultimatetexturedbuildings.html',16,houses+' برج عمارة مبنى tower highrise'),
+  model('building-block','مبنى صغير','Small block building','houses',Q,'https://quaternius.com/packs/ultimatetexturedbuildings.html',8,houses+' مبنى صغير shop محل block'),
+  model('house-modern','بيت حديث','Modern house','houses',Q,'https://quaternius.com/packs/ultimatetexturedbuildings.html',9,houses+' بيت حديث فيلا modern villa'),
+  model('house-modern2','بيت حديث بسقف','Modern house with roof','houses',Q,'https://quaternius.com/packs/ultimatetexturedbuildings.html',8,houses+' بيت حديث سقف modern villa roof'),
+  model('sword','سيف','Sword','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',1.1,'سلاح اسلحة سيف سيوف sword blade weapon'),
+  model('axe','فاس','Axe','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',0.8,'سلاح اسلحة فاس بلطة axe hatchet weapon'),
+  model('shield','درع دائري','Round shield','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',0.7,'سلاح اسلحة درع ترس shield weapon'),
+  model('bow','قوس وسهم','Wooden bow','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',1.4,'سلاح اسلحة قوس سهم bow arrow weapon'),
+  model('spear','رمح','Spear','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',2.0,'سلاح اسلحة رمح حرية spear lance weapon'),
+  model('war-hammer','شاكوش حرب','War hammer','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',0.9,'سلاح اسلحة شاكوش مطرقة hammer mace weapon')
+);
+
+export const groups = [['all','الكل'],['vehicles','عربيات'],['houses','بيوت'],['nature','طبيعة'],['characters','شخصيات'],['animals','حيوانات'],['streets','شوارع'],['weapons','أسلحة'],['furniture','أثاث'],['props','عناصر لعبة']];
 export function tokenize(term) {
   return String(term).normalize('NFKC').toLowerCase().replace(/[\u0640\u064b-\u065f\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ڤ/g,'ف').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }

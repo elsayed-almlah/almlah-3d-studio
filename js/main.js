@@ -974,10 +974,10 @@ mountCatalog($, async a => {
     if (clips.length) {
       const mixer = new THREE.AnimationMixer(inner);
       const acts = {};
-      for (const c of clips) acts[c.name] = mixer.clipAction(c);
-      const first = acts.Walk || acts.Run || acts.Survey || Object.values(acts)[0];
+      for (const c of clips) { const a = mixer.clipAction(c); acts[c.name] = a; const short = String(c.name).split('|').pop(); if (!acts[short]) acts[short] = a; }
+      const first = acts.Walk || acts.Run || acts.Survey || acts.Idle || Object.values(acts)[0];
       first.play();
-      it.anim = { mixer, acts, play: name => { for (const [k, act] of Object.entries(acts)) act.enabled = k === name; if (acts[name]) acts[name].reset().play(); } };
+      it.anim = { mixer, acts, play: name => { const t = acts[name]; for (const act of new Set(Object.values(acts))) act.enabled = act === t; if (t) t.reset().play(); } };
     }
   }
   it.obj.userData.catalogSource = attribution;
