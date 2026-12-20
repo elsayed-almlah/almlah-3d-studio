@@ -721,7 +721,17 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
   mixer.update(0.05);
 
   const morphMeshes = [];
-  obj.traverse(o => { if (o.isMesh && o.morphTargetDictionary) morphMeshes.push(o); });
+  // ترتيب المورف في ملفات HumanForge اللي بنيناها (لو الأسماء مش موجودة في الملف)
+  const HF_MORPHS = ['eyeBlinkLeft', 'eyeBlinkRight', 'jawOpen', 'mouthSmile', 'browDownLeft', 'browDownRight'];
+  obj.traverse(o => {
+    if (!o.isMesh || !o.morphTargetInfluences || !o.morphTargetInfluences.length) return;
+    const d = o.morphTargetDictionary;
+    const numeric = !d || Object.keys(d).every(k => /^\d+$/.test(k));
+    if (numeric && o.morphTargetInfluences.length === HF_MORPHS.length) {
+      o.morphTargetDictionary = Object.fromEntries(HF_MORPHS.map((n, i) => [n, i]));
+    }
+    morphMeshes.push(o);
+  });
   const setMorph = (n, v) => { for (const m of morphMeshes) { const i = m.morphTargetDictionary[n]; if (i !== undefined) m.morphTargetInfluences[i] = v; } };
   const has = n => morphMeshes.some(m => m.morphTargetDictionary[n] !== undefined);
   const canBlink = has('eyeBlinkLeft') && has('eyeBlinkRight');
