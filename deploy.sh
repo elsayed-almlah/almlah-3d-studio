@@ -11,8 +11,8 @@ rm -rf "$DIR"
 mkdir -p "$DIR"
 cp -r js css "$DIR"/
 # المكتبة والمجسمات تفضل مجلد واحد مشترك في الجذر — النسخ بتشاور عليه بـ../../assets
-sed -i "s#'\.\./assets/#'../../assets/#g" "$DIR"/js/*.js
-sed -i "s#'\.\./\.\./assets/#'../../../assets/#g" "$DIR"/js/engine/*.js
+sed -i "s#\.\./assets/#../../assets/#g" "$DIR"/js/*.js
+sed -i "s#\.\./\.\./assets/#../../../assets/#g" "$DIR"/js/engine/*.js
 
 # index.html في الجذر يحمّل النسخة الجديدة
 python3 - "$N" <<'PY'
