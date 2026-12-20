@@ -693,6 +693,8 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
   const obj = skeletonClone(g.scene);
   obj.traverse(o => {
     if (!o.isMesh) return;
+    // الرموش طبقة منفصلة بتتمط مع رمشة الجفن — بنخفيها والجفن نفسه فيه حافته
+    if (/^eyelashes/i.test(o.name || '')) { o.visible = false; return; }
     o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
     if (garment) {
       const ms = Array.isArray(o.material) ? o.material : [o.material];
