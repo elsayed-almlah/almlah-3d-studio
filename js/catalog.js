@@ -35,8 +35,6 @@ export const catalog = [
   model('real-chair','كرسي سفرة','Dining chair','furniture',P,'https://polyhaven.com/a/dining_chair_02',.95,'مقعد كرسي خشب كراسي سفرة مطبخ chair seat dining furniture أثاث'),
   model('potted-plant','نبات في أصيص','Potted plant','nature',P,'https://polyhaven.com/a/potted_plant_01',.8,'نبات زرع أصيص شجرة نباتات plant pot indoor nature shrub'),
   model('bread','رغيف خبز','Bread loaf','props',A,assets.bread,.32,'رغيف عيش خبز مخبز اكل أكل طعام bread loaf food bakery'),
-  model('road','طريق مستقيم','Straight road','props',K,assets.town,6,'طريق شارع رصيف اسفلت road street asphalt path'),
-  model('road-corner','منحنى طريق','Road bend','props',K,assets.town,6,'طريق شارع منحنى اسفلت road street bend corner'),
   model('fence','سور خشب','Wooden fence','props',K,assets.town,2.4,'سور سياج خشب حديقة fence wall garden'),
   model('cart','عربة خشب','Wooden cart','props',K,assets.town,2.2,'عربة كارو خشب نقل cart wagon wood'),
   model('lantern','فانوس','Lantern','props',K,assets.town,1.6,'فانوس نور اضاءة ضوء lamp light lantern'),
