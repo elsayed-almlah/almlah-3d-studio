@@ -5,7 +5,7 @@ const assets = {
   laser: 'https://kenney.nl/assets/blaster-kit', man: 'https://quaternius.com/packs/ultimatemodularcharacters.html',
   woman: 'https://quaternius.com/packs/ultimatemodularwomen.html', bread: 'https://ambientcg.com/view?id=3DBread003'
 };
-const ANIM = new Set(['fox','walking-man','wolf','husky','shiba','horse','stag','deer','cow','bull','donkey','alpaca']);
+const ANIM = new Set(['trex','raptor','triceratops','fox','walking-man','wolf','husky','shiba','horse','stag','deer','cow','bull','donkey','alpaca']);
 const model = (id, ar, en, section, source, url, size, tags, character, license = 'CC0-1.0') => ({
   id, ar, en, section, source, url, size, tags, character, license,
   image: new URL(`../assets/catalog/${id}.webp`, import.meta.url).href,
@@ -74,7 +74,10 @@ catalog.push(
   model('shield','درع دائري','Round shield','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',0.7,'سلاح اسلحة درع ترس shield weapon'),
   model('bow','قوس وسهم','Wooden bow','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',1.4,'سلاح اسلحة قوس سهم bow arrow weapon'),
   model('spear','رمح','Spear','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',2.0,'سلاح اسلحة رمح حرية spear lance weapon'),
-  model('war-hammer','شاكوش حرب','War hammer','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',0.9,'سلاح اسلحة شاكوش مطرقة hammer mace weapon')
+  model('war-hammer','شاكوش حرب','War hammer','weapons',Q,'https://quaternius.com/packs/medievalweapons.html',0.9,'سلاح اسلحة شاكوش مطرقة hammer mace weapon'),
+  model('trex','ديناصور تي ريكس','T-Rex dinosaur','animals',Q,'https://quaternius.com/packs/animateddinosaurs.html',3.5,animal+' وحش ديناصور تي ريكس مفترس trex t-rex dinosaur monster predator'),
+  model('raptor','ديناصور رابتور','Raptor dinosaur','animals',Q,'https://quaternius.com/packs/animateddinosaurs.html',1.8,animal+' وحش ديناصور رابتور مفترس raptor velociraptor dinosaur monster'),
+  model('triceratops','ديناصور ترايسيراتوپس','Triceratops dinosaur','animals',Q,'https://quaternius.com/packs/animateddinosaurs.html',2.8,animal+' وحش ديناصور ترايسيراتوبس عشب triceratops dinosaur monster')
 );
 
 export const groups = [['all','الكل'],['vehicles','عربيات'],['houses','بيوت'],['nature','طبيعة'],['characters','شخصيات'],['animals','حيوانات'],['streets','شوارع'],['weapons','أسلحة'],['furniture','أثاث'],['props','عناصر لعبة']];
