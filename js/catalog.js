@@ -5,7 +5,7 @@ const assets = {
   laser: 'https://kenney.nl/assets/blaster-kit', man: 'https://quaternius.com/packs/ultimatemodularcharacters.html',
   woman: 'https://quaternius.com/packs/ultimatemodularwomen.html', bread: 'https://ambientcg.com/view?id=3DBread003'
 };
-const ANIM = new Set(['trex','raptor','triceratops','fox','walking-man','wolf','husky','shiba','horse','stag','deer','cow','bull','donkey','alpaca']);
+const ANIM = new Set(['soldier','trex','raptor','triceratops','fox','walking-man','wolf','husky','shiba','horse','stag','deer','cow','bull','donkey','alpaca']);
 const model = (id, ar, en, section, source, url, size, tags, character, license = 'CC0-1.0') => ({
   id, ar, en, section, source, url, size, tags, character, license,
   image: new URL(`../assets/catalog/${id}.webp`, import.meta.url).href,
@@ -105,7 +105,7 @@ export function mountCatalog($, add, say) {
       const img=document.createElement('img');img.src=a.image;img.alt='';img.loading='lazy';img.width=240;img.height=150;
       const title=document.createElement('strong');title.textContent=a.ar+(a.animated?' ▶':'');
       const en=document.createElement('span');en.className='catalog-en';en.textContent=a.en;
-      const vendor=document.createElement('a');vendor.href=a.url;vendor.target='_blank';vendor.rel='noopener noreferrer';vendor.textContent=a.source+' · '+(a.license==='CC-BY-4.0'?'CC BY 4.0':'CC0');
+      const vendor=document.createElement('a');vendor.href=a.url;vendor.target='_blank';vendor.rel='noopener noreferrer';vendor.textContent=a.source+' · '+(a.license==='CC-BY-4.0'?'CC BY 4.0':a.license==='CC0-1.0'?'CC0':a.license);
       const b=document.createElement('button');b.type='button';b.textContent='+ أضف للمشهد';b.dataset.assetId=a.id;b.setAttribute('aria-label','أضف '+a.ar+' للمشهد');
       b.onclick=async()=>{if(working) return;working=true;b.disabled=true;b.textContent='جارٍ التحميل…';
         try { await add(a);say('اتضاف للمشهد: '+a.ar); }
@@ -123,5 +123,6 @@ export function mountCatalog($, add, say) {
 // كائنات وشخصيات بريج وحركات جاهزة — CC BY 4.0 من Khronos glTF Sample Assets (نسب المؤلف مطلوب)
 catalog.push(
   model('fox','تعلب متحرك','Animated fox','characters','Khronos glTF Samples','https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox',1.1,'تعلب ثعلب حيوان كائن متحرك مشي جري fox animal animated walk run','', 'CC-BY-4.0'),
-  model('walking-man','راجل بيمشي (بريج)','Rigged walking man','characters','Khronos glTF Samples','https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan',1.8,'راجل رجل انسان إنسان شخصية بريج مشي متحرك man human character rigged walking animated','', 'CC-BY-4.0')
+  model('walking-man','راجل بيمشي (بريج)','Rigged walking man','characters','Khronos glTF Samples','https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan',1.8,'راجل رجل انسان إنسان شخصية بريج مشي متحرك man human character rigged walking animated','', 'CC-BY-4.0'),
+  model('soldier','جندي واقعي','Realistic soldier','characters','Mixamo / three.js','https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf',1.83,'جندي عسكري راجل رجل انسان إنسان شخصية واقعية بريج مشي جري soldier military human character realistic rigged walk run idle','', 'Mixamo-free-use')
 );
