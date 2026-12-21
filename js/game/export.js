@@ -79,10 +79,11 @@ export async function exportGameOfflineHTML(cfg) {
         : new URL(id, siteRoot).href;
     MODS[id] = MODS[id].split('import.meta.url').join(JSON.stringify(abs));
   }
-  if (MODS['js/game/runtime.js']) {
-    MODS['js/game/runtime.js'] = MODS['js/game/runtime.js']
-      .replace(/new URL\(['"][^'"]*assets\/soldier\.glb['"], import\.meta\.url\)\.href/g, '(window.__OFF&&window.__OFF.soldier)')
-      .replace(/new URL\(['"][^'"]*assets\/creature\.glb['"], import\.meta\.url\)\.href/g, '(window.__OFF&&window.__OFF.creature)');
+  // المجسمات المضمّنة: أي موديول بيبني مسار assets/... يتحوّل لـ data URL مضمّن
+  for (const id of Object.keys(MODS)) {
+    MODS[id] = MODS[id]
+      .replace(/new URL\(['"][^'"]*assets\/soldier\.glb['"][^)]*\)\.href/g, '(window.__OFF&&window.__OFF.soldier)')
+      .replace(/new URL\(['"][^'"]*assets\/creature\.glb['"][^)]*\)\.href/g, '(window.__OFF&&window.__OFF.creature)');
   }
 
   let css = '';
