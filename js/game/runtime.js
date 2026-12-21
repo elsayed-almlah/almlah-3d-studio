@@ -386,7 +386,7 @@ export class GameRuntime {
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         g.computeVertexNormals();
         const col = fogC.clone().multiplyScalar(1 - ly.dark * .55).lerp(new THREE.Color(L.horizon || L.sky), .18);
-        if (isCity) col.multiplyScalar(.8).lerp(new THREE.Color('#6f7f8e'), .35);
+        if (isCity) col.multiplyScalar(.5).lerp(new THREE.Color('#59636f'), .55);
         const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, fog: true });
         const m = new THREE.Mesh(g, mat);
         m.renderOrder = -1 - li;
