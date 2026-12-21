@@ -806,25 +806,30 @@ export class GameRuntime {
     const pool = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k] && k !== this.weaponKey);
     if (!pool.length) return;
     const p = this.player.position;
-    // مسار اللاعب لأبعد عدو — نختار ٣ نقط عليه (٣٠٪ / ٥٥٪ / ٨٠٪) عشان الأسلحة تبقى في الطريق
-    let best = null;
+    // نقط الأسلحة: على مسارات اللاعب ناحية الأعداء، موزّعة على المسافة
+    const paths = [];
     for (const e of (this.enemies || [])) {
       const path = this.findPath(p.x, p.z, e.root.position.x, e.root.position.z);
-      if (path && path.length > 3 && (!best || path.length > best.length)) best = path;
+      if (path && path.length > 3) paths.push(path);
     }
+    paths.sort((a, b) => b.length - a.length);
     const nodes = [];
-    if (best) {
-      for (const f of [.32, .56, .8]) {
-        const n = best[Math.min(best.length - 1, Math.floor(best.length * f))];
-        if (!nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 3)) nodes.push(n);
-      }
+    const pushNode = n => {
+      if (!n) return;
+      if (nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 4.5)) return;
+      nodes.push(n);
+    };
+    for (const path of paths) {
+      pushNode(path[Math.floor(path.length * .45)]);
+      pushNode(path[Math.floor(path.length * .78)]);
+      if (nodes.length >= 3) break;
     }
-    if (!nodes.length && this.nav && this.nav.N.length) {
+    if (nodes.length < 3 && this.nav && this.nav.N.length) {
       const sorted = this.nav.N.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
       for (const n of sorted) {
-        const d = Math.hypot(n.x - p.x, n.z - p.z);
-        if (d > 8 && d < 24 && !nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 6)) nodes.push(n);
         if (nodes.length >= 3) break;
+        const d = Math.hypot(n.x - p.x, n.z - p.z);
+        if (d > 6 && d < 26) pushNode(n);
       }
     }
     if (!nodes.length) return;
