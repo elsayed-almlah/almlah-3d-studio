@@ -361,7 +361,7 @@ export class GameRuntime {
     this.weaponList = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k]);
     this.weaponKey = WEAPONS[rules.weapon] ? rules.weapon : 'pistol';
     this.weapon = WEAPONS[this.weaponKey];
-    if (this.el.weap) this.el.weap.textContent = this.weapon.name;
+    if (this.el && this.el.weap) this.el.weap.textContent = this.weapon.name;
     this.state.ammo = this.weapon.ammo;
     this.state.health = rules.health || 100;
     this.maxHealth = rules.health || 100;
@@ -576,6 +576,7 @@ export class GameRuntime {
       pause: hud.querySelector('.g-pause'),
       fs: hud.querySelector('.g-fs')
     };
+    if (this.el.weap && this.weapon) this.el.weap.textContent = this.weapon.name;
     this.el.mute = hud.querySelector('.g-mute');
     const syncMute = () => {
       if (!this.el.mute) return;
