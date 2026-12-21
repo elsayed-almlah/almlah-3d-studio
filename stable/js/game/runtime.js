@@ -912,15 +912,34 @@ export class GameRuntime {
     return [Math.cos(a) * lim * .7, Math.sin(a) * lim * .7];
   }
 
+  // خلطة الأعداء لكل موجة — كل ما الموجة تعلّى الأنواع بتتنوّع والأرقام بتزيد
+  waveComposition(w) {
+    const table = {
+      1: { soldier: 3, rusher: 1 },
+      2: { soldier: 3, rusher: 2, thrower: 1 },
+      3: { soldier: 2, rusher: 2, thrower: 1, shield: 1 },
+      4: { soldier: 2, rusher: 3, thrower: 2, shield: 1, sniper: 1 },
+      5: { soldier: 3, rusher: 3, thrower: 2, shield: 2, sniper: 1 }
+    };
+    const base = table[Math.min(w, 5)] || table[5];
+    const out = [];
+    for (const [type, n] of Object.entries(base)) {
+      const bonus = type === 'soldier' ? 0 : Math.floor((w - 1) * .5);
+      const count = Math.max(1, n + bonus);
+      for (let i = 0; i < count; i++) out.push(type);
+    }
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    return out;
+  }
+
   nextWave() {
     this.wave++;
     if (this.wave > this.waveTotal) { this.finish(true); return; }
     const mult = 1 + (this.wave - 1) * .2;
-    const extra = this.wave - 1;
-    const defs = [];
-    for (const b of this.waveBase) defs.push({ type: b.type, pos: this.farSpawn(), hpMul: mult });
-    const pool = ['rusher', 'soldier', 'thrower', 'shield'];
-    for (let i = 0; i < extra; i++) defs.push({ type: pool[i % pool.length], pos: this.farSpawn(), hpMul: mult });
+    const defs = this.waveComposition(this.wave).map(t => ({ type: t, pos: this.farSpawn(), hpMul: mult }));
     this.state.total = (this.state.total || 0) + defs.length;
     this.spawnQueue = (this.spawnQueue || []).concat(defs);
     this.drainSpawnQueue();
