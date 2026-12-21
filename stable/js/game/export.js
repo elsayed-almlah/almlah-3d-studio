@@ -97,6 +97,7 @@ export async function exportGameOfflineHTML(cfg) {
 #game{position:fixed;inset:0}.boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#d4af37;font-size:1.1rem}
 ${css}</style>
 </head><body><div id="game"><div class="boot">بيتحمّل…</div></div>
+<div style="position:fixed;bottom:2px;left:0;right:0;text-align:center;font:10px Tahoma,Arial;color:rgba(255,255,255,.45);pointer-events:none">مجسم الجندي: Mixamo عبر three.js — github.com/mrdoob/three.js · التعلب: Khronos glTF Samples (CC BY 4.0)</div>
 <script type="application/json" id="off-mods">${js(MODS)}</script>
 <script type="application/json" id="off-edges">${js(EDGES)}</script>
 <script type="application/json" id="off-order">${js(order)}</script>
@@ -163,6 +164,7 @@ export async function exportGameHTML(cfg) {
 ${css}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}<\/script>
 </head><body><div id="game"><div class="boot">بيتحمّل…</div></div>
+<div style="position:fixed;bottom:2px;left:0;right:0;text-align:center;font:10px Tahoma,Arial;color:rgba(255,255,255,.45);pointer-events:none">مجسم الجندي: Mixamo عبر three.js — github.com/mrdoob/three.js · التعلب: Khronos glTF Samples (CC BY 4.0)</div>
 <script type="module">
 import { startGame } from '${playUrl}';
 startGame(document.getElementById('game'), ${json});
