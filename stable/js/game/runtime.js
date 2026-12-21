@@ -1334,7 +1334,7 @@ export class GameRuntime {
     } catch (e) { }
     this.camera.position.copy(camTarget);
     // محور الكاميرا = محور التصويب بالظبط، فالنشان هو اللي الطلقة بتروح عليه
-    this.camera.lookAt(camX + fx * cp * 30, camY + sp * 30, camZ + fz * cp * 30);
+    this.camera.lookAt(camTarget.x + fx * cp * 30, camTarget.y + sp * 30, camTarget.z + fz * cp * 30);
 
     if (this.mists) {
       const mt = performance.now() / 1000;
