@@ -452,9 +452,9 @@ export function skyTexture(top, bottom) {
 // مجسم السلاح في إيد اللاعب — كل سلاح له شكل مختلف
 export function buildWeaponMesh(type) {
   const g = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial({ color: '#1b1b1b', metalness: .75, roughness: .32 });
-  const metal = new THREE.MeshStandardMaterial({ color: '#3a3f45', metalness: .92, roughness: .26 });
-  const wood = new THREE.MeshStandardMaterial({ color: '#5a3a22', metalness: .08, roughness: .88 });
+  const dark = new THREE.MeshStandardMaterial({ color: '#2c3138', metalness: .55, roughness: .5, emissive: '#151a20', emissiveIntensity: .55 });
+  const metal = new THREE.MeshStandardMaterial({ color: '#5a626b', metalness: .8, roughness: .35, emissive: '#1c2228', emissiveIntensity: .5 });
+  const wood = new THREE.MeshStandardMaterial({ color: '#6b4728', metalness: .06, roughness: .85, emissive: '#241708', emissiveIntensity: .4 });
   const box = (w, h, d, mat, x, y, z) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z);

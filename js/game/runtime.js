@@ -812,17 +812,17 @@ export class GameRuntime {
       const key = pool[i];
       const g = new THREE.Group();
       g.position.set(node.x, 0, node.z);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(.55, .78, 22).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ color: '#f3d97a', transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }));
-      ring.position.y = .04;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(.12, .16, 24).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: '#f3d97a', transparent: true, opacity: .85, side: THREE.DoubleSide, depthWrite: false }));
+      ring.position.y = .02;
       g.add(ring);
       const wm = buildWeaponMesh(key);
-      wm.scale.setScalar(1.9);
-      wm.position.y = .78;
+      wm.scale.setScalar(1.15);
+      wm.position.y = .62;
       g.add(wm);
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 2.2, 10, 1, true),
-        new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: .09, side: THREE.DoubleSide, depthWrite: false }));
-      beam.position.y = 1.15;
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, 1, 12, 1, true),
+        new THREE.MeshBasicMaterial({ color: '#f3d97a', transparent: true, opacity: .06, side: THREE.DoubleSide, depthWrite: false }));
+      beam.position.y = .5;
       g.add(beam);
       this.scene.add(g);
       this.drops.push({ key, group: g, wm, ring, taken: false });
@@ -835,7 +835,7 @@ export class GameRuntime {
     for (const d of this.drops) {
       if (d.taken) continue;
       d.wm.rotation.y += dt * 1.5;
-      d.wm.position.y = .78 + Math.sin(t * 2 + d.group.position.x) * .1;
+      d.wm.position.y = .62 + Math.sin(t * 2 + d.group.position.x) * .07;
       d.ring.scale.setScalar(1 + Math.sin(t * 3 + d.group.position.z) * .07);
       if (Math.hypot(d.group.position.x - p.x, d.group.position.z - p.z) < 1.5) {
         d.taken = true;
@@ -1653,7 +1653,7 @@ export class GameRuntime {
     let txt = '';
     if (this.objective === 'kill_all') {
       txt = `الأعداء: ${s.kills} / ${this.enemies.length}`;
-      if (this.waveTotal) txt += ` · موجة ${this.wave}/${this.waveTotal}`;
+      if (this.waveTotal) txt += `\nموجة ${this.wave} من ${this.waveTotal}`;
     }
     else if (this.objective === 'survive') txt = `اصمد: ${Math.ceil(s.time)} ث`;
     else if (this.objective === 'collect') txt = `الصناديق: ${this.pickups.filter(p => p.got).length} / ${this.pickups.length}`;
