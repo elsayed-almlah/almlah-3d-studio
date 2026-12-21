@@ -35,7 +35,7 @@ export const TEMPLATES = {
   },
   horror: {
     name: 'رعب — اصمد في الضباب',
-    env: { ground: 'stone', light: 'night', fog: .5, size: 60 },
+    env: { ground: 'stone', light: 'night', fog: .42, size: 60 },
     props: [
       { type: 'grave', pos: [-5, -6], rot: 8, scale: 1 },
       { type: 'grave', pos: [-3, -8], rot: -12, scale: 1 },
@@ -140,7 +140,7 @@ export const TEMPLATES = {
       [-1, 1], [-4, 1], [-8, 1], [-12, 1], [-16, 1], [-19, 1],
       [-11, -2], [-11, -5], [-11, -7.5]
     ],
-    player: { pos: [0, 22], outfit: '#6a5a45' },
+    player: { pos: [0, 22], outfit: '#8a7255' },
     rules: { objective: 'kill_all', time: 300, health: 110, weapon: 'rifle', speed: 6, waves: 5 }
   },
   mythic: {

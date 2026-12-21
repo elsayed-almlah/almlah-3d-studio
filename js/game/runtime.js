@@ -90,8 +90,8 @@ const LIGHTS = {
   day: { sky: '#9ec5e8', skyTop: '#5b8fc6', horizon: '#e6eef4', fog: '#c6d8e6', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
   dusk: { sky: '#3b2a44', skyTop: '#181329', horizon: '#c9714d', fog: '#5a4356', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
   golden: { sky: '#8a7392', skyTop: '#4c3f63', horizon: '#e2b78d', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
-  alley: { sky: '#03050a', skyTop: '#010104', horizon: '#1b2434', fog: '#0a1220', hemi: .3, sun: .3, sunColor: '#5a6c8c' },
-  night: { sky: '#05060c', skyTop: '#01020a', horizon: '#232f4a', fog: '#121a2c', hemi: .48, sun: .75, sunColor: '#9dc0ff' }
+  alley: { sky: '#04060c', skyTop: '#010104', horizon: '#1f2a3c', fog: '#0f1a2c', hemi: .45, sun: .5, sunColor: '#5a6c8c' },
+  night: { sky: '#080c16', skyTop: '#02030c', horizon: '#2b3854', fog: '#1c2740', hemi: .85, sun: 1.25, sunColor: '#9dc0ff' }
 };
 
 let creatureCache = null;
