@@ -38,6 +38,27 @@ export const ENEMY_TYPES = {
 };
 
 
+
+// بعض المجسمات بتترّكب عظامها بأسماء من غير بادئة، فالميكسر مابيلاقيهاش بالاسم.
+// بنعيد كتابة مسار كل تراك على UUID العظمة نفسها — ده بيلزم الربط ويخلي الأنيميشن يشتغل.
+function bindClipsTo(body, clips) {
+  const out = [];
+  for (const clip of clips) {
+    const tracks = [];
+    for (const t of clip.tracks) {
+      const parts = t.name.split('.');
+      const nodeName = parts.shift();
+      const node = body.getObjectByName(nodeName);
+      if (!node) { tracks.push(t); continue; }
+      const nt = t.clone();
+      nt.name = node.uuid + '.' + parts.join('.');
+      tracks.push(nt);
+    }
+    out.push(new THREE.AnimationClip(clip.name, clip.duration, tracks));
+  }
+  return out;
+}
+
 function skyGradient(L) {
   const c = document.createElement('canvas'); c.width = 8; c.height = 256;
   const g = c.getContext('2d');
@@ -466,9 +487,18 @@ export class GameRuntime {
       body.position.y -= fit2.min.y;
       player.add(body);
       this.playerBody = body;
-      this.playerMixer = hfPlayer.mixer;
-      this.playerActs = { Idle: hfPlayer.acts.idle, Walk: hfPlayer.acts.walk, Run: hfPlayer.acts.run || hfPlayer.acts.walk };
-      if (this.playerActs.Idle) this.playerActs.Idle.play();
+      const hfClips = bindClipsTo(body, hfPlayer.clipList || []);
+      this.playerMixer = new THREE.AnimationMixer(body);
+      const pickClip = re => hfClips.find(c => re.test(c.name.toLowerCase()));
+      const idleC = pickClip(/idle|survey|breath/) || hfClips[0];
+      const walkC = pickClip(/walk/) || idleC;
+      const runC = pickClip(/run|jog/) || walkC;
+      this.playerActs = {
+        Idle: idleC ? this.playerMixer.clipAction(idleC) : null,
+        Walk: walkC ? this.playerMixer.clipAction(walkC) : null,
+        Run: runC ? this.playerMixer.clipAction(runC) : null
+      };
+      if (this.playerActs.Idle) this.playerActs.Idle.reset().play();
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
       const hand = body.getObjectByName('RightHand') || body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand');
       if (hand) {
@@ -759,7 +789,8 @@ export class GameRuntime {
     };
     if (root.userData.body && this.enemyHF && this.enemyHF.clipList && this.enemyHF.clipList.length) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.body);
-      for (const clip of this.enemyHF.clipList) enemy.acts[clip.name.toLowerCase()] = enemy.mixer.clipAction(clip);
+      const fixed = bindClipsTo(root.userData.body, this.enemyHF.clipList || []);
+      for (const clip of fixed) enemy.acts[clip.name.toLowerCase()] = enemy.mixer.clipAction(clip);
       const idle = enemy.acts.walk || enemy.acts.idle;
       if (idle) { idle.reset().play(); enemy.curAct = idle; }
       enemy.hfActs = true;
