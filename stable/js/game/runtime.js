@@ -1622,12 +1622,14 @@ export class GameRuntime {
             }
             en.gT = 0; en.gPhase = 'glide';
           }
+          this.state.score = (this.state.score || 0) + 60;
           if (gotN < this.pickups.length) this.msg && this.msg(`حاجة ${gotN} من ${this.pickups.length} — الأشباح قرّبت`);
           this.sfx.pickup();
           const left = this.pickups.filter(x => !x.got).length;
           if (left === 0) {
             // الباب هو المخرج: من غير ما تقف في المكان ده اللعبة مخلصتش
             this.exitReady = true;
+            this.state.score = (this.state.score || 0) + 120;
             if (this.goalRing) this.goalRing.visible = true;
             this.msg && this.msg('جمعت الـ٣ — باب الضريح اتفتح، اجرى عليه!');
           }
