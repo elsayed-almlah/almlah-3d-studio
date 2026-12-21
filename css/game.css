@@ -143,7 +143,7 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
 }
 
 /* شاشة تحميل اللعبة — شريط تقدم حقيقي */
-.game-loading{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(circle at 50% 32%,#1b2230,#070a0f 72%);color:#f4e6c8;transition:opacity .4s}
+.game-loading{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 32%,#1b2230,#070a0f 72%);color:#f4e6c8;transition:opacity .4s}
 .game-loading.done{opacity:0;pointer-events:none}
 .game-loading .gl-in{width:min(78vw,340px);text-align:center}
 .game-loading .gl-title{font-size:26px;font-weight:800;margin-bottom:10px;line-height:1.35}

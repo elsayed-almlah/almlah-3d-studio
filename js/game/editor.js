@@ -635,7 +635,7 @@ export class GameEditor {
     gl.innerHTML = '<div class="gl-in"><div class="gl-title"></div><div class="gl-sub">بنجهّز الساحة…</div>' +
       '<div class="gl-bar"><i></i></div><div class="gl-pct">0%</div></div>';
     gl.querySelector('.gl-title').textContent = (this.cfg.name || 'اللعبة').trim();
-    host.appendChild(gl);
+    document.body.appendChild(gl); // فوق كل حاجة — تغطي شاشة البداية لحد ما التحميل يخلص
     const glBar = gl.querySelector('.gl-bar i'), glPct = gl.querySelector('.gl-pct');
     const glT0 = performance.now();
     const glDone = () => {
