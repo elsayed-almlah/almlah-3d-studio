@@ -308,9 +308,9 @@ export class GameRuntime {
     }
     const fogAmt = env.fog == null ? .15 : env.fog;
     const isCityScene = env.ground === 'street';
-    const far = isCityScene ? (env.size || 70) * 1.0 : (env.size || 70) * (1.6 - fogAmt * 1.15);
+    const far = isCityScene ? (env.size || 70) * 1.55 : (env.size || 70) * (1.6 - fogAmt * 1.15);
     const fogCol = new THREE.Color(L.fog).lerp(skyHorC, isCityScene ? .55 : .2);
-    scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .3 : .25)), Math.max(20, far));
+    scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .25)), Math.max(20, far));
 
     const hemi = new THREE.HemisphereLight(L.sunColor, '#20242c', L.hemi);
     scene.add(hemi);
@@ -386,6 +386,7 @@ export class GameRuntime {
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         g.computeVertexNormals();
         const col = fogC.clone().multiplyScalar(1 - ly.dark * .55).lerp(new THREE.Color(L.horizon || L.sky), .18);
+        if (isCity) col.multiplyScalar(.8).lerp(new THREE.Color('#6f7f8e'), .35);
         const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, fog: true });
         const m = new THREE.Mesh(g, mat);
         m.renderOrder = -1 - li;
