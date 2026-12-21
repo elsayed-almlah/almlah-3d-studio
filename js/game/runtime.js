@@ -163,7 +163,9 @@ export class GameRuntime {
     this.pickups = [];
     this.keys = new Set();
     this.disposed = false;
-    this.state = { phase: 'idle', health: 0, ammo: 0, kills: 0, total: 0, time: 0, objective: '' };
+    this.state = { phase: 'idle', health: 0, ammo: 0, kills: 0, total: 0, time: 0, objective: '', score: 0 };
+    this.best = 0;
+    try { this.best = +(localStorage.getItem('almlah_best_score') || 0) || 0; } catch (e) { this.best = 0; }
     this.sfx = new Sfx();
   }
 
@@ -366,9 +368,15 @@ export class GameRuntime {
       gun.position.set(.3, 1.05, .3); player.add(gun); this.gunMesh = gun;
     }
 
+    // نور من ورا اللاعب — يحدد الكتف والضهر عشان يبان مجسم مش بقعة سودة
+    const rim = new THREE.PointLight('#9dc0ff', 4.2, 3.4, 2);
+    rim.position.set(0, 1.9, -1.35);
+    player.add(rim);
+    this.rimLight = rim;
+
     // كشاف في الرعب/الليل
     if ((env.light === 'night') || (cfg.rules && cfg.rules.dark)) {
-      const torch = new THREE.SpotLight('#ffe9c0', 26, 42, Math.PI / 7, .45, 1.4);
+      const torch = new THREE.SpotLight('#ffe9c0', 14, 34, Math.PI / 7, .5, 1.5);
       torch.position.set(0, 1.5, 0);
       torch.target.position.set(0, 1.2, -6);
       player.add(torch, torch.target);
@@ -585,6 +593,7 @@ export class GameRuntime {
       </div>
       <div class="g-cross"><span></span><span></span></div>
       <div class="g-ammo"></div>
+      <div class="g-score"></div>
       <div class="g-perf" hidden></div>
       <div class="g-flash"></div>
       <div class="g-center"></div>
@@ -601,6 +610,7 @@ export class GameRuntime {
       obj: hud.querySelector('.g-obj'),
       timer: hud.querySelector('.g-timer'),
       ammo: hud.querySelector('.g-ammo'),
+      score: hud.querySelector('.g-score'),
       flash: hud.querySelector('.g-flash'),
       center: hud.querySelector('.g-center'),
       touch: hud.querySelector('.g-touch'),
@@ -790,11 +800,29 @@ export class GameRuntime {
     this.camera.updateProjectionMatrix();
   }
 
+  showStart() {
+    const box = document.createElement('div');
+    box.className = 'g-start';
+    const title = (this.cfg && this.cfg.name) ? this.cfg.name : 'لعبة';
+    const waves = this.waveTotal ? `<p class="sub">${this.waveTotal} موجات · اقضي على كل الأعداء</p>` : '<p class="sub">اقضي على كل الأعداء</p>';
+    box.innerHTML = `<h1>${title}</h1>${waves}
+      <p class="best">أعلى نتيجة: ${this.best}</p>
+      <button class="go" type="button">ابدأ اللعب</button>`;
+    this.host.appendChild(box);
+    box.querySelector('.go').onclick = () => {
+      box.remove();
+      this.state.phase = 'playing';
+      this.clock.getDelta();
+      try { this.sfx.startAmbience(this.cfg.env && this.cfg.env.light === 'night'); } catch (e) { }
+    };
+    this.startBox = box;
+  }
+
   start() {
     if (this.started) return;
     this.started = true;
-    this.state.phase = 'playing';
-    try { this.sfx.startAmbience(this.cfg.env && this.cfg.env.light === 'night'); } catch (e) { }
+    this.state.phase = 'ready';
+    this.showStart();
     this.clock.start();
     const loop = () => {
       if (this.disposed) return;
@@ -1672,6 +1700,7 @@ export class GameRuntime {
     if (e.hp <= 0) {
       e.dead = true;
       this.state.kills++;
+      this.state.score += 100 + (e.maxHp || 100);
       this.sfx.die();
       if (this.objective === 'kill_all' && this.enemies.every(x => x.dead)) {
         if (this.waveTotal && this.wave < this.waveTotal) this.nextWave();
@@ -1742,6 +1771,7 @@ export class GameRuntime {
     this.el.healthBar.style.width = (hp / this.maxHealth * 100) + '%';
     this.el.healthTxt.textContent = hp;
     this.el.ammo.textContent = this.weapon.melee ? this.weapon.name : `${s.ammo} / ${this.weapon.ammo}`;
+    if (this.el.score) this.el.score.textContent = `النقط: ${s.score} · أعلى: ${Math.max(this.best, s.score)}`;
     const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
     this.el.timer.textContent = this.timeLimit > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : '';
     let txt = '';
@@ -1766,9 +1796,13 @@ export class GameRuntime {
     win ? this.sfx.win() : this.sfx.lose();
     const box = document.createElement('div');
     box.className = 'g-end ' + (win ? 'win' : 'lose');
-    box.innerHTML = `<h2>${win ? 'كسبت 🎉' : 'خسرت'}</h2>
-      <p>${win ? 'خلصت المهمة.' : 'العدو وصلك. جرّب تاني.'}</p>
-      <div class="row"><button class="again" type="button">إعادة</button><button class="exit" type="button">خروج</button></div>`;
+    const sc = this.state.score;
+    if (sc > this.best) { this.best = sc; try { localStorage.setItem('almlah_best_score', String(sc)); } catch (e) { } }
+    const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${this.best}`;
+    box.innerHTML = `<h2>${win ? 'انتصرت' : 'مات'}</h2>
+      <p>${win ? 'خلصت الموجات الخمسة كلها.' : 'الأعداء وصّلوك. جرّب تاني.'}</p>
+      <p class="score">النقط: ${sc} · ${bestLine}</p>
+      <div class="row"><button class="again" type="button">العب تاني</button><button class="exit" type="button">خروج</button></div>`;
     this.host.appendChild(box);
     box.querySelector('.again').onclick = () => { this.hooks.onRestart && this.hooks.onRestart(); };
     box.querySelector('.exit').onclick = () => { this.hooks.onExit && this.hooks.onExit(); };
