@@ -1288,19 +1288,25 @@ export class GameRuntime {
     const camZ = p.position.z + Math.cos(this.yaw) * dist * cp + rz * sh;
     const camY = p.position.y + 2.6 + sp * dist;
     const camTarget = new THREE.Vector3(camX, camY, camZ);
-    if (this.props && this.props.length) {
-      if (!this._camRay) this._camRay = new THREE.Raycaster();
-      const from = new THREE.Vector3(p.position.x, p.position.y + 1.7, p.position.z);
-      const dv = camTarget.clone().sub(from);
-      const dl = dv.length();
-      if (dl > .4) {
-        dv.normalize();
-        this._camRay.set(from, dv);
-        this._camRay.far = dl;
-        const ch = this._camRay.intersectObjects(this.props, true)[0];
-        if (ch && ch.distance < dl) camTarget.copy(from).add(dv.multiplyScalar(Math.max(.5, ch.distance - .3)));
+    try {
+      if (this.props && this.props.length) {
+        if (!this._camRay) this._camRay = new THREE.Raycaster();
+        if (this._camSrc !== this.props) {
+          this._camSrc = this.props;
+          this._camProps = this.props.filter(o => o && o.isObject3D && o.parent);
+        }
+        const from = new THREE.Vector3(p.position.x, p.position.y + 1.7, p.position.z);
+        const dv = camTarget.clone().sub(from);
+        const dl = dv.length();
+        if (dl > .4 && this._camProps && this._camProps.length) {
+          dv.normalize();
+          this._camRay.set(from, dv);
+          this._camRay.far = dl;
+          const ch = this._camRay.intersectObjects(this._camProps, true)[0];
+          if (ch && ch.distance < dl) camTarget.copy(from).add(dv.multiplyScalar(Math.max(.5, ch.distance - .3)));
+        }
       }
-    }
+    } catch (e) { }
     this.camera.position.copy(camTarget);
     // محور الكاميرا = محور التصويب بالظبط، فالنشان هو اللي الطلقة بتروح عليه
     this.camera.lookAt(camX + fx * cp * 30, camY + sp * 30, camZ + fz * cp * 30);
