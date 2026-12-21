@@ -637,10 +637,15 @@ export class GameEditor {
     gl.querySelector('.gl-title').textContent = (this.cfg.name || 'اللعبة').trim();
     host.appendChild(gl);
     const glBar = gl.querySelector('.gl-bar i'), glPct = gl.querySelector('.gl-pct');
+    const glT0 = performance.now();
     const glDone = () => {
       glBar.style.width = '100%'; glPct.textContent = '100%';
-      gl.classList.add('done');
-      setTimeout(() => { try { gl.remove(); } catch (e) { } }, 420);
+      // خلي الشاشة تبان على الأقل نص ثانية حتى لو التحميل كان سريع من الكاش
+      const wait = Math.max(0, 650 - (performance.now() - glT0));
+      setTimeout(() => {
+        gl.classList.add('done');
+        setTimeout(() => { try { gl.remove(); } catch (e) { } }, 420);
+      }, wait);
     };
     const rt = new GameRuntime(stage, JSON.parse(JSON.stringify(this.cfg)), {
       onRestart: () => { this.stop(); this.play(); },
