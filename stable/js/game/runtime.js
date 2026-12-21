@@ -31,7 +31,7 @@ export const ENEMY_TYPES = {
   ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
   monster: { name: 'مقاتل ثقيل', hp: 380, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'soldier', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
   sniper: { name: 'قناص', hp: 120, speed: 2.2, dmg: 6, range: 2.0, rate: 1.8, sight: 60, radius: .5, tint: '#3d4c66', model: 'soldier', proj: 'bullet', projDmg: 15, projRange: 70, projSpeed: 70, projRate: 3.4, keep: 2.5 },
-  rusher: { name: 'مهاجم سريع', hp: 70, speed: 4.3, dmg: 9, range: 1.9, rate: 1.0, sight: 46, radius: .5, tint: '#8a3b2f', model: 'soldier' },
+  rusher: { name: 'مهاجم سريع', hp: 70, speed: 4.3, dmg: 9, range: 1.9, rate: 1.0, sight: 46, radius: .5, tint: '#5e241d', model: 'soldier' },
   shield: { name: 'حامل درع', hp: 260, speed: 1.45, dmg: 15, range: 2.2, rate: 1.5, sight: 34, radius: .62, tint: '#2f3d52', model: 'soldier', shield: true },
   thrower: { name: 'رامي قنابل', hp: 140, speed: 1.9, dmg: 6, range: 2.0, rate: 2.0, sight: 34, radius: .55, tint: '#5b5a2f', model: 'soldier', proj: 'grenade', projDmg: 26, projRange: 26, projSpeed: 11, projRate: 4.6, keep: 5 },
   dragon: { name: 'قائد مسلّح', hp: 480, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
@@ -248,7 +248,7 @@ export class GameRuntime {
     scene.add(grid);
 
     // نور ريم مخصص للأعداء (طبقة ١) — يبيّن الكتف والسلاح من غير ما ينوّر المشهد
-    const eRim = new THREE.DirectionalLight('#a9c4ff', 1.15);
+    const eRim = new THREE.DirectionalLight('#a9c4ff', .85);
     eRim.layers.set(1);
     scene.add(eRim);
     scene.add(eRim.target);
@@ -282,7 +282,7 @@ export class GameRuntime {
       else obj.scale.setScalar(p.scale || 1);
       if (obj.userData.lamp && (this.lampCount || 0) < 8) {
         this.lampCount = (this.lampCount || 0) + 1;
-        const pl = new THREE.PointLight('#ff9c3d', 10, 11.5, 2);
+        const pl = new THREE.PointLight('#ff9c3d', 5.5, 9.5, 2);
         pl.position.set(0, 2.7, 1.1);
         obj.add(pl);
       }
@@ -495,12 +495,12 @@ export class GameRuntime {
           if (t.tint) {
             o.material = o.material.clone();
             const base = new THREE.Color(t.tint);
-            o.material.color = base.clone().lerp(new THREE.Color('#ffffff'), .18);
-            o.material.roughness = .82;
-            o.material.metalness = .06;
+            o.material.color = base.clone().lerp(new THREE.Color('#ffffff'), .07);
+            o.material.roughness = .93;
+            o.material.metalness = .03;
             if (o.material.emissive) {
               o.material.emissive = base.clone();
-              o.material.emissiveIntensity = .14;
+              o.material.emissiveIntensity = .06;
             }
           }
         }

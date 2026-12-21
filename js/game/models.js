@@ -159,7 +159,7 @@ function buildSign(word, bg, fg, armSide) {
   const faceMap = signTex(word, bg, fg);
   const face = new THREE.MeshStandardMaterial({
     map: faceMap, roughness: .6, metalness: 0,
-    emissive: new THREE.Color('#ffffff'), emissiveMap: faceMap, emissiveIntensity: 1.0
+    emissive: new THREE.Color('#ffffff'), emissiveMap: faceMap, emissiveIntensity: .42
   });
   const side = mat('#14161a', { roughness: .85 });
   const board = new THREE.Mesh(new THREE.BoxGeometry(1.24, .6, .1), [side, side, side, side, face, face]);
@@ -169,10 +169,10 @@ function buildSign(word, bg, fg, armSide) {
   // هالة نور حوالين اللوح — من غير لمبة زيادة في المشهد
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({
     map: glowTex(bg), transparent: true, blending: THREE.AdditiveBlending,
-    depthWrite: false, opacity: .55
+    depthWrite: false, opacity: .2
   }));
   halo.position.set(.86, armY - .34, 0);
-  halo.scale.set(2.6, 1.7, 1);
+  halo.scale.set(2.2, 1.5, 1);
   g.add(halo);
   g.userData.signGlow = { x: .86, y: -.34, z: 0, color: bg };
   return g;

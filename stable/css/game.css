@@ -130,3 +130,12 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
 
 .gnew-name { display: flex; flex-direction: column; gap: 5px; text-align: right; }
 .gnew-name span { font-size: .8rem; color: #b9ae98; }
+
+/* الموبايل: الهود في سطرين من غير تراكب */
+@media (max-width: 800px) {
+  .g-top { flex-wrap: wrap; row-gap: 6px; align-items: center; }
+  .g-health { order: 1; }
+  .g-timer { order: 2; margin-inline-start: auto; }
+  .g-sys { order: 3; }
+  .g-obj { order: 4; flex: 1 0 100%; white-space: normal; }
+}
