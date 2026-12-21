@@ -97,6 +97,9 @@ export const TEMPLATES = {
       { type: 'wall', pos: [5, -21.5], rot: 90, scale: 1.6 },
       { type: 'pillar', pos: [-2.6, -18], rot: 0, scale: 1.2 },
       { type: 'pillar', pos: [2.6, -18], rot: 0, scale: 1.2 },
+      // واجهة الضريح بباب مفتوح في النص
+      { type: 'wall', pos: [-3.6, -18], rot: 0, scale: .8 },
+      { type: 'wall', pos: [3.6, -18], rot: 0, scale: .8 },
       { type: 'pillar', pos: [-4.6, -14.6], rot: 0, scale: 1 },
       { type: 'pillar', pos: [4.6, -14.6], rot: 0, scale: 1 },
       // صفوف مقابر
@@ -129,7 +132,9 @@ export const TEMPLATES = {
       { type: 'zombie', pos: [13, 0] }
     ],
     player: { pos: [0, 16], outfit: '#7c6a52' },
-    rules: { objective: 'survive', time: 90, health: 150, weapon: 'pistol', speed: 5, dark: true }
+    // ٣ حاجات على المسار: البوابة → نص المقبرة → جوه الضريح
+    pickups: [[0, 21], [0, 2], [0, -20.5]],
+    rules: { objective: 'collect', time: 0, health: 150, weapon: 'pistol', speed: 5, dark: true }
   },
   shooter: {
     name: 'إطلاق نار — ميدان',

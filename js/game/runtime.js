@@ -605,14 +605,16 @@ export class GameRuntime {
     this.state.time = this.timeLimit;
 
     if (this.objective === 'collect') {
-      const n = Math.max(3, Math.min(8, Math.round((cfg.enemies || []).length + 3)));
+      const fixed = Array.isArray(cfg.pickups) && cfg.pickups.length ? cfg.pickups : null;
+      const n = fixed ? fixed.length : Math.max(3, Math.min(8, Math.round((cfg.enemies || []).length + 3)));
       this.pickupTotal = n;
       for (let i = 0; i < n; i++) {
         const m = new THREE.Mesh(new THREE.BoxGeometry(.55, .55, .55),
           new THREE.MeshStandardMaterial({ color: '#f3d97a', emissive: '#d4af37', emissiveIntensity: .8, metalness: .6, roughness: .3 }));
         const a = (i / n) * Math.PI * 2 + rnd(-.3, .3);
         const r = size * rnd(.35, .8);
-        m.position.set(Math.cos(a) * r, .45, Math.sin(a) * r);
+        if (fixed) m.position.set(fixed[i][0], .45, fixed[i][1]);
+        else m.position.set(Math.cos(a) * r, .45, Math.sin(a) * r);
         m.castShadow = true;
         scene.add(m);
         this.pickups.push({ mesh: m, got: false });
@@ -1498,6 +1500,20 @@ export class GameRuntime {
         pk.mesh.position.y = .45 + Math.sin(performance.now() / 400) * .08;
         if (p.position.distanceTo(pk.mesh.position) < 1.4) {
           pk.got = true; pk.mesh.visible = false;
+          // كل حاجة بتتجمع: الأشباح تقرب وتسرّع — تجمع وانت مرعوب
+          const gotN = this.pickups.filter(q => q.got).length;
+          for (const en of this.enemies) {
+            if (en.dead || en.type !== 'ghost') continue;
+            en.speed *= 1.14;
+            const gx = en.root.position.x - p.x, gz = en.root.position.z - p.z;
+            const gd = Math.hypot(gx, gz) || 1;
+            if (gd > 6) {
+              en.root.position.x -= (gx / gd) * 2.2;
+              en.root.position.z -= (gz / gd) * 2.2;
+            }
+            en.gT = 0; en.gPhase = 'glide';
+          }
+          if (gotN < this.pickups.length) this.msg && this.msg(`حاجة ${gotN} من ${this.pickups.length} — الأشباح قرّبت`);
           this.sfx.pickup();
           const left = this.pickups.filter(x => !x.got).length;
           if (left === 0) this.finish(true);
