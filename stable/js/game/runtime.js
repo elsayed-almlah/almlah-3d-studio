@@ -1846,6 +1846,11 @@ export class GameRuntime {
             }
           }
         }
+        // الأنيميشن لازم يشتغل حتى وهو واقف أو مختفي — وإلا بيقف T-pose
+        if (e.mixer) {
+          const nm = e.gPhase === 'glide' ? 'Walk' : 'Idle';
+          if (e.acts[nm]) { this.enemyAct(e, nm); e.mixer.update(dt * (e.gPhase === 'glide' ? 1 : .6)); }
+        }
         const targetOp = e.gPhase === 'blink' ? 0 : .78;
         e.root.traverse(o => {
           if (!o.isMesh || !o.material || !o.material.userData || !o.material.userData.ghost) return;
