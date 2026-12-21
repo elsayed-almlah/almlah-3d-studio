@@ -9,6 +9,7 @@ import { makeCharacter } from '../chars.js';
 import { sfxSettings, saveSfx } from './settings.js';
 
 export const SOLDIER_URL = new URL('../../../assets/soldier.glb', import.meta.url).href;
+export const DRAGON_URL = new URL('../../../assets/dragon.glb', import.meta.url).href;
 
 export const WEAPONS = {
   pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .004, auto: false, range: 90 },
@@ -37,6 +38,15 @@ const LIGHTS = {
   dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
   night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, sunColor: '#8fb3ff' }
 };
+
+let dragonCache = null;
+export function loadDragon() {
+  if (dragonCache) return dragonCache;
+  dragonCache = new Promise((res, rej) => {
+    new GLTFLoader().load(DRAGON_URL, g => res(g), undefined, e => rej(e));
+  });
+  return dragonCache;
+}
 
 let soldierCache = null;
 export function loadSoldier() {
@@ -245,6 +255,11 @@ export class GameRuntime {
     let soldier = null;
     try { soldier = await loadSoldier(); } catch (e) { soldier = null; }
     this.soldier = soldier;
+
+    const needsDragon = (cfg.enemies || []).some(e => e.type === 'dragon' || e.type === 'monster');
+    if (needsDragon) {
+      try { this.dragonModel = await loadDragon(); } catch (e) { this.dragonModel = null; }
+    }
     if (soldier) {
       const body = skeletonClone(soldier.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; } });
@@ -377,6 +392,29 @@ export class GameRuntime {
       });
     } else if (t.model === 'ghost') {
       root = buildGhost();
+    } else if (this.dragonModel && (t.model === 'dragon' || t.model === 'monster')) {
+      // تنين حقيقي (GLB) للتنين والوحش — بمقاس ولون مختلف
+      root = new THREE.Group();
+      const body = this.dragonModel.scene.clone(true);
+      body.traverse(o => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          if (t.model === 'monster') {
+            o.material = o.material.clone();
+            if (o.material.color) o.material.color.multiplyScalar(.55);
+            o.material.roughness = 1;
+          }
+        }
+      });
+      // تطبيع المقاس: التنين طوله ~6، الوحش ~3.6
+      const box = new THREE.Box3().setFromObject(body);
+      const sz = box.getSize(new THREE.Vector3());
+      const target = (t.model === 'dragon' ? 6 : 3.6) * scale;
+      const k = target / Math.max(sz.x, sz.y, sz.z);
+      body.scale.setScalar(k);
+      const box2 = new THREE.Box3().setFromObject(body);
+      body.position.y = -box2.min.y;
+      root.add(body);
     } else if (t.model === 'dragon') {
       root = buildDragon(scale);
     } else {
