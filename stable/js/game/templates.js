@@ -99,7 +99,6 @@ export const TEMPLATES = {
       { type: 'alleyLamp', pos: [-8, 2.72], rot: 180, scale: 1 },
       { type: 'alleyLamp', pos: [-15, -0.72], rot: 0, scale: 1 },
       { type: 'alleyLamp', pos: [1.72, 18.5], rot: 270, scale: 1 },
-      { type: 'alleyLamp', pos: [1.72, 7], rot: 270, scale: 1 },
       // يافطات بارزة على الحيطة
       { type: 'signCafe', pos: [-1.75, 14], rot: 0, scale: 1 },
       { type: 'signShop', pos: [1.78, 9.5], rot: 180, scale: 1 },
