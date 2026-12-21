@@ -5,25 +5,27 @@ const ring = (n, r, cx = 0, cz = 0) =>
     return [Math.round(cx + Math.cos(a) * r), Math.round(cz + Math.sin(a) * r)];
   });
 
+// صف مباني حقيقي بيقفل حدود الساحة كلها — مفيش أفق مفتوح
+const ringBuildings = (hw, hd, tall = 1.5) => {
+  const out = [];
+  for (let x = -hw; x <= hw; x += 9) {
+    out.push({ type: 'building', pos: [x, -hd], rot: 90, s: [1, tall, 1] });
+    out.push({ type: 'building', pos: [x, hd], rot: 90, s: [1, tall, 1] });
+  }
+  for (let z = -hd + 9; z <= hd - 9; z += 9) {
+    out.push({ type: 'building', pos: [-hw, z], rot: 0, s: [1, tall, 1] });
+    out.push({ type: 'building', pos: [hw, z], rot: 0, s: [1, tall, 1] });
+  }
+  return out;
+};
+
 export const TEMPLATES = {
   action: {
     name: 'أكشن — اقضي على الكل',
     env: { ground: 'street', light: 'day', fog: .12, size: 70 },
     props: [
-      // مباني بتعمل حواف الميدان (شارع حقيقي مش صحرا)
-      { type: 'building', pos: [-13, 20], rot: 0, scale: 1 },
-      { type: 'building', pos: [-13, 8], rot: 0, scale: 1 },
-      { type: 'building', pos: [-13, -4], rot: 0, scale: 1 },
-      { type: 'building', pos: [-13, -16], rot: 0, scale: 1 },
-      { type: 'building', pos: [13, 20], rot: 0, scale: 1 },
-      { type: 'building', pos: [13, 8], rot: 0, scale: 1 },
-      { type: 'building', pos: [13, -4], rot: 0, scale: 1 },
-      { type: 'building', pos: [13, -16], rot: 0, scale: 1 },
-      { type: 'building', pos: [-9, -27], rot: 90, scale: 1 },
-      { type: 'building', pos: [0, -27], rot: 90, scale: 1 },
-      { type: 'building', pos: [9, -27], rot: 90, scale: 1 },
-      { type: 'building', pos: [-8, 32], rot: 90, scale: 1 },
-      { type: 'building', pos: [8, 32], rot: 90, scale: 1 },
+      // صف مباني حقيقي بيقفل الساحة من كل ناحية — مفيش أفق مفتوح
+      ...ringBuildings(15, 30, 1.6),
       // أعمدة نور الشارع
       { type: 'lamp', pos: [-8.5, 18], rot: 0, scale: 1, noBlock: true },
       { type: 'lamp', pos: [8.5, 18], rot: 0, scale: 1, noBlock: true },

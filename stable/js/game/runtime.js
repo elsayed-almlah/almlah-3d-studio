@@ -347,8 +347,9 @@ export class GameRuntime {
     grid.position.y = .01;
     scene.add(grid);
 
-    // أفق متكسر: ٣ طبقات جبال/مبانٍ بخط قمة غير منتظم، كل طبقة أفتح وأغبش من اللي قدامها
-    {
+    // أفق متكسر — بس للمشاهد المفتوحة. لو المشهد فيه مباني، المباني نفسها بتقفل الأفق
+    const hasBuildings = (cfg.props || []).some(p => p.type === 'building');
+    if (!hasBuildings) {
       const isCity = (env.ground === 'street') || env.light === 'alley';
       const fogC = new THREE.Color(L.fog);
       const layers = [
