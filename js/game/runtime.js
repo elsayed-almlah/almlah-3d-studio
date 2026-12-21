@@ -255,7 +255,7 @@ export class GameRuntime {
     this.pickups = [];
     this.keys = new Set();
     this.disposed = false;
-    this.state = { phase: 'idle', health: 0, ammo: 0, kills: 0, total: 0, time: 0, objective: '', score: 0 };
+    this.state = { phase: 'idle', health: 0, ammo: 0, kills: 0, total: 0, time: 0, objective: '', score: 0, elapsed: 0 };
     this.best = 0;
     this._bestKey = 'almlah_best_score_' + ((cfg && (cfg.id || cfg.name)) || 'game');
     try { this.best = +(localStorage.getItem(this._bestKey) || 0) || 0; } catch (e) { this.best = 0; }
@@ -661,6 +661,18 @@ export class GameRuntime {
         scene.add(m);
         this.pickups.push({ mesh: m, got: false });
       }
+    }
+    if (this.objective === 'collect') {
+      const ex = (cfg.rules && cfg.rules.exit) || [0, -17.5];
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9, .14, 8, 30),
+        new THREE.MeshStandardMaterial({ color: '#f3d97a', emissive: '#d4af37', emissiveIntensity: 1.1 }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(ex[0], .12, ex[1]);
+      ring.visible = false;
+      scene.add(ring);
+      this.goalRing = ring;
+      this.goalPos = new THREE.Vector3(ex[0], 0, ex[1]);
+      this.exitReady = false;
     }
     if (this.objective === 'reach') {
       const gp = cfg.goal || [size * .6, -size * .6];
@@ -1109,6 +1121,7 @@ export class GameRuntime {
       this.el.pause.textContent = '▶';
     } else if (this.state.phase === 'paused') {
       this.state.phase = 'playing';
+      this.state.elapsed = 0;
       this.el.center.textContent = '';
       this.el.pause.textContent = '⏸';
       this.clock.getDelta();
@@ -1612,7 +1625,12 @@ export class GameRuntime {
           if (gotN < this.pickups.length) this.msg && this.msg(`حاجة ${gotN} من ${this.pickups.length} — الأشباح قرّبت`);
           this.sfx.pickup();
           const left = this.pickups.filter(x => !x.got).length;
-          if (left === 0) this.finish(true);
+          if (left === 0) {
+            // الباب هو المخرج: من غير ما تقف في المكان ده اللعبة مخلصتش
+            this.exitReady = true;
+            if (this.goalRing) this.goalRing.visible = true;
+            this.msg && this.msg('جمعت الـ٣ — باب الضريح اتفتح، اجرى عليه!');
+          }
         }
       }
     }
@@ -1620,6 +1638,20 @@ export class GameRuntime {
       this.goalRing.rotation.z += dt * .8;
       if (p.position.distanceTo(this.goalPos) < 2.4) this.finish(true);
     }
+    // بعد جمع الحاجات: باب الضريح هو المخرج
+    if (this.objective === 'collect' && this.exitReady && this.goalPos) {
+      if (this.goalRing) this.goalRing.rotation.z += dt * 1.4;
+      if (p.position.distanceTo(this.goalPos) < 2.8) this.finish(true);
+    }
+  }
+
+  msg(text) {
+    if (!this.el || !this.el.center) return;
+    const n = document.createElement('div');
+    n.className = 'g-toast';
+    n.textContent = text;
+    this.el.center.appendChild(n);
+    setTimeout(() => { try { n.remove(); } catch (e) { } }, 2400);
   }
 
   enemyAct(e, name) {
@@ -2301,6 +2333,7 @@ export class GameRuntime {
 
   updateHud(dt) {
     const s = this.state;
+    if (s.phase === 'playing') s.elapsed = (s.elapsed || 0) + dt;
     if (this.timeLimit > 0) {
       if (this.objective === 'survive') {
         s.time = Math.max(0, s.time - dt);
@@ -2344,9 +2377,18 @@ export class GameRuntime {
     const sc = this.state.score;
     if (sc > this.best) { this.best = sc; try { localStorage.setItem(this._bestKey || 'almlah_best_score', String(sc)); } catch (e) { } }
     const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${Math.round(this.best)}`;
-    box.innerHTML = `<h2>${win ? 'انتصرت' : 'مات'}</h2>
-      <p>${win ? (this.waveTotal ? `خلصت ${arNum(this.waveTotal)} موجات كلها.` : (this.objective === 'survive' ? 'صمدت لآخر الوقت.' : 'خلصت المهمة كلها.')) : 'الأعداء وصّلوك. جرّب تاني.'}</p>
-      <p class="score">النقط: ${Math.round(sc)} · ${bestLine}</p>
+    const secs = Math.max(1, Math.round(this.state.elapsed || 0));
+    const timeLine = `الزمن: ${secs} ثانية`;
+    const winHead = this.waveTotal ? 'انتصرت' : 'نجحت';
+    let winBody;
+    if (this.waveTotal) winBody = `خلصت ${arNum(this.waveTotal)} موجات كلها.`;
+    else if (this.objective === 'collect') winBody = `جمعت ${arNum(this.pickups ? this.pickups.length : 3)} حاجات وفتحت باب الضريح.`;
+    else if (this.objective === 'survive') winBody = 'صمدت لآخر الوقت.';
+    else if (this.objective === 'reach') winBody = 'وصلت للمخرج.';
+    else winBody = 'خلصت المهمة كلها.';
+    box.innerHTML = `<h2>${win ? winHead : 'مات'}</h2>
+      <p>${win ? winBody : 'الأعداء وصّلوك. جرّب تاني.'}</p>
+      <p class="score">${win ? timeLine + ' · ' : ''}النقط: ${Math.round(sc)} · ${bestLine}</p>
       <div class="row"><button class="again" type="button">العب تاني</button><button class="exit" type="button">خروج</button></div>`;
     this.host.appendChild(box);
     box.querySelector('.again').onclick = () => { this.hooks.onRestart && this.hooks.onRestart(); };
