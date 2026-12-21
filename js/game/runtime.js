@@ -716,15 +716,26 @@ export class GameRuntime {
       const gbb = new THREE.Box3().setFromObject(gbody);
       gbody.position.y -= gbb.min.y;
       root.userData.body = gbody;
-      gbody.traverse(o => {
-        if (o.isMesh) {
-          o.castShadow = false;
-          o.material = new THREE.MeshStandardMaterial({
-            color: '#9fd8ff', emissive: '#2b6fa8', emissiveIntensity: .55,
-            transparent: true, opacity: .42, roughness: .8, metalness: 0, depthWrite: false
-          });
-        }
+      // خامة الشبح: رمادي باهت شبه دخان — مش أزرق مضيء (ده اللي كان بيقوله «بلاستيك»)
+      const gMat = new THREE.MeshStandardMaterial({
+        color: '#5a6674', transparent: true, opacity: .5, roughness: 1,
+        metalness: 0, depthWrite: false
       });
+      gMat.userData.ghost = true;
+      gbody.traverse(o => {
+        if (o.isMesh) { o.castShadow = false; o.material = gMat; }
+      });
+      // هالة ضبابية حواليه — حدود ناعمة بدل جسم صلب
+      const gh = Math.max(1.6, (gbb.max.y - gbb.min.y));
+      for (const [rr, oo] of [[.42, .10], [.58, .07], [.78, .045]]) {
+        const hm = new THREE.MeshBasicMaterial({ color: '#6b7787', transparent: true, opacity: oo, depthWrite: false, fog: true });
+        hm.userData.ghost = true;
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(gh * rr, 14, 10), hm);
+        halo.scale.set(1, 1.35, 1);
+        halo.position.y = gh * .55;
+        halo.userData.ghost = true;
+        root.add(halo);
+      }
     } else if (t.model === 'ghost') {
       root = buildGhost();
     } else if (this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
