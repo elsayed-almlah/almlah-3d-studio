@@ -614,7 +614,8 @@ export class GameEditor {
     box.id = 'gNew';
     const desc = { action: 'أعداء ومهمة قتال', horror: 'ضباب وأشباح', shooter: 'ميدان وأهداف', city: 'أزقة وعربيات', mythic: 'وحوش خارقة' };
     const keys = Object.keys(TEMPLATES);
-    const cards = keys.map(k => `<button class="gnew-card" data-k="${k}" type="button"><b>${TEMPLATES[k].name.split('—')[0].trim()}</b><small>${desc[k] || ''}</small></button>`).join('');
+    const shortName = k => TEMPLATES[k].name.split('—')[0].trim();
+    const cards = keys.map(k => `<button class="gnew-card" data-k="${k}" type="button"><b>${shortName(k)}</b><small>${desc[k] || ''}</small></button>`).join('');
     box.innerHTML = `<div class="gnew-in">
       <h2>اعمل لعبة جديدة</h2>
       <p class="sub">اختار نوع اللعبة، اكتب اسمها، ودوس اعمل اللعبة.</p>
@@ -629,15 +630,15 @@ export class GameEditor {
     const mark = () => box.querySelectorAll('.gnew-card').forEach(b => b.classList.toggle('on', b.dataset.k === this.newKey));
     box.querySelectorAll('.gnew-card').forEach(b => b.onclick = () => {
       this.newKey = b.dataset.k;
-      nm.value = TEMPLATES[this.newKey].name;
+      nm.value = shortName(this.newKey);
       mark();
     });
-    nm.value = TEMPLATES[this.newKey].name;
+    nm.value = shortName(this.newKey);
     mark();
     box.querySelector('#gnewClose').onclick = () => box.remove();
     box.querySelector('#gnewGo').onclick = async () => {
       const key = this.newKey;
-      const name = (nm.value || '').trim() || TEMPLATES[key].name;
+      const name = (nm.value || '').trim() || shortName(key);
       Object.assign(this.cfg, cloneTemplate(key));
       this.cfg.name = name;
       this.sel = null;
