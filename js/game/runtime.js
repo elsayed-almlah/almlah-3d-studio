@@ -465,10 +465,15 @@ export class GameRuntime {
     }
 
     // نور من ورا اللاعب — يحدد الكتف والضهر عشان يبان مجسم مش بقعة سودة
-    const rim = new THREE.PointLight('#9dc0ff', 8, 4.2, 2);
+    const rim = new THREE.PointLight('#bcd6ff', 12, 4.6, 2);
     rim.position.set(0, 1.9, -1.35);
     player.add(rim);
     this.rimLight = rim;
+    // نور خفيف من ناحية الكاميرا عشان ضهر اللاعب يبان مش كتلة سودة
+    const fill = new THREE.PointLight('#dae6ff', 5, 6, 2);
+    fill.position.set(0, 2.4, 2.4);
+    player.add(fill);
+    this.fillLight = fill;
 
     // كشاف في الرعب/الليل
     if ((env.light === 'night') || (cfg.rules && cfg.rules.dark)) {
