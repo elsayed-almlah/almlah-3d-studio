@@ -329,18 +329,22 @@ export class GameRuntime {
     if (soldier) {
       const body = skeletonClone(soldier.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; } });
-      // لبس غامق — اللاعب يبقى جزء من الزق مش لمبة برتقالي
+      // لبس اللاعب: غامق في الزق والليل، فاتح في النهار عشان يبان إنه هو
+      const outfitHex = (cfg.player && cfg.player.outfit) || '#3a322a';
+      const outfitBase = new THREE.Color(outfitHex);
+      const outfitDark = outfitBase.clone().multiplyScalar(.72);
+      let pv = 0;
       body.traverse(o => {
         if (!o.isMesh || !o.material) return;
-        const darken = m => {
+        const shade = m => {
           const c = m.clone();
-          if (c.color) c.color = new THREE.Color('#3a322a');
-          c.roughness = .97;
-          c.metalness = .02;
+          if (c.color) c.color = (pv++ % 2) ? outfitDark.clone() : outfitBase.clone();
+          c.roughness = .95;
+          c.metalness = .03;
           if (c.emissive) c.emissive = new THREE.Color('#000000');
           return c;
         };
-        o.material = Array.isArray(o.material) ? o.material.map(darken) : darken(o.material);
+        o.material = Array.isArray(o.material) ? o.material.map(shade) : shade(o.material);
       });
       body.scale.setScalar(.92);
       player.add(body);

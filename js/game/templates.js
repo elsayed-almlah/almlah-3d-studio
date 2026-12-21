@@ -27,7 +27,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [16, 4] }, { type: 'soldier', pos: [-6, 14] },
       { type: 'zombie', pos: [2, -18] }
     ],
-    player: { pos: [0, 22] },
+    player: { pos: [0, 22], outfit: '#6d5a41' },
     rules: { objective: 'kill_all', time: 240, health: 100, weapon: 'rifle', speed: 5.5, waves: 4 }
   },
   horror: {
@@ -65,12 +65,12 @@ export const TEMPLATES = {
       { type: 'crate', pos: [2, -3], rot: 0, scale: 1 }
     ],
     enemies: [
-      { type: 'soldier', pos: [-16, -20] }, { type: 'soldier', pos: [-8, -24] },
-      { type: 'soldier', pos: [0, -26] }, { type: 'soldier', pos: [8, -24] },
-      { type: 'soldier', pos: [16, -20] }, { type: 'soldier', pos: [-20, -10] },
-      { type: 'soldier', pos: [20, -8] }
+      { type: 'soldier', pos: [-11, -13] }, { type: 'soldier', pos: [-4, -10] },
+      { type: 'soldier', pos: [3, -14] }, { type: 'soldier', pos: [10, -11] },
+      { type: 'soldier', pos: [15, -4] }, { type: 'soldier', pos: [-16, -2] },
+      { type: 'soldier', pos: [-6, 6] }
     ],
-    player: { pos: [0, 24] },
+    player: { pos: [0, 24], outfit: '#5d6247' },
     rules: { objective: 'kill_all', time: 240, health: 100, weapon: 'rifle', speed: 6, waves: 4 }
   },
   city: {
@@ -144,7 +144,8 @@ export const TEMPLATES = {
       { type: 'pillar', pos: [10, -4], rot: 0, scale: 1.3 },
       { type: 'rock', pos: [-18, 8], rot: 0, scale: 1.6 },
       { type: 'rock', pos: [18, 8], rot: 0, scale: 1.4 },
-      { type: 'rock', pos: [0, -22], rot: 0, scale: 2 }
+      { type: 'rock', pos: [-28, -4], rot: 0, scale: 2 },
+      { type: 'rock', pos: [26, -10], rot: 0, scale: 1.8 }
     ],
     enemies: [
       { type: 'dragon', pos: [0, -26], scale: 1.2 },
@@ -152,7 +153,7 @@ export const TEMPLATES = {
       { type: 'monster', pos: [16, -14], scale: 1.1 },
       { type: 'ghost', pos: [-6, -20] }, { type: 'ghost', pos: [6, -20] }
     ],
-    player: { pos: [0, 26] },
+    player: { pos: [0, 26], outfit: '#7a6349' },
     rules: { objective: 'kill_all', time: 260, health: 150, weapon: 'rifle', speed: 6, waves: 3 }
   }
 };
