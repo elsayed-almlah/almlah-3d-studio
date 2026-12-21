@@ -20,19 +20,22 @@ export const TEMPLATES = {
       { type: 'wall', pos: [-14, 2], rot: 90, scale: 1 },
       { type: 'barrel', pos: [7, -2], rot: 0, scale: 1 },
       { type: 'car', pos: [12, 6], rot: 35, scale: 1 },
-      { type: 'pillar', pos: [4, 8], rot: 0, scale: 1 }
+      { type: 'pillar', pos: [4, 8], rot: 0, scale: 1 },
+      { type: 'crate', pos: [2.6, 18], rot: 15, scale: 1 },
+      { type: 'crate', pos: [-2.8, 19], rot: -20, scale: 1 },
+      { type: 'barrel', pos: [4.2, 20], rot: 0, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [10, -8] }, { type: 'soldier', pos: [-12, -14] },
       { type: 'soldier', pos: [16, 4] }, { type: 'soldier', pos: [-6, 14] },
       { type: 'zombie', pos: [2, -18] }
     ],
-    player: { pos: [0, 22], outfit: '#6d5a41' },
+    player: { pos: [0, 22], outfit: '#8a7452' },
     rules: { objective: 'kill_all', time: 240, health: 100, weapon: 'rifle', speed: 5.5, waves: 4 }
   },
   horror: {
     name: 'رعب — اصمد في الضباب',
-    env: { ground: 'stone', light: 'night', fog: .72, size: 60 },
+    env: { ground: 'stone', light: 'night', fog: .5, size: 60 },
     props: [
       { type: 'grave', pos: [-5, -6], rot: 8, scale: 1 },
       { type: 'grave', pos: [-3, -8], rot: -12, scale: 1 },
@@ -41,6 +44,8 @@ export const TEMPLATES = {
       { type: 'tree', pos: [-11, 4], rot: 0, scale: 1.1 },
       { type: 'tree', pos: [11, 2], rot: 0, scale: 1 },
       { type: 'lamp', pos: [0, 6], rot: 0, scale: 1 },
+      { type: 'grave', pos: [-2.6, 13], rot: 10, scale: 1 },
+      { type: 'tree', pos: [3.4, 12], rot: 0, scale: .9 },
       { type: 'wall', pos: [0, -16], rot: 0, scale: 1 }
     ],
     enemies: [
@@ -48,7 +53,7 @@ export const TEMPLATES = {
       { type: 'ghost', pos: [0, -20] }, { type: 'zombie', pos: [-14, -2] },
       { type: 'zombie', pos: [13, 0] }
     ],
-    player: { pos: [0, 16] },
+    player: { pos: [0, 16], outfit: '#7c6a52' },
     rules: { objective: 'survive', time: 90, health: 120, weapon: 'pistol', speed: 5, dark: true }
   },
   shooter: {
@@ -62,7 +67,9 @@ export const TEMPLATES = {
       { type: 'barrel', pos: [5, 4], rot: 0, scale: 1 },
       { type: 'car', pos: [-14, 10], rot: 90, scale: 1 },
       { type: 'pillar', pos: [14, 12], rot: 0, scale: 1 },
-      { type: 'crate', pos: [2, -3], rot: 0, scale: 1 }
+      { type: 'crate', pos: [2, -3], rot: 0, scale: 1 },
+      { type: 'barrel', pos: [-2.6, 20], rot: 0, scale: 1 },
+      { type: 'crate', pos: [2.6, 19], rot: 25, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [-11, -13] }, { type: 'soldier', pos: [-4, -10] },
@@ -70,7 +77,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [15, -4] }, { type: 'soldier', pos: [-16, -2] },
       { type: 'soldier', pos: [-6, 6] }
     ],
-    player: { pos: [0, 24], outfit: '#5d6247' },
+    player: { pos: [0, 24], outfit: '#7b7a52' },
     rules: { objective: 'kill_all', time: 240, health: 100, weapon: 'rifle', speed: 6, waves: 4 }
   },
   city: {
@@ -133,7 +140,7 @@ export const TEMPLATES = {
       [-1, 1], [-4, 1], [-8, 1], [-12, 1], [-16, 1], [-19, 1],
       [-11, -2], [-11, -5], [-11, -7.5]
     ],
-    player: { pos: [0, 22] },
+    player: { pos: [0, 22], outfit: '#6a5a45' },
     rules: { objective: 'kill_all', time: 300, health: 110, weapon: 'rifle', speed: 6, waves: 5 }
   },
   mythic: {
@@ -145,7 +152,9 @@ export const TEMPLATES = {
       { type: 'rock', pos: [-18, 8], rot: 0, scale: 1.6 },
       { type: 'rock', pos: [18, 8], rot: 0, scale: 1.4 },
       { type: 'rock', pos: [-28, -4], rot: 0, scale: 2 },
-      { type: 'rock', pos: [26, -10], rot: 0, scale: 1.8 }
+      { type: 'rock', pos: [26, -10], rot: 0, scale: 1.8 },
+      { type: 'rock', pos: [-4.5, 21], rot: 0, scale: .9 },
+      { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 }
     ],
     enemies: [
       { type: 'dragon', pos: [0, -26], scale: 1.2 },
@@ -153,7 +162,7 @@ export const TEMPLATES = {
       { type: 'monster', pos: [16, -14], scale: 1.1 },
       { type: 'ghost', pos: [-6, -20] }, { type: 'ghost', pos: [6, -20] }
     ],
-    player: { pos: [0, 26], outfit: '#7a6349' },
+    player: { pos: [0, 26], outfit: '#8d7350' },
     rules: { objective: 'kill_all', time: 260, health: 150, weapon: 'rifle', speed: 6, waves: 3 }
   }
 };

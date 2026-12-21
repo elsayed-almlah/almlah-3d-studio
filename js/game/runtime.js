@@ -37,6 +37,47 @@ export const ENEMY_TYPES = {
   dragon: { name: 'قائد مسلّح', hp: 480, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
 };
 
+
+function skyGradient(L) {
+  const c = document.createElement('canvas'); c.width = 8; c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, L.skyTop || L.sky);
+  grd.addColorStop(.55, L.sky);
+  grd.addColorStop(1, L.horizon || L.sky);
+  g.fillStyle = grd; g.fillRect(0, 0, 8, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function groundTexture(kind) {
+  const base = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' }[kind] || '#b9a479';
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 3200; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, r = Math.random() * 2.2 + .35;
+    g.globalAlpha = Math.random() * .16;
+    g.fillStyle = Math.random() > .5 ? '#ffffff' : '#000000';
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  // خطوط/شقوق خفيفة
+  g.globalAlpha = .1; g.strokeStyle = '#000'; g.lineWidth = 1;
+  for (let i = 0; i < 26; i++) {
+    g.beginPath();
+    let x = Math.random() * 256, y = Math.random() * 256;
+    g.moveTo(x, y);
+    for (let k = 0; k < 4; k++) { x += (Math.random() - .5) * 40; y += (Math.random() - .5) * 40; g.lineTo(x, y); }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 const GROUNDS = {
   sand: { color: '#b9a479', rough: 1 },
   asphalt: { color: '#3a3d42', rough: .92 },
@@ -46,11 +87,11 @@ const GROUNDS = {
 };
 
 const LIGHTS = {
-  day: { sky: '#9ec5e8', fog: '#9ec5e8', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
-  dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
-  golden: { sky: '#8a7392', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
-  alley: { sky: '#03050a', fog: '#04070c', hemi: .17, sun: .16, sunColor: '#5a6c8c' },
-  night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, sunColor: '#8fb3ff' }
+  day: { sky: '#9ec5e8', skyTop: '#5b8fc6', horizon: '#e6eef4', fog: '#c6d8e6', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
+  dusk: { sky: '#3b2a44', skyTop: '#181329', horizon: '#c9714d', fog: '#5a4356', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
+  golden: { sky: '#8a7392', skyTop: '#4c3f63', horizon: '#e2b78d', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
+  alley: { sky: '#03050a', skyTop: '#010104', horizon: '#1b2434', fog: '#0a1220', hemi: .3, sun: .3, sunColor: '#5a6c8c' },
+  night: { sky: '#05060c', skyTop: '#01020a', horizon: '#232f4a', fog: '#121a2c', hemi: .48, sun: .75, sunColor: '#9dc0ff' }
 };
 
 let creatureCache = null;
@@ -208,7 +249,7 @@ export class GameRuntime {
     this.scene = scene;
     const env = cfg.env || {};
     const L = LIGHTS[env.light] || LIGHTS.day;
-    scene.background = new THREE.Color(L.sky);
+    scene.background = skyGradient(L);
     const fogAmt = env.fog == null ? .15 : env.fog;
     const far = (env.size || 70) * (1.6 - fogAmt * 1.15);
     scene.fog = new THREE.Fog(new THREE.Color(L.fog), Math.max(6, far * .25), Math.max(20, far));
@@ -231,9 +272,9 @@ export class GameRuntime {
     const gInfo = GROUNDS[env.ground] || GROUNDS.sand;
     const size = env.size || 70;
     const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0 });
-    if (gInfo.tex) {
-      const tx = streetTex();
-      tx.repeat.set(size * 2, size * 2);
+    {
+      const tx = gInfo.tex ? streetTex() : groundTexture(env.ground);
+      tx.repeat.set(size * (gInfo.tex ? 2 : 3), size * (gInfo.tex ? 2 : 3));
       gMat.map = tx;
     }
     const ground = new THREE.Mesh(
@@ -243,9 +284,48 @@ export class GameRuntime {
     ground.receiveShadow = true;
     scene.add(ground);
     const grid = new THREE.GridHelper(size * 4, Math.round(size * 2), 0xffffff, 0xffffff);
-    grid.material.opacity = .06; grid.material.transparent = true;
+    grid.material.opacity = .03; grid.material.transparent = true;
     grid.position.y = .01;
     scene.add(grid);
+
+    // أفق متكسر: تلال/جبال بعيدة أو مبانٍ، مغرّقة في الضباب فمفيش خط مستقيم
+    {
+      const horizon = new THREE.Group();
+      const hzBase = new THREE.Color(L.horizon || L.sky).lerp(new THREE.Color(L.fog), .55).multiplyScalar(.8);
+      const hillMat = new THREE.MeshBasicMaterial({ color: hzBase, fog: true });
+      const isCity = (env.ground === 'street') || env.light === 'alley';
+      const n = isCity ? 34 : 30;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + (Math.random() - .5) * .12;
+        const r = size * (1.02 + Math.random() * .28);
+        const h = isCity ? rnd(size * .18, size * .55) : rnd(size * .12, size * .34);
+        const w = rnd(size * .16, size * .38);
+        let m;
+        if (isCity) m = new THREE.Mesh(new THREE.BoxGeometry(w * .9, h, w * .9), hillMat);
+        else m = new THREE.Mesh(new THREE.ConeGeometry(w, h, 5 + Math.floor(Math.random() * 3)), hillMat);
+        m.position.set(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
+        m.rotation.y = Math.random() * Math.PI;
+        horizon.add(m);
+      }
+      scene.add(horizon);
+    }
+
+    // حصى وصخور صغيرة على الأرض عشان الأرض مش لون واحد
+    if (env.ground !== 'street') {
+      const stoneMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: .95, metalness: 0 });
+      const stones = new THREE.Group();
+      for (let i = 0; i < 90; i++) {
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * size * .95;
+        const sc = rnd(.12, .55);
+        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(sc, 0), stoneMat);
+        m.position.set(Math.cos(a) * r, sc * .5, Math.sin(a) * r);
+        m.rotation.set(Math.random(), Math.random(), Math.random());
+        m.castShadow = false; m.receiveShadow = true;
+        stones.add(m);
+      }
+      stones.userData.noBlock = true;
+      scene.add(stones);
+    }
 
     // نور ريم مخصص للأعداء (طبقة ١) — يبيّن الكتف والسلاح من غير ما ينوّر المشهد
     const eRim = new THREE.DirectionalLight('#a9c4ff', .85);
@@ -330,7 +410,7 @@ export class GameRuntime {
       const body = skeletonClone(soldier.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; } });
       // لبس اللاعب: غامق في الزق والليل، فاتح في النهار عشان يبان إنه هو
-      const outfitHex = (cfg.player && cfg.player.outfit) || '#3a322a';
+      const outfitHex = (cfg.player && cfg.player.outfit) || '#6b5b46';
       const outfitBase = new THREE.Color(outfitHex);
       const outfitDark = outfitBase.clone().multiplyScalar(.72);
       let pv = 0;
