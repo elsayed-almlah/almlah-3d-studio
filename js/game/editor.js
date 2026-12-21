@@ -486,6 +486,14 @@ export class GameEditor {
 
   async play() {
     if (this.playing) return;
+    // لو المشهد فاضي تقريباً، جهّز ساحة أكشن كاملة قبل اللعب
+    if ((this.cfg.enemies || []).length < 3 && !(this.cfg.props || []).length) {
+      Object.assign(this.cfg, cloneTemplate('action'));
+      this.sel = null;
+      this.syncForm();
+      await this.rebuild();
+      this.msg('جهّزت لك ساحة أكشن كاملة (٥ أعداء ومجسمات) — تقدر تغيّرها من القوالب');
+    }
     this.playing = true;
     const host = document.getElementById('vGame');
     const stage = document.createElement('div');
