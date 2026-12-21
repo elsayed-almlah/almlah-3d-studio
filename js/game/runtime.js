@@ -245,7 +245,8 @@ export class GameRuntime {
     this.disposed = false;
     this.state = { phase: 'idle', health: 0, ammo: 0, kills: 0, total: 0, time: 0, objective: '', score: 0 };
     this.best = 0;
-    try { this.best = +(localStorage.getItem('almlah_best_score') || 0) || 0; } catch (e) { this.best = 0; }
+    this._bestKey = 'almlah_best_score_' + ((cfg && (cfg.id || cfg.name)) || 'game');
+    try { this.best = +(localStorage.getItem(this._bestKey) || 0) || 0; } catch (e) { this.best = 0; }
     this.sfx = new Sfx();
   }
 
@@ -347,54 +348,7 @@ export class GameRuntime {
     grid.position.y = .01;
     scene.add(grid);
 
-    // أفق متكسر — بس للمشاهد المفتوحة. لو المشهد فيه مباني، المباني نفسها بتقفل الأفق
-    const hasBuildings = (cfg.props || []).some(p => p.type === 'building');
-    if (!hasBuildings) {
-      const isCity = (env.ground === 'street') || env.light === 'alley';
-      const fogC = new THREE.Color(L.fog);
-      const layers = [
-        { r: size * .92, base: size * .06, amp: size * .20, dark: .55, segs: 120 },
-        { r: size * 1.18, base: size * .10, amp: size * .30, dark: .30, segs: 110 },
-        { r: size * 1.45, base: size * .14, amp: size * .42, dark: .12, segs: 100 }
-      ];
-      layers.forEach((ly, li) => {
-        const hs = [];
-        for (let i = 0; i < ly.segs; i++) {
-          const a = (i / ly.segs) * Math.PI * 2;
-          let h;
-          if (isCity) {
-            const q = Math.sin(a * 9.3 + li * 2.1) * .5 + Math.sin(a * 4.7 + li) * .5 + Math.sin(a * 17.1) * .25;
-            // خط قمة متكسر مش مستوى — المباني البعيدة تبان كتلة مدينة مش حيطة
-            h = ly.base + ly.amp * (.42 + .58 * q);
-          } else {
-            h = ly.base + ly.amp * (.30 + .34 * Math.sin(a * 2.7 + li * 1.9)
-              + .26 * Math.sin(a * 6.3 + li * 1.1)
-              + .16 * Math.sin(a * 11.7 + li * 2.3)
-              + .09 * Math.sin(a * 23.1 + li));
-            h = Math.max(ly.base * .5, h);
-          }
-          hs.push(h);
-        }
-        const pos = [];
-        for (let i = 0; i < ly.segs; i++) {
-          const a0 = (i / ly.segs) * Math.PI * 2, a1 = ((i + 1) / ly.segs) * Math.PI * 2;
-          const x0 = Math.cos(a0) * ly.r, z0 = Math.sin(a0) * ly.r;
-          const x1 = Math.cos(a1) * ly.r, z1 = Math.sin(a1) * ly.r;
-          const y0 = hs[i], y1 = hs[(i + 1) % ly.segs];
-          pos.push(x0, -6, z0, x1, -6, z1, x1, y1, z1);
-          pos.push(x0, -6, z0, x1, y1, z1, x0, y0, z0);
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        g.computeVertexNormals();
-        const col = fogC.clone().multiplyScalar(1 - ly.dark * .55).lerp(new THREE.Color(L.horizon || L.sky), .18);
-        if (isCity) col.multiplyScalar(.5).lerp(new THREE.Color('#59636f'), .55);
-        const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, fog: true });
-        const m = new THREE.Mesh(g, mat);
-        m.renderOrder = -1 - li;
-        scene.add(m);
-      });
-    }
+    // الأفق المتكسر اتشال بالكامل: كان بيبان كحيطة/جبال رمادية في القوالب المفتوحة
 
     // حصى وصخور صغيرة على الأرض عشان الأرض مش لون واحد
     if (env.ground !== 'street') {
@@ -2229,7 +2183,7 @@ export class GameRuntime {
     const box = document.createElement('div');
     box.className = 'g-end ' + (win ? 'win' : 'lose');
     const sc = this.state.score;
-    if (sc > this.best) { this.best = sc; try { localStorage.setItem('almlah_best_score', String(sc)); } catch (e) { } }
+    if (sc > this.best) { this.best = sc; try { localStorage.setItem(this._bestKey || 'almlah_best_score', String(sc)); } catch (e) { } }
     const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${Math.round(this.best)}`;
     box.innerHTML = `<h2>${win ? 'انتصرت' : 'مات'}</h2>
       <p>${win ? (this.waveTotal ? `خلصت ${arNum(this.waveTotal)} موجات كلها.` : (this.objective === 'survive' ? 'صمدت لآخر الوقت.' : 'خلصت المهمة كلها.')) : 'الأعداء وصّلوك. جرّب تاني.'}</p>
