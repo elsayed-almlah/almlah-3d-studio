@@ -70,8 +70,8 @@ export async function exportGameOfflineHTML(cfg) {
 
   // المجسمات كـ data URL عشان تشتغل أوفلاين
   const assets = {};
-  try { assets.soldier = await b64Of(new URL('assets/soldier.glb', siteRoot).href); } catch (e) { }
-  try { assets.creature = await b64Of(new URL('assets/creature.glb', siteRoot).href); } catch (e) { }
+  try { assets.soldier = await b64Of(new URL('../../../assets/soldier.glb', import.meta.url).href); } catch (e) { }
+  try { assets.creature = await b64Of(new URL('../../../assets/creature.glb', import.meta.url).href); } catch (e) { }
   if (MODS['js/game/runtime.js']) {
     MODS['js/game/runtime.js'] = MODS['js/game/runtime.js']
       .replace(/new URL\('\.\.\/\.\.\/assets\/soldier\.glb', import\.meta\.url\)\.href/, '(window.__OFF&&window.__OFF.soldier)')
