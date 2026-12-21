@@ -308,8 +308,8 @@ export class GameRuntime {
         vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: 'varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 hor;' +
           'void main(){ float h = normalize(vP).y;' +
-          ' vec3 c = mix(hor, mid, smoothstep(0.0, 0.30, h));' +
-          ' c = mix(c, top, smoothstep(0.22, 0.85, h));' +
+          ' vec3 c = mix(hor, mid, smoothstep(0.0, 0.55, h));' +
+          ' c = mix(c, top, smoothstep(0.50, 1.0, h));' +
           ' gl_FragColor = vec4(c, 1.0); }'
       });
       const skyDome = new THREE.Mesh(new THREE.SphereGeometry((env.size || 70) * 3, 32, 16), skyMat);
@@ -330,7 +330,7 @@ export class GameRuntime {
         }
         const sg = new THREE.BufferGeometry();
         sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#cfd8ea', size: R * .012, sizeAttenuation: true, transparent: true, opacity: .55, fog: false, depthWrite: false }));
+        const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#cfd8ea', size: R * .016, sizeAttenuation: true, transparent: true, opacity: .8, fog: false, depthWrite: false }));
         stars.renderOrder = -9; stars.frustumCulled = false;
         scene.add(stars);
         // قمر باهت بعيد
