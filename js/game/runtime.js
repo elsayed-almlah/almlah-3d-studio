@@ -382,7 +382,8 @@ export class GameRuntime {
     if (this.soldier && t.model === 'soldier') {
       enemy.mixer = new THREE.AnimationMixer(root);
       for (const clip of this.soldier.animations) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
-      if (enemy.acts.Walk) enemy.acts.Walk.play();
+      const idle = enemy.acts.Idle || enemy.acts.Walk;
+      if (idle) { idle.reset().play(); enemy.curAct = idle; }
     }
     root.userData.enemyRef = enemy;
     this.enemies.push(enemy);
@@ -661,6 +662,14 @@ export class GameRuntime {
     }
   }
 
+  enemyAct(e, name) {
+    const next = e.acts[name];
+    if (!next || e.curAct === next) return;
+    if (e.curAct) e.curAct.fadeOut(.15);
+    next.reset().fadeIn(.15).play();
+    e.curAct = next;
+  }
+
   propRadius(o) {
     if (!o.userData.rad) {
       const b = new THREE.Box3().setFromObject(o);
@@ -704,7 +713,8 @@ export class GameRuntime {
     for (const e of this.enemies) {
       if (e.dead) {
         if (e.root.parent) {
-          e.root.rotation.x = Math.min(Math.PI / 2, (e.root.rotation.x || 0) + dt * 3);
+          e.root.rotation.z = 0;
+          e.root.rotation.x = Math.min(1.35, (e.root.rotation.x || 0) + dt * 3);
           e.fade = (e.fade || 1) - dt * .6;
           e.root.traverse(o => { if (o.isMesh) { o.material && (o.material.transparent = true); o.material && (o.material.opacity = Math.max(0, e.fade)); } });
           if (e.fade <= 0) { this.scene.remove(e.root); }
@@ -723,7 +733,9 @@ export class GameRuntime {
         if (d < 26) this.sfx.growl();
       }
       if (!e.aggro) {
-        if (e.mixer) e.mixer.update(dt * .6);
+        e.root.rotation.x += (0 - e.root.rotation.x) * Math.min(1, dt * 6);
+        e.root.rotation.z = 0;
+        if (e.mixer) { this.enemyAct(e, e.acts.Idle ? 'Idle' : 'Walk'); e.mixer.update(dt * .7); }
         if (e.floating) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
         continue;
       }
@@ -800,13 +812,14 @@ export class GameRuntime {
       e.growlT -= dt;
 
       if (e.floating && e.wind <= 0) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
+      // العدو لازم يفضل عمودي على الأرض: ميل بسيط جداً في المشي فقط
+      const lean = e.moving ? .06 : 0;
+      e.root.rotation.x += (lean - e.root.rotation.x) * Math.min(1, dt * 6);
+      e.root.rotation.z = 0;
       if (e.mixer) {
-        const wantRun = e.moving;
-        if (e.acts.Run) {
-          if (wantRun && !e.acts.Run.isRunning()) { e.acts.Walk && e.acts.Walk.stop(); e.acts.Run.play(); }
-          if (!wantRun && e.acts.Run.isRunning()) { e.acts.Run.stop(); if (e.acts.Walk) e.acts.Walk.play(); }
-        } else if (e.acts.Walk && wantRun && !e.acts.Walk.isRunning()) e.acts.Walk.play();
-        e.mixer.update(dt * (e.moving ? 1 : .5));
+        if (e.moving) this.enemyAct(e, e.acts.Run ? 'Run' : 'Walk');
+        else this.enemyAct(e, e.acts.Idle ? 'Idle' : 'Walk');
+        e.mixer.update(dt);
       }
       if (e.root.userData.wings) animateCreature(e.root, t, e.moving);
       // إبعاد الأعداء عن بعض
