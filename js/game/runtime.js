@@ -373,6 +373,9 @@ export class GameRuntime {
     this.weapon = WEAPONS[this.weaponKey];
     if (this.el && this.el.weap) this.el.weap.textContent = this.weapon.name;
     this.state.ammo = this.weapon.ammo;
+    this.waveTotal = rules.waves ? Math.max(2, Math.min(10, Math.round(rules.waves))) : 0;
+    this.wave = 1;
+    this.waveBase = (cfg.enemies || []).map(e => ({ type: e.type }));
     this.state.health = rules.health || 100;
     this.maxHealth = rules.health || 100;
     this.speed = rules.speed || 5.5;
@@ -407,6 +410,7 @@ export class GameRuntime {
 
     this.buildHud();
     this.bindInput(canvas);
+    this.buildDrops();
     this.resize();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(host);
@@ -701,7 +705,7 @@ export class GameRuntime {
     this.el.fire.addEventListener('pointerup', () => { this.firing = false; });
     this.el.fire.addEventListener('pointercancel', () => { this.firing = false; });
     this.el.reload.addEventListener('click', () => this.reload());
-    this.el.weap.addEventListener('click', e => { e.preventDefault(); this.sfx.ensure(); this.cycleWeapon(); });
+    if (this.el.weap) this.el.weap.style.pointerEvents = 'none';
     this.el.pause.addEventListener('click', e => { e.preventDefault(); this.togglePause(); });
     this.el.fs.addEventListener('click', e => { e.preventDefault(); this.toggleFullscreen(); });
   }
@@ -782,6 +786,96 @@ export class GameRuntime {
     loop();
   }
 
+  buildDrops() {
+    this.drops = [];
+    if (!this.nav || !this.nav.N || !this.nav.N.length) return;
+    const pool = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k] && k !== this.weaponKey);
+    if (!pool.length) return;
+    const p = this.player.position;
+    const nodes = this.nav.N.filter(n => Math.hypot(n.x - p.x, n.z - p.z) > 10);
+    if (nodes.length < 3) return;
+    const chosen = [];
+    const n = Math.min(3, pool.length);
+    for (let i = 0; i < n; i++) {
+      let node = null;
+      for (let tries = 0; tries < 50; tries++) {
+        const c = nodes[Math.floor(Math.random() * nodes.length)];
+        if (chosen.every(o => Math.hypot(o.x - c.x, o.z - c.z) > 12)) { node = c; break; }
+      }
+      if (!node) continue;
+      chosen.push(node);
+      const key = pool[i];
+      const g = new THREE.Group();
+      g.position.set(node.x, 0, node.z);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(.55, .78, 22).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: '#f3d97a', transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }));
+      ring.position.y = .04;
+      g.add(ring);
+      const wm = buildWeaponMesh(key);
+      wm.scale.setScalar(1.9);
+      wm.position.y = .78;
+      g.add(wm);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, 2.4, 8, 1, true),
+        new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false }));
+      beam.position.y = 1.15;
+      g.add(beam);
+      this.scene.add(g);
+      this.drops.push({ key, group: g, wm, ring, taken: false });
+    }
+  }
+
+  updateDrops(dt, t) {
+    if (!this.drops || !this.drops.length) return;
+    const p = this.player.position;
+    for (const d of this.drops) {
+      if (d.taken) continue;
+      d.wm.rotation.y += dt * 1.5;
+      d.wm.position.y = .78 + Math.sin(t * 2 + d.group.position.x) * .1;
+      d.ring.scale.setScalar(1 + Math.sin(t * 3 + d.group.position.z) * .07);
+      if (Math.hypot(d.group.position.x - p.x, d.group.position.z - p.z) < 1.5) {
+        d.taken = true;
+        this.scene.remove(d.group);
+        this.weaponKey = d.key;
+        this.weapon = WEAPONS[d.key];
+        this.state.ammo = this.weapon.ammo;
+        this.reloading = false;
+        if (this.el.weap) this.el.weap.textContent = this.weapon.name;
+        this.setWeaponMesh(d.key);
+        this.sfx.reload();
+        this.el.center.textContent = 'سلاح جديد: ' + this.weapon.name;
+        setTimeout(() => { if (this.el.center.textContent.indexOf('سلاح جديد') === 0) this.el.center.textContent = ''; }, 1600);
+      }
+    }
+  }
+
+  farSpawn() {
+    const p = this.player.position;
+    const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 4;
+    const nodes = (this.nav && this.nav.N ? this.nav.N : []).filter(n => Math.hypot(n.x - p.x, n.z - p.z) > 16 && Math.abs(n.x) < lim && Math.abs(n.z) < lim);
+    if (nodes.length) {
+      const n = nodes[Math.floor(Math.random() * nodes.length)];
+      return [n.x, n.z];
+    }
+    const a = Math.random() * Math.PI * 2;
+    return [Math.cos(a) * lim * .7, Math.sin(a) * lim * .7];
+  }
+
+  nextWave() {
+    this.wave++;
+    if (this.wave > this.waveTotal) { this.finish(true); return; }
+    const mult = 1 + (this.wave - 1) * .2;
+    const extra = this.wave - 1;
+    const defs = [];
+    for (const b of this.waveBase) defs.push({ type: b.type, pos: this.farSpawn(), hpMul: mult });
+    const pool = ['rusher', 'soldier', 'thrower', 'shield'];
+    for (let i = 0; i < extra; i++) defs.push({ type: pool[i % pool.length], pos: this.farSpawn(), hpMul: mult });
+    this.state.total = (this.state.total || 0) + defs.length;
+    const spawnAll = async () => { for (const d of defs) await this.spawnEnemy(d); };
+    spawnAll();
+    this.el.center.textContent = 'الموجة ' + this.wave + ' من ' + this.waveTotal;
+    setTimeout(() => { if (this.el.center.textContent.indexOf('الموجة') === 0) this.el.center.textContent = ''; }, 2000);
+  }
+
   trackPerf(dt) {
     const now = performance.now();
     const ft = now - (this._lastFrame || now);
@@ -832,6 +926,7 @@ export class GameRuntime {
     this.updateBullets(dt);
     this.updateTracers(dt);
     this.updateProjs(dt);
+    this.updateDrops(dt, t);
     if (this.firing) this.tryFire(t);
     this.updateHud(dt);
   }
@@ -1475,7 +1570,10 @@ export class GameRuntime {
       e.dead = true;
       this.state.kills++;
       this.sfx.die();
-      if (this.objective === 'kill_all' && this.state.kills >= this.enemies.length) this.finish(true);
+      if (this.objective === 'kill_all' && this.enemies.every(x => x.dead)) {
+        if (this.waveTotal && this.wave < this.waveTotal) this.nextWave();
+        else this.finish(true);
+      }
     }
   }
 
@@ -1544,7 +1642,10 @@ export class GameRuntime {
     const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
     this.el.timer.textContent = this.timeLimit > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : '';
     let txt = '';
-    if (this.objective === 'kill_all') txt = `الأعداء: ${s.kills} / ${this.enemies.length}`;
+    if (this.objective === 'kill_all') {
+      txt = `الأعداء: ${s.kills} / ${this.enemies.length}`;
+      if (this.waveTotal) txt += ` · موجة ${this.wave}/${this.waveTotal}`;
+    }
     else if (this.objective === 'survive') txt = `اصمد: ${Math.ceil(s.time)} ث`;
     else if (this.objective === 'collect') txt = `الصناديق: ${this.pickups.filter(p => p.got).length} / ${this.pickups.length}`;
     else txt = 'اوصل للدائرة الخضراء';
