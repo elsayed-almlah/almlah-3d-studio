@@ -792,7 +792,7 @@ export class GameRuntime {
     const pool = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k] && k !== this.weaponKey);
     if (!pool.length) return;
     const p = this.player.position;
-    const nodes = this.nav.N.filter(n => Math.hypot(n.x - p.x, n.z - p.z) > 10);
+    const nodes = this.nav.N.filter(n => { const d = Math.hypot(n.x - p.x, n.z - p.z); return d > 8 && d < 26; });
     if (nodes.length < 3) return;
     const chosen = [];
     const n = Math.min(3, pool.length);
