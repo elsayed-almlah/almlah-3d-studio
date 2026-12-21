@@ -8,29 +8,48 @@ const ring = (n, r, cx = 0, cz = 0) =>
 export const TEMPLATES = {
   action: {
     name: 'أكشن — اقضي على الكل',
-    env: { ground: 'sand', light: 'day', fog: .15, size: 70 },
+    env: { ground: 'street', light: 'day', fog: .12, size: 70 },
     props: [
-      { type: 'crate', pos: [3, 16], rot: 25, scale: 1 },
-      { type: 'barrel', pos: [-3, 14], rot: 0, scale: 1 },
-      { type: 'wall', pos: [7, 10], rot: 65, scale: 1 },
-      { type: 'car', pos: [-8, 6], rot: 100, scale: 1 },
-      { type: 'crate', pos: [-6, -4], rot: 20, scale: 1 },
-      { type: 'crate', pos: [-5, -5.4], rot: -10, scale: 1 },
-      { type: 'wall', pos: [0, -10], rot: 0, scale: 1 },
-      { type: 'wall', pos: [-14, 2], rot: 90, scale: 1 },
-      { type: 'barrel', pos: [7, -2], rot: 0, scale: 1 },
-      { type: 'car', pos: [12, 6], rot: 35, scale: 1 },
-      { type: 'pillar', pos: [4, 8], rot: 0, scale: 1 },
-      { type: 'crate', pos: [2.6, 18], rot: 15, scale: 1 },
-      { type: 'crate', pos: [-2.8, 19], rot: -20, scale: 1 },
-      { type: 'barrel', pos: [4.2, 20], rot: 0, scale: 1 }
+      // مباني بتعمل حواف الميدان (شارع حقيقي مش صحرا)
+      { type: 'building', pos: [-13, 20], rot: 0, scale: 1 },
+      { type: 'building', pos: [-13, 8], rot: 0, scale: 1 },
+      { type: 'building', pos: [-13, -4], rot: 0, scale: 1 },
+      { type: 'building', pos: [-13, -16], rot: 0, scale: 1 },
+      { type: 'building', pos: [13, 20], rot: 0, scale: 1 },
+      { type: 'building', pos: [13, 8], rot: 0, scale: 1 },
+      { type: 'building', pos: [13, -4], rot: 0, scale: 1 },
+      { type: 'building', pos: [13, -16], rot: 0, scale: 1 },
+      { type: 'building', pos: [-9, -27], rot: 90, scale: 1 },
+      { type: 'building', pos: [0, -27], rot: 90, scale: 1 },
+      { type: 'building', pos: [9, -27], rot: 90, scale: 1 },
+      { type: 'building', pos: [-8, 32], rot: 90, scale: 1 },
+      { type: 'building', pos: [8, 32], rot: 90, scale: 1 },
+      // أعمدة نور الشارع
+      { type: 'lamp', pos: [-8.5, 18], rot: 0, scale: 1, noBlock: true },
+      { type: 'lamp', pos: [8.5, 18], rot: 0, scale: 1, noBlock: true },
+      { type: 'lamp', pos: [-8.5, -2], rot: 0, scale: 1, noBlock: true },
+      { type: 'lamp', pos: [8.5, -2], rot: 0, scale: 1, noBlock: true },
+      // عربيات واقفة على الجنب
+      { type: 'car', pos: [-9, 3], rot: 90, scale: 1 },
+      { type: 'car', pos: [9, 11], rot: 270, scale: 1 },
+      // كسوات ومعركة
+      { type: 'wall', pos: [4, -14], rot: 0, scale: 1 },
+      { type: 'wall', pos: [-5, -6], rot: 20, scale: 1 },
+      { type: 'pillar', pos: [0, -9], rot: 0, scale: 1 },
+      { type: 'crate', pos: [3, 14], rot: 25, scale: 1 },
+      { type: 'crate', pos: [2.6, 15.4], rot: 15, scale: 1 },
+      { type: 'crate', pos: [-3, 12], rot: -10, scale: 1 },
+      { type: 'barrel', pos: [-4.4, 6], rot: 0, scale: 1 },
+      { type: 'barrel', pos: [5.4, 5], rot: 0, scale: 1 },
+      { type: 'barrel', pos: [6.6, -6], rot: 0, scale: 1 },
+      { type: 'barrel', pos: [-6.2, -12], rot: 0, scale: 1 }
     ],
     enemies: [
-      { type: 'soldier', pos: [10, -8] }, { type: 'soldier', pos: [-12, -14] },
-      { type: 'soldier', pos: [16, 4] }, { type: 'soldier', pos: [-6, 14] },
-      { type: 'zombie', pos: [2, -18] }
+      { type: 'soldier', pos: [7, -7] }, { type: 'soldier', pos: [-8, -9] },
+      { type: 'soldier', pos: [2, -19] }, { type: 'soldier', pos: [-3, -13] },
+      { type: 'zombie', pos: [7, 2] }
     ],
-    player: { pos: [0, 22], outfit: '#8a7452' },
+    player: { pos: [0, 22], outfit: '#33402c' },
     rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 5, enemyHpMul: .72, enemyDmgMul: .9 }
   },
   horror: {
