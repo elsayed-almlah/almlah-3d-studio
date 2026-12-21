@@ -1103,6 +1103,13 @@ export class GameRuntime {
   farSpawn() {
     const p = this.player.position;
     const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 4;
+    // لو القالب فيه نقاط مسار مكتوبة بيد، استخدمها الأول — دي مضمون إنها جوه اللعب
+    const authored = (this.cfg && Array.isArray(this.cfg.nav) ? this.cfg.nav : [])
+      .filter(n => Math.hypot(n[0] - p.x, n[1] - p.z) > 14);
+    if (authored.length) {
+      const n = authored[Math.floor(Math.random() * authored.length)];
+      return [n[0], n[1]];
+    }
     const nodes = (this.nav && this.nav.N ? this.nav.N : []).filter(n => Math.hypot(n.x - p.x, n.z - p.z) > 16 && Math.abs(n.x) < lim && Math.abs(n.z) < lim);
     if (nodes.length) {
       const n = nodes[Math.floor(Math.random() * nodes.length)];
