@@ -352,6 +352,7 @@ export class GameRuntime {
         <div class="g-health"><i></i><span>١٠٠</span></div>
         <div class="g-obj"></div>
         <div class="g-timer"></div>
+        <div class="g-sys"><button class="g-pause" type="button" aria-label="إيقاف مؤقت">⏸</button><button class="g-fs" type="button" aria-label="ملء الشاشة">⛶</button></div>
       </div>
       <div class="g-cross"><span></span><span></span></div>
       <div class="g-ammo"></div>
@@ -376,7 +377,9 @@ export class GameRuntime {
       stick: hud.querySelector('.g-stick'),
       knob: hud.querySelector('.g-stick i'),
       fire: hud.querySelector('.g-fire'),
-      reload: hud.querySelector('.g-reload')
+      reload: hud.querySelector('.g-reload'),
+      pause: hud.querySelector('.g-pause'),
+      fs: hud.querySelector('.g-fs')
     };
     const touchMode = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
     this.el.touch.style.display = touchMode ? 'block' : 'none';
@@ -464,6 +467,32 @@ export class GameRuntime {
     this.el.fire.addEventListener('pointerup', () => { this.firing = false; });
     this.el.fire.addEventListener('pointercancel', () => { this.firing = false; });
     this.el.reload.addEventListener('click', () => this.reload());
+    this.el.pause.addEventListener('click', e => { e.preventDefault(); this.togglePause(); });
+    this.el.fs.addEventListener('click', e => { e.preventDefault(); this.toggleFullscreen(); });
+  }
+
+  togglePause() {
+    if (this.state.phase === 'playing') {
+      this.state.phase = 'paused';
+      this.firing = false;
+      if (document.pointerLockElement) document.exitPointerLock();
+      this.el.center.textContent = 'متوقف — دوس ▶ لتكملة';
+      this.el.pause.textContent = '▶';
+    } else if (this.state.phase === 'paused') {
+      this.state.phase = 'playing';
+      this.el.center.textContent = '';
+      this.el.pause.textContent = '⏸';
+      this.clock.getDelta();
+    }
+  }
+
+  toggleFullscreen() {
+    const el = this.host;
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' });
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } catch (e) { }
   }
 
   resize() {
