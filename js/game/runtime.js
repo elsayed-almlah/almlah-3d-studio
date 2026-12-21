@@ -796,10 +796,12 @@ export class GameRuntime {
     const nodes = [];
     for (const e of (this.enemies || [])) {
       const path = this.findPath(p.x, p.z, e.root.position.x, e.root.position.z);
-      if (!path || path.length < 6) continue;
-      const n = path[Math.floor(path.length * .55)];
-      if (Math.hypot(n.x - p.x, n.z - p.z) < 6) continue;
-      if (nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 8)) continue;
+      let n = null;
+      if (path && path.length >= 2) n = path[Math.floor(path.length * .55)];
+      else if (this.nav.N.length) n = this.nav.N[this.nearestNode(e.root.position.x, e.root.position.z)];
+      if (!n) continue;
+      if (Math.hypot(n.x - p.x, n.z - p.z) < 5) continue;
+      if (nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 7)) continue;
       nodes.push(n);
     }
     if (nodes.length < 3) return;
