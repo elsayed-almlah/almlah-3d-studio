@@ -750,7 +750,7 @@ export class GameRuntime {
     const dist = this.camDist, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), sh = .3;
     const camX = p.position.x + Math.sin(this.yaw) * dist * cp + rx * sh;
     const camZ = p.position.z + Math.cos(this.yaw) * dist * cp + rz * sh;
-    const camY = p.position.y + 2.25 + sp * dist;
+    const camY = p.position.y + 2.6 + sp * dist;
     this.camera.position.set(camX, camY, camZ);
     // محور الكاميرا = محور التصويب بالظبط، فالنشان هو اللي الطلقة بتروح عليه
     this.camera.lookAt(camX + fx * cp * 30, camY + sp * 30, camZ + fz * cp * 30);
