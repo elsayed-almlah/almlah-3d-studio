@@ -984,10 +984,17 @@ export class GameRuntime {
     const loop = () => {
       if (this.disposed) return;
       this.raf = requestAnimationFrame(loop);
-      const dt = Math.min(.05, this.clock.getDelta());
-      this.update(dt);
+      // خطوة ثابتة ١/٦٠: نفس السرعة على أي جهاز مهما كان عدد الفريمات
+      const raw = Math.min(.25, this.clock.getDelta());
+      this._acc = (this._acc || 0) + raw;
+      const step = 1 / 60;
+      // ?uncap=1 = وضع القياس فقط: بدون سقف خطوات عشان زمن اللعبة يساوي الزمن الحقيقي
+      const maxSteps = /[?&]uncap=1/.test(location.search) ? 600 : 12;
+      let n = 0;
+      while (this._acc >= step && n < maxSteps) { this.update(step); this._acc -= step; n++; }
+      if (n === 0 && raw > 0) this.update(Math.min(step, raw));
       this.renderer.render(this.scene, this.camera);
-      this.trackPerf(dt);
+      this.trackPerf(raw);
     };
     loop();
   }

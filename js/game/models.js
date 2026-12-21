@@ -1,6 +1,8 @@
 // مكتبة الأصول ثلاثية الأبعاد لمصنع الألعاب: عناصر مشهد + كائنات.
 import * as THREE from 'three';
 
+let cacheFacade = null, cacheFacadeMat = null, cacheTopMat = null, cacheCurbMat = null;
+
 const cache = new Map();
 const mat = (color, opts = {}) => {
   const key = color + JSON.stringify(opts);
@@ -458,19 +460,21 @@ export function buildProp(type) {
     }
     case 'building': {
       // تكسير التكرار حسب طول كل وش عشان الشبابيك والأبواب تبان بمقاس حقيقي
-      const longTex = facadeTex(); longTex.repeat.set(2.4, 1);
-      const shortTex = facadeTex(); shortTex.repeat.set(1, 1);
-      const mkFac = t => new THREE.MeshStandardMaterial({ map: t, roughness: .95 });
-      const topMat = mat('#3f3d3a', { roughness: .95 });
-      const mats = [mkFac(longTex), mkFac(longTex), topMat, topMat, mkFac(shortTex), mkFac(shortTex)];
-      const bm = new THREE.Mesh(new THREE.BoxGeometry(4, 6, 10), mats);
+      // خامة واحدة لكل مبنى (نداء رسم واحد بدل ٦) وتكستشر مشترك
+      if (!cacheFacade) {
+        cacheFacade = facadeTex(); cacheFacade.repeat.set(2.4, 1);
+        cacheFacadeMat = new THREE.MeshStandardMaterial({ map: cacheFacade, roughness: .95 });
+        cacheTopMat = mat('#3f3d3a', { roughness: .95 });
+        cacheCurbMat = mat('#5a5854', { roughness: .95 });
+      }
+      const bm = new THREE.Mesh(new THREE.BoxGeometry(4, 6, 10), cacheFacadeMat);
       bm.position.set(0, 3, 0);
       bm.castShadow = true; bm.receiveShadow = true;
       g.add(bm);
       // كورنيش فوق
-      g.add(mesh(B(4.3, .28, 10.3), mat('#3f3d3a', { roughness: .95 }), 0, 6.1, 0));
+      g.add(mesh(B(4.3, .28, 10.3), cacheTopMat, 0, 6.1, 0));
       // رصيف صغير تحت
-      g.add(mesh(B(4.2, .22, 10.2), mat('#5a5854', { roughness: .95 }), 0, .11, 0));
+      g.add(mesh(B(4.2, .22, 10.2), cacheCurbMat, 0, .11, 0));
       break;
     }
     case 'signShop': { g.add(buildSign('بقالة', '#d8c26a', '#241a08')); break; }
