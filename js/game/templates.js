@@ -77,7 +77,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [-6, 6] }
     ],
     player: { pos: [0, 24], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 4 }
+    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 5 }
   },
   city: {
     name: 'مدينة — أزقة',
@@ -128,11 +128,9 @@ export const TEMPLATES = {
       { type: 'crate', pos: [-12, 2.5], rot: -12, scale: 1 }
     ],
     enemies: [
-      { type: 'soldier', pos: [0, 13] },
-      { type: 'rusher', pos: [0.6, 7] },
-      { type: 'shield', pos: [-6, 1.2] },
-      { type: 'thrower', pos: [-11, 1.6] },
-      { type: 'sniper', pos: [-18, 1] }
+      { type: 'soldier', pos: [0, 6] },
+      { type: 'rusher', pos: [-6, 1.2] },
+      { type: 'thrower', pos: [-13, 1.4] }
     ],
     nav: [
       [0, 22], [0, 18], [0, 14], [0, 10], [0, 6], [0, 3],
