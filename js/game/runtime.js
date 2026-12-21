@@ -309,8 +309,8 @@ export class GameRuntime {
     const camera = new THREE.PerspectiveCamera(62, 1, .1, 600);
     scene.add(camera);
     this.camera = camera;
-    this.yaw = 0; this.pitch = .06;
-    this.camDist = 5.6;
+    this.yaw = 0; this.pitch = -.06;
+    this.camDist = 6.0;
 
     // أعداء
     const enemyDefs = cfg.enemies || [];
@@ -747,10 +747,10 @@ export class GameRuntime {
     }
 
     // الكاميرا — فوق الكتف وبعيدة: اللاعب في الربع التحتاني والنشان في الفاضي قدامه
-    const dist = this.camDist, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), sh = .6;
+    const dist = this.camDist, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), sh = .3;
     const camX = p.position.x + Math.sin(this.yaw) * dist * cp + rx * sh;
     const camZ = p.position.z + Math.cos(this.yaw) * dist * cp + rz * sh;
-    const camY = p.position.y + 2.4 + sp * dist;
+    const camY = p.position.y + 2.25 + sp * dist;
     this.camera.position.set(camX, camY, camZ);
     // محور الكاميرا = محور التصويب بالظبط، فالنشان هو اللي الطلقة بتروح عليه
     this.camera.lookAt(camX + fx * cp * 30, camY + sp * 30, camZ + fz * cp * 30);
