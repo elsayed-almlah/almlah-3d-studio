@@ -106,16 +106,54 @@ const matTex = (key, texFn, opts = {}) => {
 export const PROP_NAMES = {
   box: 'صندوق', crate: 'صندوق خشب', wall: 'حائط', pillar: 'عمود', barrel: 'برميل',
   tree: 'شجرة', rock: 'صخرة', car: 'عربية', lamp: 'عمود نور', grave: 'شاهد قبر',
-  building: 'مبنى', alleyLamp: 'لمبة حيط'
+  building: 'مبنى', alleyLamp: 'لمبة حيط', signShop: 'يافطة بقالة', signWork: 'يافطة ورشة', signCafe: 'يافطة قهوة', signBakery: 'يافطة مخبز', balcony: 'بلكونة', clothesline: 'حبل غسيل'
 };
 
 
 // ---------- المدينة: واجهات مباني وأرضية حجرية ----------
+
+// يافطة عربي — نفس النص على وشين
+const signCache = new Map();
+export function signTex(word, bg, fg) {
+  const key = word + bg + fg;
+  if (signCache.has(key)) return signCache.get(key);
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 112;
+  const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, 256, 112);
+  x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 8; x.strokeRect(4, 4, 248, 104);
+  x.fillStyle = fg;
+  x.font = 'bold 58px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(word, 128, 60);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
+  signCache.set(key, t);
+  return t;
+}
+
+function buildSign(word, bg, fg, armSide) {
+  const g = new THREE.Group();
+  const metal = mat('#1d1f22', { metalness: .7, roughness: .5 });
+  // ذراع معدني من الحيطة
+  g.add(mesh(B(.9, .06, .06), metal, .45, 0, 0));
+  g.add(mesh(B(.05, .5, .05), metal, .06, -.25, 0));
+  // لوح اليافطة بارز بره الحيطة
+  const face = new THREE.MeshStandardMaterial({ map: signTex(word, bg, fg), roughness: .8, emissive: new THREE.Color(bg), emissiveIntensity: .35 });
+  const side = mat('#14161a', { roughness: .85 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(.9, .42, .07), [side, side, side, side, face, face]);
+  board.position.set(.95, -.18, 0);
+  board.castShadow = true;
+  g.add(board);
+  // إضاءة خفيفة من اليافطة نفسها
+  g.userData.signGlow = { x: .95, y: -.18, z: 0, color: bg };
+  return g;
+}
+
 export function facadeTex() {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 512;
   const x = c.getContext('2d');
-  x.fillStyle = '#6c6a63'; x.fillRect(0, 0, 256, 512);
+  x.fillStyle = '#574c3f'; x.fillRect(0, 0, 256, 512);
   // تفاوت في اللون
   for (let i = 0; i < 900; i++) {
     const g = 90 + Math.random() * 55;
@@ -126,8 +164,8 @@ export function facadeTex() {
   for (let r = 0; r < 4; r++) {
     for (let col = 0; col < 2; col++) {
       const wx = 26 + col * 118, wy = 40 + r * 108, ww = 74, wh = 78;
-      x.fillStyle = '#2a2c30'; x.fillRect(wx, wy, ww, wh);
-      x.strokeStyle = '#8d8a80'; x.lineWidth = 5; x.strokeRect(wx, wy, ww, wh);
+      x.fillStyle = '#0e0f11'; x.fillRect(wx, wy, ww, wh);
+      x.strokeStyle = '#3a3128'; x.lineWidth = 6; x.strokeRect(wx, wy, ww, wh);
       x.strokeStyle = '#4a4c50'; x.lineWidth = 3;
       x.beginPath(); x.moveTo(wx + ww / 2, wy); x.lineTo(wx + ww / 2, wy + wh); x.stroke();
       // شبك مقفول على بعض الشبابيك
@@ -313,12 +351,40 @@ export function buildProp(type) {
       g.add(mesh(B(4.2, .22, 10.2), mat('#5a5854', { roughness: .95 }), 0, .11, 0));
       break;
     }
+    case 'signShop': { g.add(buildSign('بقالة', '#d8c26a', '#241a08')); break; }
+    case 'signWork': { g.add(buildSign('ورشة', '#6f9fc0', '#0b1620')); break; }
+    case 'signCafe': { g.add(buildSign('قهوة', '#c8763a', '#1a0f06')); break; }
+    case 'signBakery': { g.add(buildSign('مخبز', '#cfc7b4', '#241d12')); break; }
+    case 'balcony': {
+      const metal = mat('#1a1d21', { metalness: .65, roughness: .55 });
+      const slab = mat('#3b3630', { roughness: .95 });
+      g.add(mesh(B(2.6, .14, 1.1), slab, 0, 3.1, .55));
+      for (let i = 0; i < 10; i++) g.add(mesh(B(.035, .95, .035), metal, -1.24 + i * .275, 3.65, 1.06));
+      g.add(mesh(B(2.6, .05, .05), metal, 0, 4.12, 1.06));
+      g.add(mesh(B(2.6, .04, .04), metal, 0, 3.35, 1.06));
+      // شبك تحت الدرابزين
+      g.add(mesh(B(2.6, .5, .02), mat('#101214', { roughness: .9, transparent: true, opacity: .55 }), 0, 3.62, 1.05));
+      break;
+    }
+    case 'clothesline': {
+      const rope = mat('#8a8272', { roughness: .95 });
+      const line = mesh(C(.02, .02, 8, 6), rope, 0, 4.4, 0);
+      line.rotation.z = Math.PI / 2;
+      g.add(line);
+      const cloths = [['#b9c7d8', -.9, .8, .7], ['#c96b5a', .4, .6, .55], ['#d8d2c0', 1.6, .75, .6], ['#7f9d8a', 2.5, .55, .5]];
+      for (const [col, x, w, h] of cloths) {
+        const p = mesh(B(w, h, .015), mat(col, { roughness: .95 }), x, 4.4 - h / 2 - .05, 0);
+        p.rotation.y = .05;
+        g.add(p);
+      }
+      break;
+    }
     case 'alleyLamp': {
       const metal = mat('#2c2e30', { metalness: .7, roughness: .45 });
       g.add(mesh(B(.34, .42, .06), metal, 0, 3.0, .02));
       g.add(mesh(B(.12, .12, .5), metal, 0, 3.1, .25));
       g.add(mesh(C(.26, .16, .3, 12), metal, 0, 2.95, .5));
-      const bulb = new THREE.MeshStandardMaterial({ color: '#fff0c0', emissive: '#ffcf70', emissiveIntensity: 2.2 });
+      const bulb = new THREE.MeshStandardMaterial({ color: '#ffd9a0', emissive: '#ff9d3d', emissiveIntensity: 3.2 });
       g.add(mesh(new THREE.SphereGeometry(.14, 10, 8), bulb, 0, 2.8, .5));
       g.userData.lamp = true;
       break;

@@ -98,6 +98,18 @@ export const TEMPLATES = {
       { type: 'alleyLamp', pos: [-1.72, 5], rot: 90, scale: 1 },
       { type: 'alleyLamp', pos: [-8, 2.72], rot: 180, scale: 1 },
       { type: 'alleyLamp', pos: [-15, -0.72], rot: 0, scale: 1 },
+      // يافطات بارزة على الحيطة
+      { type: 'signCafe', pos: [-1.75, 14], rot: 0, scale: 1 },
+      { type: 'signShop', pos: [1.78, 9.5], rot: 180, scale: 1 },
+      { type: 'signWork', pos: [-8.2, 3.6], rot: 90, scale: 1 },
+      { type: 'signBakery', pos: [-14.6, -1.2], rot: 270, scale: 1 },
+      // بلكونات وحبال غسيل
+      { type: 'balcony', pos: [-1.62, 17], rot: 0, scale: 1 },
+      { type: 'balcony', pos: [1.62, 12], rot: 180, scale: 1 },
+      { type: 'balcony', pos: [-1.62, 6], rot: 0, scale: 1 },
+      { type: 'balcony', pos: [-8, -1.6], rot: 90, scale: 1 },
+      { type: 'clothesline', pos: [0, 11], rot: 0, scale: 1 },
+      { type: 'clothesline', pos: [-10.5, 1.2], rot: 90, scale: 1 },
       // غطا وأشياء مرمية
       { type: 'barrel', pos: [1.4, 9], rot: 0, scale: 1 },
       { type: 'crate', pos: [-1.3, 16], rot: 20, scale: 1 },

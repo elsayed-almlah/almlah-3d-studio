@@ -44,7 +44,7 @@ const LIGHTS = {
   day: { sky: '#9ec5e8', fog: '#9ec5e8', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
   dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
   golden: { sky: '#8a7392', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
-  alley: { sky: '#0a1220', fog: '#0b1524', hemi: .85, sun: 1.15, sunColor: '#c2d3ea' },
+  alley: { sky: '#04060a', fog: '#05080d', hemi: .16, sun: .12, sunColor: '#5c6d8c' },
   night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, sunColor: '#8fb3ff' }
 };
 
@@ -194,7 +194,7 @@ export class GameRuntime {
     this._perfT = 0;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = .95;
     this.renderer = renderer;
 
     const scene = new THREE.Scene();
@@ -266,10 +266,10 @@ export class GameRuntime {
       obj.rotation.y = (p.rot || 0) * Math.PI / 180;
       if (p.s) obj.scale.set(p.s[0], p.s[1], p.s[2]);
       else obj.scale.setScalar(p.scale || 1);
-      if (obj.userData.lamp && (this.lampCount || 0) < 5) {
+      if (obj.userData.lamp && (this.lampCount || 0) < 8) {
         this.lampCount = (this.lampCount || 0) + 1;
-        const pl = new THREE.PointLight('#ffcf82', 3.2, 16, 2);
-        pl.position.set(0, 2.8, 1.1);
+        const pl = new THREE.PointLight('#ffa347', 9, 15, 2);
+        pl.position.set(0, 2.7, 1.1);
         obj.add(pl);
       }
       obj.userData.blocks = !p.noBlock;
