@@ -265,7 +265,7 @@ export class GameRuntime {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' });
     const basePR = Math.min(devicePixelRatio, coarse ? 1.4 : 2);
     renderer.setPixelRatio(basePR);
-    renderer.shadowMap.enabled = !coarse;
+    renderer.shadowMap.enabled = true;
     // دقة متكيفة: بتقلّل الجودة لو الفريم بطيء وترجّعها لو بقى سريع
     this.prBase = basePR;
     this.prLevels = [basePR, Math.min(basePR, .75), Math.min(basePR, .5)];
@@ -316,9 +316,10 @@ export class GameRuntime {
     scene.add(hemi);
     const sun = new THREE.DirectionalLight(L.sunColor, L.sun);
     sun.position.set(28, 46, 18);
-    sun.castShadow = !coarse;
+    sun.castShadow = true;
     if (sun.castShadow) {
-      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.mapSize.set(coarse ? 512 : 1024, coarse ? 512 : 1024);
+      sun.shadow.radius = coarse ? 2 : 3;
       const s = (env.size || 70) * .75;
       Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 220 });
       sun.shadow.bias = -.0006;

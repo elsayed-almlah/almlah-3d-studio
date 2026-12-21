@@ -252,72 +252,41 @@ export function streetTex() {
     x.ellipse(Math.random() * 512, Math.random() * 512, 10 + Math.random() * 44, 8 + Math.random() * 32, Math.random() * 3, 0, 7);
     x.fill();
   }
-  // بلاط حجر مرصوف
-  const cell = 64;
-  for (let gy = 0; gy < 512; gy += cell) {
-    for (let gx = 0; gx < 512; gx += cell) {
-      const g = 42 + Math.random() * 16;
-      x.fillStyle = `rgb(${g},${g + 1},${g + 4})`;
-      x.fillRect(gx + 2, gy + 2, cell - 4, cell - 4);
-      for (let k = 0; k < 9; k++) {
-        const gg = Math.round(g + (Math.random() - .5) * 20);
-        x.fillStyle = `rgba(${gg},${gg},${gg + 3},.5)`;
-        x.fillRect(gx + 2 + Math.random() * (cell - 10), gy + 2 + Math.random() * (cell - 10), 3 + Math.random() * 10, 2 + Math.random() * 7);
+  // انترلوك غير منتظم — بلوكات بأحجام مختلفة ومفاصل متعرجة (مش شبكة حمام)
+  let yy = 0;
+  while (yy < 512) {
+    const h = 34 + Math.random() * 26;
+    let xx = -Math.random() * 60;
+    while (xx < 512) {
+      const w = 46 + Math.random() * 46;
+      const g = 44 + Math.random() * 24;
+      x.fillStyle = `rgb(${g},${g + 1},${g + 5})`;
+      x.fillRect(xx + 1.5, yy + 1.5, w - 3, h - 3);
+      for (let k = 0; k < 6; k++) {
+        const gg = Math.round(g + (Math.random() - .5) * 26);
+        x.fillStyle = `rgba(${gg},${gg},${gg + 4},.45)`;
+        x.fillRect(xx + 2 + Math.random() * (w - 14), yy + 2 + Math.random() * (h - 10), 4 + Math.random() * 14, 3 + Math.random() * 8);
       }
-      if (Math.random() < .15) {
-        x.strokeStyle = 'rgba(6,6,8,.85)'; x.lineWidth = 2;
-        x.beginPath(); x.moveTo(gx + 7, gy + 9); x.lineTo(gx + cell - 9, gy + cell - 11); x.stroke();
-      }
+      xx += w;
     }
+    yy += h;
   }
-  // خطوط الفواصل بين البلاط
-  x.strokeStyle = 'rgba(5,5,7,.9)'; x.lineWidth = 3;
-  for (let i = 0; i <= 512; i += cell) {
-    x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 512); x.stroke();
-    x.beginPath(); x.moveTo(0, i); x.lineTo(512, i); x.stroke();
-  }
-  // شقوق
-  x.strokeStyle = 'rgba(4,4,6,.85)'; x.lineWidth = 2;
-  for (let i = 0; i < 20; i++) {
-    let px = Math.random() * 512, py = Math.random() * 512;
-    x.beginPath(); x.moveTo(px, py);
-    for (let k = 0; k < 6; k++) { px += (Math.random() - .5) * 60; py += (Math.random() - .5) * 60; x.lineTo(px, py); }
+  // شروخ
+  x.strokeStyle = 'rgba(10,10,12,.6)';
+  for (let i = 0; i < 10; i++) {
+    x.lineWidth = 1 + Math.random() * 2;
+    x.beginPath();
+    let cx2 = Math.random() * 512, cy2 = Math.random() * 512;
+    x.moveTo(cx2, cy2);
+    for (let k = 0; k < 6; k++) { cx2 += (Math.random() - .5) * 70; cy2 += (Math.random() - .5) * 70; x.lineTo(cx2, cy2); }
     x.stroke();
   }
-  // بقع زيت غامقة
-  for (let i = 0; i < 8; i++) {
-    const px = Math.random() * 512, py = Math.random() * 512, r = 22 + Math.random() * 40;
-    const gr = x.createRadialGradient(px, py, 2, px, py, r);
-    gr.addColorStop(0, 'rgba(6,7,9,.85)');
-    gr.addColorStop(.7, 'rgba(10,11,14,.45)');
-    gr.addColorStop(1, 'rgba(10,11,14,0)');
-    x.fillStyle = gr; x.beginPath(); x.ellipse(px, py, r, r * .62, Math.random(), 0, 7); x.fill();
-  }
-  // برك مية خفيفة (لمعة بسيطة بس)
-  for (let i = 0; i < 4; i++) {
-    const px = Math.random() * 512, py = Math.random() * 512, r = 16 + Math.random() * 26;
-    const gr = x.createRadialGradient(px, py, 2, px, py, r);
-    gr.addColorStop(0, 'rgba(120,140,165,.30)');
-    gr.addColorStop(.7, 'rgba(50,60,75,.14)');
-    gr.addColorStop(1, 'rgba(30,34,40,0)');
-    x.fillStyle = gr; x.beginPath(); x.ellipse(px, py, r, r * .6, Math.random(), 0, 7); x.fill();
-  }
-  // حصى
-  for (let i = 0; i < 280; i++) {
-    const g = 70 + Math.random() * 70;
-    x.fillStyle = `rgba(${g},${g},${g - 6},${.12 + Math.random() * .2})`;
-    const r = .6 + Math.random() * 1.6;
-    x.beginPath(); x.arc(Math.random() * 512, Math.random() * 512, r, 0, 7); x.fill();
-  }
-  // ورق وكراكيب ملقية
-  for (let i = 0; i < 16; i++) {
-    x.save();
-    x.translate(Math.random() * 512, Math.random() * 512);
-    x.rotate(Math.random() * 3);
-    x.fillStyle = `rgba(${150 + Math.random() * 50},${145 + Math.random() * 40},${130 + Math.random() * 30},.30)`;
-    x.fillRect(-4 - Math.random() * 6, -3 - Math.random() * 4, 8 + Math.random() * 14, 6 + Math.random() * 10);
-    x.restore();
-  }
+  // بقع زيت ووساخ
+  x.fillStyle = 'rgba(8,8,10,.5)';
+  for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(Math.random() * 512, Math.random() * 512, 18 + Math.random() * 42, 14 + Math.random() * 30, Math.random() * 3, 0, 7); x.fill(); }
+  // خط أصفر باهت على الأرض
+  x.fillStyle = 'rgba(196,164,72,.35)';
+  for (let i = 0; i < 512; i += 96) x.fillRect(16, i, 8, 54);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 4;
