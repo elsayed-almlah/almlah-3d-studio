@@ -96,10 +96,10 @@ export const TEMPLATES = {
       { type: 'alleyLamp', pos: [-8, 2.72], rot: 180, scale: 1 },
       { type: 'alleyLamp', pos: [-15, -0.72], rot: 0, scale: 1 },
       // غطا وأشياء مرمية
-      { type: 'barrel', pos: [1, 9], rot: 0, scale: 1 },
-      { type: 'crate', pos: [-1, 16], rot: 20, scale: 1 },
-      { type: 'barrel', pos: [-4, 1.5], rot: 0, scale: 1 },
-      { type: 'crate', pos: [-12, 1.2], rot: -12, scale: 1 }
+      { type: 'barrel', pos: [1.4, 9], rot: 0, scale: 1 },
+      { type: 'crate', pos: [-1.3, 16], rot: 20, scale: 1 },
+      { type: 'barrel', pos: [-4, 2.5], rot: 0, scale: 1 },
+      { type: 'crate', pos: [-12, 2.5], rot: -12, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [0, 13] },
