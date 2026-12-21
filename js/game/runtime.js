@@ -28,7 +28,7 @@ export const ENEMY_TYPES = {
   sniper: { name: 'قناص', hp: 120, speed: 2.2, dmg: 6, range: 2.0, rate: 1.8, sight: 60, radius: .5, tint: '#3d4c66', model: 'soldier', proj: 'bullet', projDmg: 15, projRange: 70, projSpeed: 70, projRate: 3.4, keep: 2.5 },
   rusher: { name: 'مهاجم سريع', hp: 70, speed: 4.3, dmg: 9, range: 1.9, rate: 1.0, sight: 46, radius: .5, tint: '#8a3b2f', model: 'soldier' },
   shield: { name: 'حامل درع', hp: 260, speed: 1.45, dmg: 15, range: 2.2, rate: 1.5, sight: 34, radius: .62, tint: '#2f3d52', model: 'soldier', shield: true },
-  thrower: { name: 'رامي قنابل', hp: 140, speed: 1.9, dmg: 6, range: 2.0, rate: 2.0, sight: 34, radius: .55, tint: '#5b5a2f', model: 'soldier', proj: 'grenade', projDmg: 26, projRange: 26, projSpeed: 11, projRate: 4.6, keep: 11 },
+  thrower: { name: 'رامي قنابل', hp: 140, speed: 1.9, dmg: 6, range: 2.0, rate: 2.0, sight: 34, radius: .55, tint: '#5b5a2f', model: 'soldier', proj: 'grenade', projDmg: 26, projRange: 26, projSpeed: 11, projRate: 4.6, keep: 5 },
   dragon: { name: 'قائد مسلّح', hp: 480, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
 };
 
