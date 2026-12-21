@@ -727,8 +727,8 @@ export class GameRuntime {
       });
       // هالة ضبابية حواليه — حدود ناعمة بدل جسم صلب
       const gh = Math.max(1.6, (gbb.max.y - gbb.min.y));
-      for (const [rr, oo] of [[.42, .10], [.58, .07], [.78, .045]]) {
-        const hm = new THREE.MeshBasicMaterial({ color: '#6b7787', transparent: true, opacity: oo, depthWrite: false, fog: true });
+      for (const [rr, oo] of [[.34, .035], [.46, .022], [.60, .012]]) {
+        const hm = new THREE.MeshBasicMaterial({ color: '#3a444f', transparent: true, opacity: oo, depthWrite: false, fog: true });
         hm.userData.ghost = true;
         const halo = new THREE.Mesh(new THREE.SphereGeometry(gh * rr, 14, 10), hm);
         halo.scale.set(1, 1.35, 1);

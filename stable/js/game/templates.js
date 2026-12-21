@@ -91,7 +91,12 @@ export const TEMPLATES = {
       { type: 'curb', pos: [-2.2, -8], rot: 0, scale: 1.6 },
       { type: 'curb', pos: [2.2, -8], rot: 0, scale: 1.6 },
       // ضريح في آخر المقبرة
-      { type: 'building', pos: [0, -20], rot: 0, scale: 1.6 },
+      // ضريح حجري: ٣ حيطة + عمودين — مش مبنى مدينة بيافطات
+      { type: 'wall', pos: [0, -24], rot: 0, scale: 2.4 },
+      { type: 'wall', pos: [-5, -21.5], rot: 90, scale: 1.6 },
+      { type: 'wall', pos: [5, -21.5], rot: 90, scale: 1.6 },
+      { type: 'pillar', pos: [-2.6, -18], rot: 0, scale: 1.2 },
+      { type: 'pillar', pos: [2.6, -18], rot: 0, scale: 1.2 },
       { type: 'pillar', pos: [-4.6, -14.6], rot: 0, scale: 1 },
       { type: 'pillar', pos: [4.6, -14.6], rot: 0, scale: 1 },
       // صفوف مقابر
