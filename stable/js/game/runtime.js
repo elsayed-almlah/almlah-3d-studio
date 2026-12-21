@@ -792,12 +792,16 @@ export class GameRuntime {
     const pool = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k] && k !== this.weaponKey);
     if (!pool.length) return;
     const p = this.player.position;
-    const props = (this.props || []).filter(o => o.userData.blocks);
-    const nearProp = (x, z) => props.some(o => Math.hypot(o.position.x - x, o.position.z - z) < 6);
-    const nodes = this.nav.N.filter(n => {
-      const d = Math.hypot(n.x - p.x, n.z - p.z);
-      return d > 7 && d < 30 && nearProp(n.x, n.z);
-    });
+    // نقط الاختيار: على مسار اللاعب الحقيقي ناحية الأعداء (مضمونة إنها جوه منطقة اللعب)
+    const nodes = [];
+    for (const e of (this.enemies || [])) {
+      const path = this.findPath(p.x, p.z, e.root.position.x, e.root.position.z);
+      if (!path || path.length < 6) continue;
+      const n = path[Math.floor(path.length * .55)];
+      if (Math.hypot(n.x - p.x, n.z - p.z) < 6) continue;
+      if (nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 8)) continue;
+      nodes.push(n);
+    }
     if (nodes.length < 3) return;
     const chosen = [];
     const n = Math.min(3, pool.length);
