@@ -903,7 +903,7 @@ export class GameRuntime {
     this.nav = { N, adj };
   }
 
-  navStep(fromX, fromZ, toX, toZ) {
+  navPath(fromX, fromZ, toX, toZ) {
     if (!this.nav) return null;
     const { N, adj } = this.nav;
     const nearest = (x, z) => {
@@ -912,9 +912,7 @@ export class GameRuntime {
       return bi;
     };
     const start = nearest(fromX, fromZ), goal = nearest(toX, toZ);
-    // لو العدو بعيد عن عقدته: يروح لعقدته الأول بدل ما يقطع الحيطان
-    if (Math.hypot(N[start].x - fromX, N[start].z - fromZ) > 1.5) return N[start];
-    if (start === goal) return N[goal];
+    if (start === goal) return [];
     const prev = new Array(N.length).fill(-1);
     const q = [start]; prev[start] = start;
     while (q.length) {
@@ -923,9 +921,10 @@ export class GameRuntime {
       for (const n of adj[c]) if (prev[n] === -1) { prev[n] = c; q.push(n); }
     }
     if (prev[goal] === -1) return null;
+    const path = [];
     let cur = goal;
-    while (prev[cur] !== start && cur !== start) cur = prev[cur];
-    return N[cur];
+    while (cur !== start) { path.unshift(cur); cur = prev[cur]; if (cur === -1) return null; }
+    return path;
   }
 
   updateEnemies(dt, t) {
@@ -980,18 +979,27 @@ export class GameRuntime {
       const blocked = this.losBlocked(ex, ez, p.x, p.z);
       const keep = e.keep || e.range * .9;
       let mx = 0, mz = 0;
-      const navStep = blocked ? this.navStep(ex, ez, p.x, p.z) : null;
+      let navTarget = null;
       if (blocked) {
         // مفيش خط نظر: يمشي على عُقد الممرات لحد ما يشوف اللاعب
-        const step = navStep;
-        if (step) {
-          const sx = step.x - ex, sz = step.z - ez, sd = Math.hypot(sx, sz) || 1;
+        e.navT = (e.navT || 0) - dt;
+        if (!e.navIdx || e.navT <= 0) { e.navIdx = this.navPath(ex, ez, p.x, p.z); e.navT = 2; }
+        while (e.navIdx && e.navIdx.length) {
+          const n = this.nav.N[e.navIdx[0]];
+          if (Math.hypot(n.x - ex, n.z - ez) < 1.4) { e.navIdx.shift(); continue; }
+          navTarget = n; break;
+        }
+        if (navTarget) {
+          const sx = navTarget.x - ex, sz = navTarget.z - ez, sd = Math.hypot(sx, sz) || 1;
           mx = sx / sd; mz = sz / sd;
         } else {
           mx = -dirZ * e.strafe + dirX * .55;
           mz = dirX * e.strafe + dirZ * .55;
         }
-      } else if (d > keep) {
+      } else {
+        e.navIdx = null;
+      }
+      if (!blocked && d > keep) {
         mx = dirX; mz = dirZ;
       } else if (d < keep * .7) {
         mx = -dirX * .8; mz = -dirZ * .8;
@@ -1018,7 +1026,7 @@ export class GameRuntime {
 
       // لو العدو اتزنق في ركنة وهو بيروح للاعب: يلف حوالين الحيط
       const want = e.speed * dt;
-      if (e.aggro && !navStep && (e.lastMoved || 0) < want * .45) {
+      if (e.aggro && !navTarget && (e.lastMoved || 0) < want * .45) {
         e.stuckT = (e.stuckT || 0) + dt;
         if (e.stuckT > .35) {
           if (!e.detour || (e.detourT || 0) <= 0) {
