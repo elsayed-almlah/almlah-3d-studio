@@ -157,6 +157,6 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
 #gPubModal .gpub-card{position:relative;width:100%;max-width:430px;background:#111;border:1px solid #4a4230;border-radius:16px;padding:22px 18px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
 #gPubModal .gpub-x{position:absolute;top:8px;left:8px;width:34px;height:34px;padding:0;font-size:1rem;background:#1d1d1d;border:1px solid #3a3a3a;color:#ddd}
 #gPubModal .gpub-t{margin:4px 0 12px;color:#e9d79a;font-size:.95rem;font-weight:700}
-#gPubModal .gpub-url{display:block;margin:0 0 16px;padding:14px 10px;background:#050505;border:1px solid #494949;border-radius:10px;color:#fff;font-size:1.02rem;line-height:1.6;word-break:break-all;text-decoration:none}
+#gPubModal .gpub-url{display:block;margin:0 0 16px;padding:16px 12px;background:#050505;border:1px solid #494949;border-radius:10px;color:#fff;font-size:1.05rem;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;direction:ltr;text-align:left}
 #gPubModal .gpub-copy{width:100%;padding:14px;font-size:1.05rem;font-weight:700}
 #gPubModal .gpub-note{margin:12px 0 0;color:#b9b1a0;font-size:.78rem;line-height:1.7}

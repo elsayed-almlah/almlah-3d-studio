@@ -562,14 +562,16 @@ export class GameEditor {
     const link = await buildGameLink(this.cfg);
     const url = new URL(link, location.href).href;
     document.getElementById('gPubModal')?.remove();
+    const shown = url.replace(/^https?:\/\//, '');
+    const shortUrl = shown.length > 44 ? shown.slice(0, 44) + '…' : shown;
     const box = document.createElement('div');
     box.id = 'gPubModal';
     box.innerHTML = `<div class="gpub-card" role="dialog" aria-modal="true">
       <button id="gPubClose" class="gpub-x" type="button" aria-label="اقفل">✕</button>
       <p class="gpub-t">لينك لعبة «${name}»</p>
-      <a id="gPubUrl" class="gpub-url" href="${url}" target="_blank" rel="noopener">${url}</a>
+      <a id="gPubUrl" class="gpub-url" href="${url}" target="_blank" rel="noopener" title="${url}">${shortUrl}</a>
       <button id="gPubCopy" class="gold gpub-copy" type="button">انسخ اللينك</button>
-      <p class="gpub-note">افتحه من أي متصفح على أي تليفون. اللعبة جواه، مفيش تثبيت.</p>
+      <p class="gpub-note">اللينك طويل لأن اللعبة كلها جواه. دوس «انسخ اللينك» وابعته — بيفتح من أي متصفح على أي تليفون، مفيش تثبيت.</p>
     </div>`;
     document.body.appendChild(box);
     box.querySelector('#gPubClose').onclick = () => box.remove();
