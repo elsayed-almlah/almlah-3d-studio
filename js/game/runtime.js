@@ -1260,11 +1260,11 @@ export class GameRuntime {
       if (!this._hunter) {
         this._hunter = true;
         this.spawnEnemy({ type: 'rusher', pos: this.farSpawn(), hpMul: 45 }).then(h => {
-          if (h) { h.speed = Math.max(h.speed, (this.speed || 5) * 1.02); h.dmg *= 1.25; }
+          if (h) { h.speed = Math.max(h.speed, (this.speed || 5) * .92); h.dmg *= 1.2; }
         });
       }
       this._survAcc = (this._survAcc || 0) + dt;
-      if (this._survAcc >= 3.5) {
+      if (this._survAcc >= 4.5) {
         this._survAcc = 0;
         const types = this.waveComposition(1);
         const pick = types[Math.floor(Math.random() * types.length)];
