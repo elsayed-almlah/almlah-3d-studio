@@ -711,10 +711,15 @@ export class GameRuntime {
           if (t.tint) {
             o.material = o.material.clone();
             const base = new THREE.Color(t.tint);
-            // نحافظ على تكستشر الجندي ونلوّنه بلون عسكري خفيف عشان يبان نوعه
-            if (o.material.color) o.material.color = o.material.color.clone().lerp(base, .45);
-            o.material.roughness = .9;
-            o.material.metalness = .1;
+            // العدو يبقى غامق عسكري عشان يبان عدو فورًا
+            if (o.material.color) o.material.color = o.material.color.clone().multiplyScalar(.55).lerp(base, .6);
+            o.material.roughness = .92;
+            o.material.metalness = .08;
+            // قناع/وش العدو يلمع أحمر خفيف
+            if (/visor|face|head|eye/i.test(o.material.name || '') && o.material.emissive) {
+              o.material.emissive = new THREE.Color('#8a1414');
+              o.material.emissiveIntensity = .55;
+            }
           }
         }
       });
