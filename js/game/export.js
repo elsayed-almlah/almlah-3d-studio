@@ -72,6 +72,13 @@ export async function exportGameOfflineHTML(cfg) {
   const assets = {};
   try { assets.soldier = await b64Of(new URL('../../../assets/soldier.glb', import.meta.url).href); } catch (e) { }
   try { assets.creature = await b64Of(new URL('../../../assets/creature.glb', import.meta.url).href); } catch (e) { }
+  // import.meta.url جوه blob مش بيسمح بمسارات نسبية — نبدّله بمسار الموديول الأصلي
+  for (const id of Object.keys(MODS)) {
+    const abs = id === 'three' ? CDN_MAP.three
+      : id.startsWith('three/addons/') ? CDN_MAP['three/addons/'] + id.slice(13)
+        : new URL(id, siteRoot).href;
+    MODS[id] = MODS[id].split('import.meta.url').join(JSON.stringify(abs));
+  }
   if (MODS['js/game/runtime.js']) {
     MODS['js/game/runtime.js'] = MODS['js/game/runtime.js']
       .replace(/new URL\('\.\.\/\.\.\/assets\/soldier\.glb', import\.meta\.url\)\.href/, '(window.__OFF&&window.__OFF.soldier)')
