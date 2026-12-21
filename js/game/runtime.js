@@ -1814,11 +1814,39 @@ export class GameRuntime {
         e.stuckT = Math.max(0, (e.stuckT || 0) - dt * 2);
       }
 
+      // الشبح: بيقف فجأة، يختفي، ويظهر أقرب — حركة مش ميكانيكية
+      if (e.type === 'ghost') {
+        e.gT = (e.gT || 0) - dt;
+        if (e.gT <= 0) {
+          if (!e.gPhase) { e.gPhase = 'glide'; e.gT = rnd(1.4, 2.6); }
+          else if (e.gPhase === 'glide') { e.gPhase = 'halt'; e.gT = rnd(.8, 1.8); }
+          else if (e.gPhase === 'halt') {
+            if (Math.random() < .5) { e.gPhase = 'blink'; e.gT = .45; }
+            else { e.gPhase = 'glide'; e.gT = rnd(1.2, 2.4); }
+          } else {
+            e.gPhase = 'glide'; e.gT = rnd(1.4, 2.6);
+            const dxp = p.x - e.root.position.x, dzp = p.z - e.root.position.z;
+            const dd = Math.hypot(dxp, dzp) || 1;
+            const step = Math.min(4.5, dd - 1.8);
+            if (step > .6) {
+              e.root.position.x += (dxp / dd) * step;
+              e.root.position.z += (dzp / dd) * step;
+              this.pushOutOfProps(e.root, e.radius);
+            }
+          }
+        }
+        const targetOp = e.gPhase === 'blink' ? 0 : .78;
+        e.root.traverse(o => {
+          if (!o.isMesh || !o.material || !o.material.userData || !o.material.userData.ghost) return;
+          o.material.opacity += (targetOp - o.material.opacity) * Math.min(1, dt * 9);
+        });
+      }
+
       const ml = Math.hypot(mx, mz);
       e.moving = ml > .08;
       if (e.moving) {
         mx /= ml; mz /= ml;
-        const sp = e.speed * dt * (blocked ? 1.35 : 1);
+        const sp = e.speed * dt * (blocked ? 1.35 : 1) * (e.type === 'ghost' && e.gPhase && e.gPhase !== 'glide' ? 0 : 1);
         const px0 = e.root.position.x, pz0 = e.root.position.z;
         e.root.position.x += mx * sp;
         e.root.position.z += mz * sp;

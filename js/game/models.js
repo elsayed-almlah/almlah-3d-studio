@@ -503,10 +503,20 @@ export function buildProp(type) {
 }
 
 // ---------- الكائنات ----------
-const ghostMat = () => new THREE.MeshStandardMaterial({
-  color: '#dfe9ff', transparent: true, opacity: .55, roughness: .3,
-  emissive: '#7fa8ff', emissiveIntensity: .55, depthWrite: false
-});
+// الشبح: مادة داكنة مش مضيئة — بيبان من شكله وحركته في الضلمة، مش من لونه
+const ghostMat = () => {
+  const m = new THREE.MeshStandardMaterial({
+    color: '#39414d', transparent: true, opacity: .78, roughness: 1,
+    metalness: 0, depthWrite: false
+  });
+  m.userData.ghost = true;
+  return m;
+};
+const ghostHaloMat = (o) => {
+  const m = new THREE.MeshBasicMaterial({ color: '#5d6d80', transparent: true, opacity: o, depthWrite: false, fog: true });
+  m.userData.ghost = true;
+  return m;
+};
 
 export function buildGhost() {
   const g = new THREE.Group();
@@ -514,13 +524,19 @@ export function buildGhost() {
   const body = mesh(C(.34, .58, 1.5, 14), m, 0, .95, 0);
   g.add(body);
   g.add(mesh(new THREE.SphereGeometry(.34, 16, 12), m, 0, 1.85, 0));
-  const eye = new THREE.MeshStandardMaterial({ color: '#0b1030', emissive: '#63b3ff', emissiveIntensity: 2 });
+  const eye = new THREE.MeshStandardMaterial({ color: '#10151c', emissive: '#8fa6bd', emissiveIntensity: .45 });
   g.add(mesh(new THREE.SphereGeometry(.06, 8, 8), eye, -.12, 1.9, .29));
   g.add(mesh(new THREE.SphereGeometry(.06, 8, 8), eye, .12, 1.9, .29));
   for (const s of [-1, 1]) {
     const arm = mesh(C(.07, .05, .9, 8), m, s * .38, 1.15, .12);
     arm.rotation.z = s * .35;
     g.add(arm);
+  }
+  // هالة ضبابية حواليه بدل الحدود الحادة
+  for (const [r, o] of [[.62, .10], [.82, .07], [1.05, .045]]) {
+    const halo = mesh(new THREE.SphereGeometry(r, 14, 10), ghostHaloMat(o), 0, 1.15, 0);
+    halo.scale.set(1, 1.5, 1);
+    g.add(halo);
   }
   g.userData.floats = true;
   return g;
