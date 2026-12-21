@@ -283,10 +283,32 @@ export class GameRuntime {
     this.scene = scene;
     const env = cfg.env || {};
     const L = LIGHTS[env.light] || LIGHTS.day;
-    scene.background = skyGradient(L);
+    // قبة سما متدرجة: غامق فوق ويدوب في لون الأفق عند الأرض
+    const skyTopC = new THREE.Color(L.skyTop || L.sky);
+    const skyMidC = new THREE.Color(L.sky);
+    const skyHorC = new THREE.Color(L.horizon || L.sky);
+    scene.background = skyHorC.clone();
+    {
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false, fog: false,
+        uniforms: { top: { value: skyTopC }, mid: { value: skyMidC }, hor: { value: skyHorC } },
+        vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 hor;' +
+          'void main(){ float h = normalize(vP).y;' +
+          ' vec3 c = mix(hor, mid, smoothstep(0.0, 0.30, h));' +
+          ' c = mix(c, top, smoothstep(0.22, 0.85, h));' +
+          ' gl_FragColor = vec4(c, 1.0); }'
+      });
+      const skyDome = new THREE.Mesh(new THREE.SphereGeometry((env.size || 70) * 3, 32, 16), skyMat);
+      skyDome.renderOrder = -10;
+      skyDome.frustumCulled = false;
+      scene.add(skyDome);
+    }
     const fogAmt = env.fog == null ? .15 : env.fog;
-    const far = (env.size || 70) * (1.6 - fogAmt * 1.15);
-    scene.fog = new THREE.Fog(new THREE.Color(L.fog), Math.max(6, far * .25), Math.max(20, far));
+    const isCityScene = env.ground === 'street';
+    const far = isCityScene ? (env.size || 70) * 1.0 : (env.size || 70) * (1.6 - fogAmt * 1.15);
+    const fogCol = new THREE.Color(L.fog).lerp(skyHorC, isCityScene ? .55 : .2);
+    scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .3 : .25)), Math.max(20, far));
 
     const hemi = new THREE.HemisphereLight(L.sunColor, '#20242c', L.hemi);
     scene.add(hemi);
@@ -338,7 +360,8 @@ export class GameRuntime {
           let h;
           if (isCity) {
             const q = Math.sin(a * 9.3 + li * 2.1) * .5 + Math.sin(a * 4.7 + li) * .5 + Math.sin(a * 17.1) * .25;
-            h = ly.base + ly.amp * (.35 + .65 * Math.max(0, q));
+            // خط قمة متكسر مش مستوى — المباني البعيدة تبان كتلة مدينة مش حيطة
+            h = ly.base + ly.amp * (.42 + .58 * q);
           } else {
             h = ly.base + ly.amp * (.30 + .34 * Math.sin(a * 2.7 + li * 1.9)
               + .26 * Math.sin(a * 6.3 + li * 1.1)
