@@ -13,17 +13,17 @@ export const CREATURE_URL = new URL('../../assets/creature.glb', import.meta.url
 
 export const WEAPONS = {
   pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .004, auto: false, range: 90 },
-  rifle: { name: 'رشاش', dmg: 22, ammo: 30, rate: .12, reload: 1.6, spread: .006, auto: true, range: 110 },
+  rifle: { name: 'رشاش', dmg: 19, ammo: 30, rate: .12, reload: 1.6, spread: .006, auto: true, range: 110 },
   shotgun: { name: 'خرطوش', dmg: 16, ammo: 6, rate: .8, reload: 2.1, spread: .045, auto: false, range: 45, pellets: 7 },
   sword: { name: 'سيف', dmg: 70, ammo: 0, rate: .55, reload: 0, spread: 0, auto: true, range: 2.8, melee: true }
 };
 
 export const ENEMY_TYPES = {
-  soldier: { name: 'جندي', hp: 100, speed: 2.6, dmg: 5, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier', proj: 'bullet', projDmg: 5, projRange: 24, projSpeed: 34, projRate: 2.4 },
-  zombie: { name: 'زومبي', hp: 160, speed: 1.6, dmg: 7, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
+  soldier: { name: 'جندي', hp: 130, speed: 2.6, dmg: 5, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier', proj: 'bullet', projDmg: 5, projRange: 24, projSpeed: 34, projRate: 2.4 },
+  zombie: { name: 'زومبي', hp: 200, speed: 1.6, dmg: 7, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
   ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
-  monster: { name: 'مقاتل ثقيل', hp: 320, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'soldier', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
-  dragon: { name: 'قائد مسلّح', hp: 420, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
+  monster: { name: 'مقاتل ثقيل', hp: 380, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'soldier', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
+  dragon: { name: 'قائد مسلّح', hp: 480, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
 };
 
 const GROUNDS = {
