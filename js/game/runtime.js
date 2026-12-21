@@ -708,9 +708,9 @@ export class GameRuntime {
         if (o.isMesh) {
           o.castShadow = true;
           o.layers.enable(1);
-          if (t.tint) {
+          {
             o.material = o.material.clone();
-            const base = new THREE.Color(t.tint);
+            const base = new THREE.Color(t.tint || '#39442b');
             // العدو يبقى زيّ عسكري غامق (مش لحم) — بنلوّن التكستشر نفسه
             if (o.material.color) o.material.color = new THREE.Color('#39442b').lerp(base, .18);
             o.material.roughness = .92;
