@@ -297,8 +297,16 @@ export function buildProp(type) {
       break;
     }
     case 'building': {
-      const fac = matTex('facade', facadeTex, { roughness: .95 });
-      g.add(mesh(B(4, 6, 10), fac, 0, 3, 0));
+      // تكسير التكرار حسب طول كل وش عشان الشبابيك والأبواب تبان بمقاس حقيقي
+      const longTex = facadeTex(); longTex.repeat.set(2.4, 1);
+      const shortTex = facadeTex(); shortTex.repeat.set(1, 1);
+      const mkFac = t => new THREE.MeshStandardMaterial({ map: t, roughness: .95 });
+      const topMat = mat('#3f3d3a', { roughness: .95 });
+      const mats = [mkFac(longTex), mkFac(longTex), topMat, topMat, mkFac(shortTex), mkFac(shortTex)];
+      const bm = new THREE.Mesh(new THREE.BoxGeometry(4, 6, 10), mats);
+      bm.position.set(0, 3, 0);
+      bm.castShadow = true; bm.receiveShadow = true;
+      g.add(bm);
       // كورنيش فوق
       g.add(mesh(B(4.3, .28, 10.3), mat('#3f3d3a', { roughness: .95 }), 0, 6.1, 0));
       // رصيف صغير تحت
