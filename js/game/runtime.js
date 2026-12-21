@@ -888,42 +888,121 @@ export class GameRuntime {
     return false;
   }
 
-  // شبكة عُقد على محاور الممرات والركنات — العدو بيمشي عليها لحد ما يشوف اللاعب
-  buildNav() {
-    const pts = (this.cfg && this.cfg.nav) || [];
-    if (pts.length < 2) { this.nav = null; return; }
-    const N = pts.map(q => ({ x: q[0], z: q[1] }));
-    const adj = N.map(() => []);
-    for (let i = 0; i < N.length; i++) {
-      for (let j = i + 1; j < N.length; j++) {
-        const d = Math.hypot(N[i].x - N[j].x, N[i].z - N[j].z);
-        if (d <= 10 && !this.losBlocked(N[i].x, N[i].z, N[j].x, N[j].z, .35)) { adj[i].push(j); adj[j].push(i); }
-      }
+  // نقطة جوّه مبنى/حاجز؟ (اختبار تصادم حقيقي على صندوق الحاجز المستدير)
+  insideProp(x, z, pad) {
+    for (const o of this.props || []) {
+      if (!o.userData.blocks) continue;
+      const box = this.propBox(o);
+      const dx = x - o.position.x, dz = z - o.position.z;
+      const c = Math.cos(-o.rotation.y), sn = Math.sin(-o.rotation.y);
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+      if (Math.abs(lx) <= box.hx + pad && Math.abs(lz) <= box.hz + pad) return true;
     }
-    this.nav = { N, adj };
+    return false;
   }
 
-  navPath(fromX, fromZ, toX, toZ) {
+  // شبكة عُقد تلقائية من الهندسة: نقط كل ١.٥م، بلا نقط جوّه الحواجز، مربوطة لو الخط سليم
+  buildNav() {
+    const size = (this.cfg.env && this.cfg.env.size) || 60;
+    const step = 1.5, half = size * .55;
+    const N = [], idx = new Map();
+    const key = (x, z) => x.toFixed(2) + ',' + z.toFixed(2);
+    for (let x = -half; x <= half + 1e-6; x += step) {
+      for (let z = -half; z <= half + 1e-6; z += step) {
+        const px = Math.round(x * 100) / 100, pz = Math.round(z * 100) / 100;
+        if (this.insideProp(px, pz, .55)) continue;
+        idx.set(key(px, pz), N.length);
+        N.push({ x: px, z: pz });
+      }
+    }
+    const adj = N.map(() => []);
+    const dirs = [[step, 0], [-step, 0], [0, step], [0, -step], [step, step], [step, -step], [-step, step], [-step, -step]];
+    for (let i = 0; i < N.length; i++) {
+      for (const [dx, dz] of dirs) {
+        const j = idx.get(key(Math.round((N[i].x + dx) * 100) / 100, Math.round((N[i].z + dz) * 100) / 100));
+        if (j === undefined) continue;
+        if (this.insideProp((N[i].x + N[j].x) / 2, (N[i].z + N[j].z) / 2, .45)) continue;
+        adj[i].push(j);
+      }
+    }
+    // فحص اتصال: نسي�� أكبر مكوّن بس، وأي نقطة معزولة تتشال
+    const comp = new Array(N.length).fill(-1);
+    let best = -1, bestSize = 0, cid = 0;
+    for (let i = 0; i < N.length; i++) {
+      if (comp[i] !== -1) continue;
+      const q = [i]; comp[i] = cid; let n = 0;
+      while (q.length) {
+        const c = q.pop(); n++;
+        for (const k of adj[c]) if (comp[k] === -1) { comp[k] = cid; q.push(k); }
+      }
+      if (n > bestSize) { bestSize = n; best = cid; }
+      cid++;
+    }
+    const keep = [];
+    const remap = new Map();
+    for (let i = 0; i < N.length; i++) if (comp[i] === best) { remap.set(i, keep.length); keep.push(N[i]); }
+    const adj2 = keep.map(() => []);
+    for (let i = 0; i < N.length; i++) {
+      if (comp[i] !== best) continue;
+      for (const k of adj[i]) {
+        if (comp[k] !== best) continue;
+        adj2[remap.get(i)].push(remap.get(k));
+      }
+    }
+    this.nav = { N: keep, adj: adj2 };
+    this.navStats = { total: N.length, kept: keep.length, isolated: N.length - keep.length };
+    if (keep.length < 8) {
+      this.nav = null;
+      throw new Error('شبكة المسارات مش موصولة (' + keep.length + ' نقطة)');
+    }
+    return this.navStats;
+  }
+
+  nearestNode(x, z) {
+    const { N } = this.nav;
+    let bi = 0, bd = 1e9;
+    for (let i = 0; i < N.length; i++) {
+      const d = (N[i].x - x) * (N[i].x - x) + (N[i].z - z) * (N[i].z - z);
+      if (d < bd) { bd = d; bi = i; }
+    }
+    return bi;
+  }
+
+  // A* على الشبكة — المسار كامل مرة واحدة، مش قرار كل فريم
+  findPath(fromX, fromZ, toX, toZ) {
     if (!this.nav) return null;
     const { N, adj } = this.nav;
-    const nearest = (x, z) => {
-      let bi = 0, bd = 1e9;
-      for (let i = 0; i < N.length; i++) { const d = Math.hypot(N[i].x - x, N[i].z - z); if (d < bd) { bd = d; bi = i; } }
-      return bi;
-    };
-    const start = nearest(fromX, fromZ), goal = nearest(toX, toZ);
-    if (start === goal) return [];
-    const prev = new Array(N.length).fill(-1);
-    const q = [start]; prev[start] = start;
-    while (q.length) {
-      const c = q.shift();
+    const start = this.nearestNode(fromX, fromZ), goal = this.nearestNode(toX, toZ);
+    if (start === goal) return [N[goal]];
+    const g = new Float32Array(N.length).fill(Infinity);
+    const f = new Float32Array(N.length).fill(Infinity);
+    const prev = new Int32Array(N.length).fill(-1);
+    const open = [start];
+    const inOpen = new Uint8Array(N.length);
+    const closed = new Uint8Array(N.length);
+    const h = i => Math.hypot(N[i].x - N[goal].x, N[i].z - N[goal].z);
+    g[start] = 0; f[start] = h(start); inOpen[start] = 1;
+    let guard = 0;
+    while (open.length && guard++ < 20000) {
+      let bi = 0;
+      for (let i = 1; i < open.length; i++) if (f[open[i]] < f[open[bi]]) bi = i;
+      const c = open.splice(bi, 1)[0];
+      inOpen[c] = 0;
       if (c === goal) break;
-      for (const n of adj[c]) if (prev[n] === -1) { prev[n] = c; q.push(n); }
+      closed[c] = 1;
+      for (const n of adj[c]) {
+        if (closed[n]) continue;
+        const t = g[c] + Math.hypot(N[n].x - N[c].x, N[n].z - N[c].z);
+        if (t < g[n]) {
+          g[n] = t; f[n] = t + h(n); prev[n] = c;
+          if (!inOpen[n]) { open.push(n); inOpen[n] = 1; }
+        }
+      }
     }
-    if (prev[goal] === -1) return null;
+    if (prev[goal] === -1 && goal !== start) return null;
     const path = [];
     let cur = goal;
-    while (cur !== start) { path.unshift(cur); cur = prev[cur]; if (cur === -1) return null; }
+    while (cur !== -1 && cur !== start) { path.unshift(N[cur]); cur = prev[cur]; }
     return path;
   }
 
@@ -983,10 +1062,15 @@ export class GameRuntime {
       if (blocked) {
         // مفيش خط نظر: يمشي على عُقد الممرات لحد ما يشوف اللاعب
         e.navT = (e.navT || 0) - dt;
-        if (!e.navIdx || e.navT <= 0) { e.navIdx = this.navPath(ex, ez, p.x, p.z); e.navT = 2; }
-        while (e.navIdx && e.navIdx.length) {
-          const n = this.nav.N[e.navIdx[0]];
-          if (Math.hypot(n.x - ex, n.z - ez) < 1.4) { e.navIdx.shift(); continue; }
+        const pMoved = e.navP ? Math.hypot(p.x - e.navP.x, p.z - e.navP.z) : 99;
+        if (!e.navPath || e.navT <= 0 || pMoved > 2.5) {
+          e.navPath = this.findPath(ex, ez, p.x, p.z) || [];
+          e.navP = { x: p.x, z: p.z };
+          e.navT = 1.2;
+        }
+        while (e.navPath && e.navPath.length) {
+          const n = e.navPath[0];
+          if (Math.hypot(n.x - ex, n.z - ez) < 1.0) { e.navPath.shift(); continue; }
           navTarget = n; break;
         }
         if (navTarget) {
@@ -997,7 +1081,7 @@ export class GameRuntime {
           mz = dirX * e.strafe + dirZ * .55;
         }
       } else {
-        e.navIdx = null;
+        e.navPath = null;
       }
       if (!blocked && d > keep) {
         mx = dirX; mz = dirZ;
