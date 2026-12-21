@@ -749,7 +749,7 @@ export class GameRuntime {
           }
         }
       });
-    } else if (t.model === 'ghost' && this.ghostModel && this.useGhostModel) {
+    } else if (t.model === 'ghost' && this.ghostModel && this.useGhostModel !== false) {
       // شبح بإنسان بالطو (مش جندي مدرّع) بخامة دخانية شفافة
       const gbody = skeletonClone(this.ghostModel.scene);
       root = new THREE.Group();
