@@ -466,6 +466,9 @@ export class GameEditor {
     $('#gDel').onclick = () => this.del();
     $('#gExport').onclick = () => this.exportHTML();
     if ($('#gExportOnline')) $('#gExportOnline').onclick = () => this.exportHTML(true);
+    const newBtn = document.getElementById('gNewBtn');
+    if (newBtn) newBtn.onclick = () => this.showNewGame();
+
     $('#gTgl').onclick = () => {
       const p = document.getElementById('gpanel');
       p.classList.toggle('open');
@@ -513,6 +516,49 @@ export class GameEditor {
     el.className = 'show' + (bad ? ' bad' : '');
     clearTimeout(this._mt);
     this._mt = setTimeout(() => { el.className = ''; }, 3500);
+  }
+
+  // شاشة واحدة: اختار نوع اللعبة، اكتب الاسم، اعمل اللعبة
+  showNewGame() {
+    if (!this.host) return;
+    const old = document.getElementById('gNew');
+    if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'gNew';
+    const desc = { action: 'أعداء ومهمة قتال', horror: 'ضباب وأشباح', shooter: 'ميدان وأهداف', city: 'أزقة وعربيات', mythic: 'وحوش خارقة' };
+    const keys = Object.keys(TEMPLATES);
+    const cards = keys.map(k => `<button class="gnew-card" data-k="${k}" type="button"><b>${TEMPLATES[k].name.split('—')[0].trim()}</b><small>${desc[k] || ''}</small></button>`).join('');
+    box.innerHTML = `<div class="gnew-in">
+      <h2>اعمل لعبة جديدة</h2>
+      <p class="sub">اختار نوع اللعبة، اكتب اسمها، ودوس اعمل اللعبة.</p>
+      <div class="gnew-grid">${cards}</div>
+      <input id="gnewName" placeholder="اسم اللعبة" maxlength="40">
+      <button id="gnewGo" class="gold" type="button">اعمل اللعبة</button>
+      <button id="gnewClose" type="button">رجوع للمصنع</button>
+    </div>`;
+    this.host.appendChild(box);
+    this.newKey = keys[0];
+    const nm = box.querySelector('#gnewName');
+    const mark = () => box.querySelectorAll('.gnew-card').forEach(b => b.classList.toggle('on', b.dataset.k === this.newKey));
+    box.querySelectorAll('.gnew-card').forEach(b => b.onclick = () => {
+      this.newKey = b.dataset.k;
+      nm.value = TEMPLATES[this.newKey].name;
+      mark();
+    });
+    nm.value = TEMPLATES[this.newKey].name;
+    mark();
+    box.querySelector('#gnewClose').onclick = () => box.remove();
+    box.querySelector('#gnewGo').onclick = async () => {
+      const key = this.newKey;
+      const name = (nm.value || '').trim() || TEMPLATES[key].name;
+      Object.assign(this.cfg, cloneTemplate(key));
+      this.cfg.name = name;
+      this.sel = null;
+      this.syncForm();
+      await this.rebuild();
+      box.remove();
+      this.play();
+    };
   }
 
   async play() {

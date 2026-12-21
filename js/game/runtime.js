@@ -1804,6 +1804,7 @@ export class GameRuntime {
     if (this.state.phase !== 'playing') return;
     this.state.phase = win ? 'won' : 'lost';
     this.firing = false;
+    if (this.hud) this.hud.classList.add('g-wait');
     if (document.pointerLockElement) document.exitPointerLock();
     win ? this.sfx.win() : this.sfx.lose();
     const box = document.createElement('div');

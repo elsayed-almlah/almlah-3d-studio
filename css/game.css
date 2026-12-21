@@ -103,3 +103,17 @@ header .brand { min-width: 0; }
 
 /* الهود مخفي لحد ما اللاعب يدوس ابدأ */
 .g-hud.g-wait .g-top, .g-hud.g-wait .g-touch, .g-hud.g-wait .g-ammo, .g-hud.g-wait .g-score, .g-hud.g-wait .g-cross { display: none !important; }
+
+/* شاشة اعمل لعبة جديدة */
+#gNew { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(4,4,8,.92); backdrop-filter: blur(4px); overflow: auto; padding: 14px; }
+.gnew-in { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+.gnew-in h2 { margin: 0; font-size: 1.5rem; color: #ffdf8a; }
+.gnew-in .sub { margin: 0 0 6px; font-size: .9rem; color: #cbbfa8; }
+.gnew-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gnew-card { display: flex; flex-direction: column; gap: 3px; padding: 12px 10px; border-radius: 12px; border: 1px solid #3a3324; background: #17140e; color: #f0e6d2; cursor: pointer; }
+.gnew-card b { font-size: 1rem; }
+.gnew-card small { font-size: .72rem; color: #a99e88; }
+.gnew-card.on { border-color: #f3d97a; background: #241d0e; box-shadow: 0 0 0 2px rgba(243,217,122,.25) inset; }
+#gnewName { padding: 11px 12px; border-radius: 10px; border: 1px solid #3a3324; background: #0f0d09; color: #f0e6d2; font-size: 1rem; text-align: center; }
+#gnewGo { padding: 13px; border-radius: 12px; font-size: 1.05rem; font-weight: 700; }
+#gnewClose { padding: 9px; border-radius: 10px; background: #191610; color: #b9ae98; border: 1px solid #2f2a1e; }
