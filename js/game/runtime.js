@@ -309,7 +309,7 @@ export class GameRuntime {
     const fogAmt = env.fog == null ? .15 : env.fog;
     const isCityScene = env.ground === 'street';
     const far = isCityScene ? (env.size || 70) * 1.55 : (env.size || 70) * (1.6 - fogAmt * 1.15);
-    const fogCol = new THREE.Color(L.fog).lerp(skyHorC, isCityScene ? .55 : .2);
+    const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : new THREE.Color(L.fog).lerp(skyHorC, .2);
     scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .25)), Math.max(20, far));
 
     const hemi = new THREE.HemisphereLight(L.sunColor, '#20242c', L.hemi);
