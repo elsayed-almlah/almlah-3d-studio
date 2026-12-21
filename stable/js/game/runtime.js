@@ -22,8 +22,8 @@ export const ENEMY_TYPES = {
   soldier: { name: 'جندي', hp: 100, speed: 2.6, dmg: 5, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier', proj: 'bullet', projDmg: 5, projRange: 24, projSpeed: 34, projRate: 2.4 },
   zombie: { name: 'زومبي', hp: 160, speed: 1.6, dmg: 7, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
   ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
-  monster: { name: 'وحش', hp: 320, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .95, model: 'monster', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
-  dragon: { name: 'كائن أسطوري', hp: 420, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: 1.1, model: 'dragon', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
+  monster: { name: 'مقاتل ثقيل', hp: 320, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'soldier', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
+  dragon: { name: 'قائد مسلّح', hp: 420, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
 };
 
 const GROUNDS = {
@@ -375,7 +375,7 @@ export class GameRuntime {
 
   async spawnEnemy(def) {
     const t = ENEMY_TYPES[def.type] || ENEMY_TYPES.soldier;
-    const scale = def.scale || 1;
+    const scale = def.scale || (def.type === 'dragon' ? 1.15 : def.type === 'monster' ? 1.1 : 1);
     // تحميل التنين الحقيقي عند الحاجة فقط (مش في كل لعبة)
     if ((t.model === 'dragon' || t.model === 'monster') && !this.creatureModel && !this.creatureTried) {
       this.creatureTried = true;
