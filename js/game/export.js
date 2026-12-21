@@ -118,7 +118,7 @@ try {
     urls[id] = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
   }
   const mod = await import(urls['js/game/play.js']);
-  await mod.startGame(document.getElementById('game'), CFG);
+  window.__game = await mod.startGame(document.getElementById('game'), CFG);
   if (boot) boot.remove();
 } catch (e) {
   window.__offErr = String((e && e.stack) || e);
