@@ -24,6 +24,10 @@ fix(d + '/js/*.js', "'../assets/", "'../../assets/")
 fix(d + '/js/game/*.js', "'../../assets/", "'../../../assets/")
 fix(d + '/js/engine/*.js', "'../../assets/", "'../../../assets/")
 PYEOF
+# نسخة ثابتة (stable) عشان ألعاب HTML المصدَّرة تفضل شغالة بعد حذف النسخ القديمة
+rm -rf stable
+cp -r "$DIR" stable
+
 # index.html في الجذر يحمّل النسخة الجديدة
 python3 - "$N" <<'PY'
 import sys, re

@@ -1,9 +1,20 @@
 // تصدير لعبة HTML مستقلة — مستخدم من الورشة ومصنع الألعاب.
 export async function exportGameHTML(cfg) {
   const json = JSON.stringify(cfg).replace(/</g, '\\u003c');
-  const playUrl = new URL('./play.js', import.meta.url).href;
+  // مسار ثابت (stable) عشان اللعبة المصدَّرة تفضل شغالة حتى بعد حذف النسخ القديمة
+  let playUrl = new URL('./play.js', import.meta.url).href;
   let css = '';
-  try { css = await fetch(new URL('../../css/game.css', import.meta.url)).then(r => r.text()); } catch (e) { }
+  try {
+    const stable = new URL('../../../stable/js/game/play.js', import.meta.url);
+    const r = await fetch(stable, { method: 'GET' });
+    if (r.ok) playUrl = stable.href;
+  } catch (e) { }
+  try {
+    const cssUrl = playUrl.includes('/stable/')
+      ? new URL('../../../stable/css/game.css', import.meta.url)
+      : new URL('../../css/game.css', import.meta.url);
+    css = await fetch(cssUrl).then(r => r.text());
+  } catch (e) { }
   const name = (cfg.name || 'لعبة').replace(/[<>&"]/g, '');
   const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
