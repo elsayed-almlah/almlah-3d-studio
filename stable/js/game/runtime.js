@@ -286,7 +286,7 @@ export class GameRuntime {
       for (let i = 0; i < 5; i++) {
         const m = new THREE.Mesh(
           new THREE.PlaneGeometry(size * 1.6, size * 1.6).rotateX(-Math.PI / 2),
-          new THREE.MeshBasicMaterial({ map: mt, transparent: true, opacity: .22, depthWrite: false })
+          new THREE.MeshBasicMaterial({ map: mt, transparent: true, opacity: .08, depthWrite: false })
         );
         m.position.set(rnd(-size * .4, size * .4), .25 + i * .06, rnd(-size * .4, size * .4));
         m.userData.drift = rnd(.1, .3);
@@ -369,7 +369,7 @@ export class GameRuntime {
     }
 
     // نور من ورا اللاعب — يحدد الكتف والضهر عشان يبان مجسم مش بقعة سودة
-    const rim = new THREE.PointLight('#9dc0ff', 4.2, 3.4, 2);
+    const rim = new THREE.PointLight('#9dc0ff', 8, 4.2, 2);
     rim.position.set(0, 1.9, -1.35);
     player.add(rim);
     this.rimLight = rim;
