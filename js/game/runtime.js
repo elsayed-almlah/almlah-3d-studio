@@ -761,7 +761,7 @@ export class GameRuntime {
       gbody.position.y -= gbb0.min.y;
       root.userData.body = gbody;
       root.userData.clips = this.ghostModel.animations || [];
-      const gMat = new THREE.MeshStandardMaterial({ color: '#5a6674', transparent: true, opacity: .5, roughness: 1, metalness: 0, depthWrite: false });
+      const gMat = new THREE.MeshStandardMaterial({ color: '#434c58', transparent: true, opacity: .42, roughness: 1, metalness: 0, depthWrite: false });
       gMat.userData.ghost = true;
       gbody.traverse(o => { if (o.isMesh) { o.castShadow = false; o.material = gMat; } });
       const gh = Math.max(1.6, (gbb0.max.y - gbb0.min.y));
