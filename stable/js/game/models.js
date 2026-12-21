@@ -105,8 +105,104 @@ const matTex = (key, texFn, opts = {}) => {
 
 export const PROP_NAMES = {
   box: 'صندوق', crate: 'صندوق خشب', wall: 'حائط', pillar: 'عمود', barrel: 'برميل',
-  tree: 'شجرة', rock: 'صخرة', car: 'عربية', lamp: 'عمود نور', grave: 'شاهد قبر'
+  tree: 'شجرة', rock: 'صخرة', car: 'عربية', lamp: 'عمود نور', grave: 'شاهد قبر',
+  building: 'مبنى', alleyLamp: 'لمبة حيط'
 };
+
+
+// ---------- المدينة: واجهات مباني وأرضية حجرية ----------
+export function facadeTex() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#6c6a63'; x.fillRect(0, 0, 256, 512);
+  // تفاوت في اللون
+  for (let i = 0; i < 900; i++) {
+    const g = 90 + Math.random() * 55;
+    x.fillStyle = `rgba(${g},${g - 4},${g - 10},.18)`;
+    x.fillRect(Math.random() * 256, Math.random() * 512, 6 + Math.random() * 20, 4 + Math.random() * 16);
+  }
+  // شبابيك
+  for (let r = 0; r < 4; r++) {
+    for (let col = 0; col < 2; col++) {
+      const wx = 26 + col * 118, wy = 40 + r * 108, ww = 74, wh = 78;
+      x.fillStyle = '#2a2c30'; x.fillRect(wx, wy, ww, wh);
+      x.strokeStyle = '#8d8a80'; x.lineWidth = 5; x.strokeRect(wx, wy, ww, wh);
+      x.strokeStyle = '#4a4c50'; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(wx + ww / 2, wy); x.lineTo(wx + ww / 2, wy + wh); x.stroke();
+      // شبك مقفول على بعض الشبابيك
+      if ((r + col) % 3 === 0) {
+        x.fillStyle = 'rgba(120,96,64,.85)';
+        for (let k = 0; k < 5; k++) x.fillRect(wx + 2, wy + 8 + k * 14, ww - 4, 7);
+      }
+    }
+  }
+  // باب خشب تحت
+  x.fillStyle = '#4a3218'; x.fillRect(96, 400, 66, 106);
+  x.strokeStyle = '#2f2010'; x.lineWidth = 4; x.strokeRect(96, 400, 66, 106);
+  x.fillStyle = '#8a6a3a'; x.fillRect(120, 400, 4, 106);
+  // مواسير
+  x.fillStyle = '#55585c'; x.fillRect(14, 0, 9, 512); x.fillRect(236, 0, 8, 512);
+  x.fillStyle = '#6c7075'; x.fillRect(14, 120, 9, 10); x.fillRect(236, 300, 8, 10);
+  // رشومات وبقع
+  x.fillStyle = 'rgba(30,30,34,.35)';
+  for (let i = 0; i < 14; i++) { x.beginPath(); x.ellipse(Math.random() * 256, Math.random() * 512, 8 + Math.random() * 24, 6 + Math.random() * 20, 0, 0, 7); x.fill(); }
+  x.strokeStyle = 'rgba(180,70,120,.55)'; x.lineWidth = 6;
+  x.beginPath(); x.moveTo(40, 330); x.quadraticCurveTo(90, 300, 130, 340); x.quadraticCurveTo(170, 370, 210, 330); x.stroke();
+  x.strokeStyle = 'rgba(90,180,200,.45)'; x.lineWidth = 5;
+  x.beginPath(); x.moveTo(60, 350); x.lineTo(150, 380); x.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+export function streetTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#4c4d4f'; x.fillRect(0, 0, 512, 512);
+  // بلاط مكسور
+  const cell = 64;
+  for (let gy = 0; gy < 512; gy += cell) {
+    for (let gx = 0; gx < 512; gx += cell) {
+      const g = 62 + Math.random() * 26;
+      x.fillStyle = `rgb(${g},${g + 1},${g + 3})`;
+      x.fillRect(gx + 1, gy + 1, cell - 2, cell - 2);
+      if (Math.random() < .18) { x.strokeStyle = 'rgba(25,25,28,.7)'; x.lineWidth = 2; x.beginPath(); x.moveTo(gx + 8, gy + 8); x.lineTo(gx + cell - 10, gy + cell - 12); x.stroke(); }
+    }
+  }
+  // شقوق
+  x.strokeStyle = 'rgba(20,20,22,.75)'; x.lineWidth = 2;
+  for (let i = 0; i < 22; i++) {
+    let px = Math.random() * 512, py = Math.random() * 512;
+    x.beginPath(); x.moveTo(px, py);
+    for (let k = 0; k < 6; k++) { px += (Math.random() - .5) * 60; py += (Math.random() - .5) * 60; x.lineTo(px, py); }
+    x.stroke();
+  }
+  // بقع مية بتلمع
+  for (let i = 0; i < 9; i++) {
+    const px = Math.random() * 512, py = Math.random() * 512, r = 18 + Math.random() * 34;
+    const gr = x.createRadialGradient(px, py, 2, px, py, r);
+    gr.addColorStop(0, 'rgba(120,140,160,.55)');
+    gr.addColorStop(.7, 'rgba(60,72,86,.35)');
+    gr.addColorStop(1, 'rgba(40,44,50,0)');
+    x.fillStyle = gr; x.beginPath(); x.ellipse(px, py, r, r * .6, Math.random(), 0, 7); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+export function mistTex() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(190,205,225,.5)');
+  gr.addColorStop(1, 'rgba(190,205,225,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
 
 export function buildProp(type) {
   const g = new THREE.Group();
@@ -185,6 +281,24 @@ export function buildProp(type) {
       g.add(mesh(C(.11, .14, 4.2, 8), mat('#3a3a3a', { metalness: .7, roughness: .5 }), 0, 2.1, 0));
       g.add(mesh(B(.9, .12, .3), mat('#3a3a3a', { metalness: .7 }), .35, 4.2, 0));
       g.add(mesh(B(.7, .1, .24), new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffe9a8', emissiveIntensity: 1.1 }), .5, 4.1, 0));
+      break;
+    }
+    case 'building': {
+      const fac = matTex('facade', facadeTex, { roughness: .95 });
+      g.add(mesh(B(4, 6, 10), fac, 0, 3, 0));
+      // كورنيش فوق
+      g.add(mesh(B(4.3, .28, 10.3), mat('#3f3d3a', { roughness: .95 }), 0, 6.1, 0));
+      // رصيف صغير تحت
+      g.add(mesh(B(4.2, .22, 10.2), mat('#5a5854', { roughness: .95 }), 0, .11, 0));
+      break;
+    }
+    case 'alleyLamp': {
+      const metal = mat('#2c2e30', { metalness: .7, roughness: .45 });
+      g.add(mesh(B(.12, .12, .5), metal, 0, 3.1, .25));
+      g.add(mesh(C(.26, .16, .3, 12), metal, 0, 2.95, .5));
+      const bulb = new THREE.MeshStandardMaterial({ color: '#fff0c0', emissive: '#ffcf70', emissiveIntensity: 2.2 });
+      g.add(mesh(new THREE.SphereGeometry(.14, 10, 8), bulb, 0, 2.8, .5));
+      g.userData.lamp = true;
       break;
     }
     case 'grave': {

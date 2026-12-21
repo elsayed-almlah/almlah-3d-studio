@@ -75,35 +75,40 @@ export const TEMPLATES = {
   },
   city: {
     name: 'مدينة — أزقة',
-    env: { ground: 'stone', light: 'golden', fog: .16, size: 80 },
+    env: { ground: 'street', light: 'alley', fog: .88, size: 60, mist: true },
     props: [
-      { type: 'wall', pos: [-10, 12], rot: 90, scale: 1.4 },
-      { type: 'wall', pos: [-10, 2], rot: 90, scale: 1.4 },
-      { type: 'wall', pos: [10, 10], rot: 90, scale: 1.4 },
-      { type: 'wall', pos: [10, -2], rot: 90, scale: 1.4 },
-      { type: 'wall', pos: [0, -12], rot: 0, scale: 1.8 },
-      { type: 'wall', pos: [-18, -8], rot: 0, scale: 1.2 },
-      { type: 'wall', pos: [18, -10], rot: 0, scale: 1.2 },
-      { type: 'car', pos: [-4, 6], rot: 100, scale: 1 },
-      { type: 'car', pos: [6, -6], rot: 15, scale: 1 },
-      { type: 'crate', pos: [-6, -2], rot: 20, scale: 1 },
-      { type: 'crate', pos: [3, 14], rot: -15, scale: 1 },
-      { type: 'barrel', pos: [-2, -6], rot: 0, scale: 1 },
-      { type: 'barrel', pos: [13, 4], rot: 0, scale: 1 },
-      { type: 'pillar', pos: [-14, 18], rot: 0, scale: 1 },
-      { type: 'pillar', pos: [14, 18], rot: 0, scale: 1 },
-      { type: 'wall', pos: [-4, -6], rot: 0, scale: 1 },
-      { type: 'crate', pos: [5, 2], rot: 35, scale: 1 },
-      { type: 'crate', pos: [6.2, 1.2], rot: 10, scale: 1 },
-      { type: 'barrel', pos: [-8, 8], rot: 0, scale: 1 }
+      // حيط شمال الممر الرئيسي
+      { type: 'building', pos: [-3.6, 15], rot: 0, s: [1, 1, 1.6] },
+      { type: 'building', pos: [-3.6, 4], rot: 0, s: [1, 1, .7] },
+      // حيط يمين الممر الرئيسي
+      { type: 'building', pos: [3.6, 17], rot: 0, s: [1, 1, 1.2] },
+      { type: 'building', pos: [3.6, 6], rot: 0, s: [1, 1, 1.2] },
+      // الزق اللي بيلف شمال
+      { type: 'building', pos: [-10, 5], rot: 90, s: [1, 1, 1.4] },
+      { type: 'building', pos: [-10, -3], rot: 90, s: [1, 1, 1.4] },
+      { type: 'building', pos: [-21.5, 1], rot: 0, s: [1, 1, .5] },
+      // فرع مقفول على تحت
+      { type: 'building', pos: [-14, -8], rot: 0, s: [1, 1, .8] },
+      { type: 'building', pos: [-8, -8], rot: 0, s: [1, 1, .8] },
+      // لمبات على الحيط
+      { type: 'alleyLamp', pos: [-1.72, 12], rot: 90, scale: 1 },
+      { type: 'alleyLamp', pos: [-1.72, 5], rot: 90, scale: 1 },
+      { type: 'alleyLamp', pos: [-8, 2.72], rot: 180, scale: 1 },
+      { type: 'alleyLamp', pos: [-15, -0.72], rot: 0, scale: 1 },
+      // غطا وأشياء مرمية
+      { type: 'barrel', pos: [1, 9], rot: 0, scale: 1 },
+      { type: 'crate', pos: [-1, 16], rot: 20, scale: 1 },
+      { type: 'barrel', pos: [-4, 1.5], rot: 0, scale: 1 },
+      { type: 'crate', pos: [-12, 1.2], rot: -12, scale: 1 }
     ],
     enemies: [
-      { type: 'soldier', pos: [-7, -2] }, { type: 'soldier', pos: [8, -4] },
-      { type: 'soldier', pos: [-14, -12] }, { type: 'soldier', pos: [14, -14] },
-      { type: 'zombie', pos: [0, -8] },
-      { type: 'monster', pos: [0, -20], scale: 1.1 }
+      { type: 'soldier', pos: [0, 13] },
+      { type: 'soldier', pos: [0.6, 7] },
+      { type: 'soldier', pos: [-6, 1.2] },
+      { type: 'zombie', pos: [-11, 1.6] },
+      { type: 'sniper', pos: [-18, 1] }
     ],
-    player: { pos: [0, 24] },
+    player: { pos: [0, 22] },
     rules: { objective: 'kill_all', time: 200, health: 110, weapon: 'rifle', speed: 6 }
   },
   mythic: {
