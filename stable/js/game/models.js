@@ -145,9 +145,7 @@ function buildSign(word, bg, fg, armSide) {
   board.position.set(1.02, armY - .3, 0);
   board.castShadow = true;
   g.add(board);
-  const glow = new THREE.PointLight(new THREE.Color(bg), 2.2, 5, 2);
-  glow.position.set(1.02, armY - .3, 0);
-  g.add(glow);
+
   // إضاءة خفيفة من اليافطة نفسها
   g.userData.signGlow = { x: .95, y: -.18, z: 0, color: bg };
   return g;
