@@ -4,7 +4,7 @@ addEventListener('error', e => window.__errs.push(String(e.message || e)));
 addEventListener('unhandledrejection', e => window.__errs.push(String((e.reason && e.reason.message) || e.reason)));
 
 const body = document.body;
-body.dataset.tab = 'studio';
+body.dataset.tab = 'game';
 
 const views = { studio: document.getElementById('vStudio'), game: document.getElementById('vGame') };
 let editor = null;
@@ -87,5 +87,7 @@ if (sendBtn) {
 
 // تهيئة الورشة (main.js بيشتغل لوحده عند الاستيراد)
 const onlyGame = /[?&]only=game/.test(location.search);
-if (onlyGame) setTab('game');
+// الافتراضي: مصنع الألعاب (سيد بيفتح يعمل لعبة) — الورشة تبقى باختياره
+const wantStudio = /[?&]studio=1/.test(location.search);
+if (onlyGame || !wantStudio) setTab('game');
 else import('./main.js').catch(e => console.error('workshop', e));
