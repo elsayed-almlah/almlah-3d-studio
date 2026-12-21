@@ -747,11 +747,13 @@ export class GameRuntime {
     }
 
     // الكاميرا — فوق الكتف وبعيدة: اللاعب في الربع التحتاني والنشان في الفاضي قدامه
-    const dist = this.camDist, cy = Math.cos(this.pitch), sh = .85;
-    const camX = p.position.x + Math.sin(this.yaw) * dist * cy + rx * sh;
-    const camZ = p.position.z + Math.cos(this.yaw) * dist * cy + rz * sh;
-    this.camera.position.set(camX, p.position.y + 3.9 + Math.sin(this.pitch) * dist, camZ);
-    this.camera.lookAt(p.position.x + fx * 14 + rx * sh, p.position.y + 1.2 + Math.sin(this.pitch) * dist * .9, p.position.z + fz * 14 + rz * sh);
+    const dist = this.camDist, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), sh = .6;
+    const camX = p.position.x + Math.sin(this.yaw) * dist * cp + rx * sh;
+    const camZ = p.position.z + Math.cos(this.yaw) * dist * cp + rz * sh;
+    const camY = p.position.y + 2.4 + sp * dist;
+    this.camera.position.set(camX, camY, camZ);
+    // محور الكاميرا = محور التصويب بالظبط، فالنشان هو اللي الطلقة بتروح عليه
+    this.camera.lookAt(camX + fx * cp * 30, camY + sp * 30, camZ + fz * cp * 30);
 
     // الأهداف
     if (this.objective === 'collect') {
@@ -1054,9 +1056,8 @@ export class GameRuntime {
     setTimeout(() => { if (this.el) this.el.flash.style.opacity = 0; }, 60);
 
     const origin = this.camera.position.clone();
-    const fwd = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
-    const aim = this.player.position.clone().addScaledVector(fwd, 45).add(new THREE.Vector3(0, 1.15, 0));
-    const dir = aim.sub(origin).normalize();
+    const dir = new THREE.Vector3();
+    this.camera.getWorldDirection(dir);
     const pellets = w.pellets || 1;
     for (let i = 0; i < pellets; i++) {
       const d2 = dir.clone();
