@@ -91,12 +91,15 @@ header .brand { min-width: 0; }
 .g-credit { margin: 6px 0 2px; color: #9d9478; font-size: .68rem; line-height: 1.5; }
 
 /* شاشة البداية */
-.g-start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(circle at 50% 40%, rgba(20,16,10,.55), rgba(3,3,6,.86)); color: #f6e6c4; text-align: center; pointer-events: auto; z-index: 22; padding: 20px; }
-.g-start h1 { font-size: 1.5rem; margin: 0; color: #f3d97a; text-shadow: 0 2px 14px rgba(0,0,0,.8); }
-.g-start .sub { margin: 0; font-size: .85rem; color: #cbbfa8; }
-.g-start .best { margin: 2px 0 10px; font-size: .8rem; color: #9c9482; }
-.g-start .go { font-size: 1rem; padding: 12px 30px; border-radius: 12px; border: 1px solid #f3d97a; background: linear-gradient(#f3d97a, #c9a94a); color: #241a08; font-weight: 700; }
+.g-start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: radial-gradient(circle at 50% 45%, rgba(20,16,10,.45), rgba(3,3,6,.78)); backdrop-filter: blur(5px) saturate(.9); -webkit-backdrop-filter: blur(5px) saturate(.9); color: #f6e6c4; text-align: center; pointer-events: auto; z-index: 22; padding: 20px; }
+.g-start h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: .5px; margin: 0 0 4px; color: #ffdf8a; text-shadow: 0 3px 18px rgba(0,0,0,.95), 0 0 26px rgba(243,217,122,.35); }
+.g-start .sub { margin: 0; font-size: 1rem; color: #ded2ba; }
+.g-start .best { margin: 8px 0 14px; font-size: 1.05rem; color: #f3d97a; font-weight: 700; }
+.g-start .go { font-size: 1.1rem; padding: 14px 36px; border-radius: 12px; border: 1px solid #f3d97a; background: linear-gradient(#f3d97a, #c9a94a); color: #241a08; font-weight: 700; }
 .g-end .score { color: #f3d97a; font-size: .95rem; margin-top: 2px; }
 /* النقط في الهود */
 .g-score { position: absolute; left: 14px; bottom: 52px; color: #f3d97a; background: #000b; padding: 5px 10px; border-radius: 9px; font-size: .78rem; direction: rtl; }
 @media (max-width: 480px) { .g-score { bottom: auto; top: 84px; left: 10px; font-size: .72rem; } }
+
+/* الهود مخفي لحد ما اللاعب يدوس ابدأ */
+.g-hud.g-wait .g-top, .g-hud.g-wait .g-touch, .g-hud.g-wait .g-ammo, .g-hud.g-wait .g-score, .g-hud.g-wait .g-cross { display: none !important; }

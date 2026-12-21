@@ -11,6 +11,11 @@ import { sfxSettings, saveSfx } from './settings.js';
 export const SOLDIER_URL = new URL('../../../assets/soldier.glb', import.meta.url).href;
 export const CREATURE_URL = new URL('../../../assets/creature.glb', import.meta.url).href;
 
+const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+function arNum(n) {
+  return String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]);
+}
+
 export const WEAPONS = {
   pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .004, auto: false, range: 90 },
   rifle: { name: 'رشاش', dmg: 19, ammo: 30, rate: .12, reload: 1.6, spread: .006, auto: true, range: 110 },
@@ -804,13 +809,18 @@ export class GameRuntime {
     const box = document.createElement('div');
     box.className = 'g-start';
     const title = (this.cfg && this.cfg.name) ? this.cfg.name : 'لعبة';
-    const waves = this.waveTotal ? `<p class="sub">${this.waveTotal} موجات · اقضي على كل الأعداء</p>` : '<p class="sub">اقضي على كل الأعداء</p>';
+    const waves = this.waveTotal ? `<p class="sub">${arNum(this.waveTotal)} موجات — اصمد لآخرها</p>` : '<p class="sub">اصمد لآخر الأعداء</p>';
     box.innerHTML = `<h1>${title}</h1>${waves}
-      <p class="best">أعلى نتيجة: ${this.best}</p>
+      <p class="best">أعلى نتيجة: ${arNum(this.best)}</p>
       <button class="go" type="button">ابدأ اللعب</button>`;
     this.host.appendChild(box);
+    if (this.hud) this.hud.classList.add('g-wait');
+    // كادر سينمائي من الزق ورا شاشة البداية
+    this.camera.position.set(0, 2.5, 24.5);
+    this.camera.lookAt(0, 1.7, 6);
     box.querySelector('.go').onclick = () => {
       box.remove();
+      if (this.hud) this.hud.classList.remove('g-wait');
       this.state.phase = 'playing';
       this.clock.getDelta();
       try { this.sfx.startAmbience(this.cfg.env && this.cfg.env.light === 'night'); } catch (e) { }
