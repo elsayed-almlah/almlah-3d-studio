@@ -751,7 +751,7 @@ export class GameRuntime {
     const camX = p.position.x + Math.sin(this.yaw) * dist * cy + rx * sh;
     const camZ = p.position.z + Math.cos(this.yaw) * dist * cy + rz * sh;
     this.camera.position.set(camX, p.position.y + 3.9 + Math.sin(this.pitch) * dist, camZ);
-    this.camera.lookAt(p.position.x + fx * 9 + rx * sh, p.position.y + .6 + Math.sin(this.pitch) * dist * .9, p.position.z + fz * 9 + rz * sh);
+    this.camera.lookAt(p.position.x + fx * 14 + rx * sh, p.position.y + 1.2 + Math.sin(this.pitch) * dist * .9, p.position.z + fz * 14 + rz * sh);
 
     // الأهداف
     if (this.objective === 'collect') {
