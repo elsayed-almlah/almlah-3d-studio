@@ -79,7 +79,7 @@ export const TEMPLATES = {
     props: [
       // حيط شمال الممر الرئيسي
       { type: 'building', pos: [-3.6, 15], rot: 0, s: [1, 1, 1.6] },
-      { type: 'building', pos: [-3.6, 4], rot: 0, s: [1, 1, .7] },
+      { type: 'building', pos: [-3.6, 5.2], rot: 0, s: [1, 1, .45] },
       // حيط يمين الممر الرئيسي
       { type: 'building', pos: [3.6, 17], rot: 0, s: [1, 1, 1.2] },
       { type: 'building', pos: [3.6, 6], rot: 0, s: [1, 1, 1.2] },
