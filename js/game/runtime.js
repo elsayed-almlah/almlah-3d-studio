@@ -792,7 +792,12 @@ export class GameRuntime {
     const pool = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k] && k !== this.weaponKey);
     if (!pool.length) return;
     const p = this.player.position;
-    const nodes = this.nav.N.filter(n => { const d = Math.hypot(n.x - p.x, n.z - p.z); return d > 8 && d < 26; });
+    const props = (this.props || []).filter(o => o.userData.blocks);
+    const nearProp = (x, z) => props.some(o => Math.hypot(o.position.x - x, o.position.z - z) < 6);
+    const nodes = this.nav.N.filter(n => {
+      const d = Math.hypot(n.x - p.x, n.z - p.z);
+      return d > 7 && d < 30 && nearProp(n.x, n.z);
+    });
     if (nodes.length < 3) return;
     const chosen = [];
     const n = Math.min(3, pool.length);
@@ -815,8 +820,8 @@ export class GameRuntime {
       wm.scale.setScalar(1.9);
       wm.position.y = .78;
       g.add(wm);
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, 2.4, 8, 1, true),
-        new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false }));
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 2.2, 10, 1, true),
+        new THREE.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: .09, side: THREE.DoubleSide, depthWrite: false }));
       beam.position.y = 1.15;
       g.add(beam);
       this.scene.add(g);
