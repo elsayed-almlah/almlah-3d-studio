@@ -605,7 +605,8 @@ export class GameRuntime {
     this.state.time = this.timeLimit;
 
     if (this.objective === 'collect') {
-      const fixed = Array.isArray(cfg.pickups) && cfg.pickups.length ? cfg.pickups : null;
+      const fixed = (cfg.rules && Array.isArray(cfg.rules.pickups) && cfg.rules.pickups.length) ? cfg.rules.pickups
+        : (Array.isArray(cfg.pickups) && cfg.pickups.length ? cfg.pickups : null);
       const n = fixed ? fixed.length : Math.max(3, Math.min(8, Math.round((cfg.enemies || []).length + 3)));
       this.pickupTotal = n;
       for (let i = 0; i < n; i++) {

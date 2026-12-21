@@ -133,8 +133,7 @@ export const TEMPLATES = {
     ],
     player: { pos: [0, 16], outfit: '#7c6a52' },
     // ٣ حاجات على المسار: البوابة → نص المقبرة → جوه الضريح
-    pickups: [[0, 21], [0, 2], [0, -20.5]],
-    rules: { objective: 'collect', time: 0, health: 150, weapon: 'pistol', speed: 5, dark: true }
+    rules: { objective: 'collect', time: 0, health: 150, weapon: 'pistol', speed: 5, dark: true, pickups: [[0, 21], [0, 2], [0, -20.5]] }
   },
   shooter: {
     name: 'إطلاق نار — ميدان',
