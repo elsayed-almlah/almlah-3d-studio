@@ -7,7 +7,7 @@ import { assets, games, newId } from './store.js';
 import { GameRuntime, WEAPONS, ENEMY_TYPES } from './runtime.js';
 import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
 import { sfxSettings, saveSfx } from './settings.js';
-import { exportGameHTML } from './export.js';
+import { exportGameHTML, exportGameOfflineHTML } from './export.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter } from '../chars.js';
 
@@ -465,6 +465,7 @@ export class GameEditor {
     $('#gOpen').onclick = () => this.open();
     $('#gDel').onclick = () => this.del();
     $('#gExport').onclick = () => this.exportHTML();
+    if ($('#gExportOnline')) $('#gExportOnline').onclick = () => this.exportHTML(true);
     $('#gTgl').onclick = () => {
       const p = document.getElementById('gpanel');
       p.classList.toggle('open');
@@ -612,11 +613,13 @@ export class GameEditor {
     this.msg('تم الحذف');
   }
 
-  async exportHTML() {
+  async exportHTML(online) {
     const cfg = JSON.parse(JSON.stringify(this.cfg));
     cfg.name = (document.getElementById('gName').value || cfg.name || 'لعبة').trim();
-    await exportGameHTML(cfg);
-    this.msg('تم تصدير اللعبة كملف HTML');
+    this.msg(online ? 'بيتصدّر…' : 'بيتصدّر أوفلاين… (ممكن ياخد شوية)');
+    if (online) await exportGameHTML(cfg);
+    else await exportGameOfflineHTML(cfg);
+    this.msg(online ? 'تم تصدير نسخة مربوطة بالموقع' : 'تم تصدير لعبة أوفلاين — ملف واحد يشتغل من غير نت');
   }
 
   async loadCfg(cfg) {

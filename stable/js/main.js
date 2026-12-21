@@ -21,7 +21,7 @@ import { makeCharacter, makeWalker, updateWalker, makePerson, makeCivilian, make
 import { duneGround, dustField, updateDust, shrub, palm } from './live.js';
 import { chimneySmoke, laundryLine, palmSway } from './life.js';
 import { GameRuntime } from './game/runtime.js';
-import { exportGameHTML } from './game/export.js';
+import { exportGameHTML, exportGameOfflineHTML } from './game/export.js';
 
 const $ = s => document.querySelector(s);
 const say = (t, bad) => { const m = $('#msg'); m.textContent = t; m.className = bad ? 'bad show' : 'show'; clearTimeout(say.t); say.t = setTimeout(() => m.className = '', 4500); };
@@ -960,8 +960,8 @@ $('#factoryBtn').onclick = async () => {
 $('#exportGame').onclick = async () => {
   const cfg = await sceneToGame();
   if (!cfg) return;
-  exportGameHTML(cfg);
-  say('تم تصدير اللعبة كملف HTML');
+  say('بيتصدّر أوفلاين… استنى شوية');
+  exportGameOfflineHTML(cfg).then(() => say('تم تصدير لعبة أوفلاين — ملف واحد يشتغل من غير نت'));
 };
 
 // المكتبة المحلية: ارفع/حمّل الأصل الفعلي فقط عند اختياره، من غير حساب أو خدمة خارجية.
