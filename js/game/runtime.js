@@ -823,7 +823,12 @@ export class GameRuntime {
     const box = document.createElement('div');
     box.className = 'g-start';
     const title = (this.cfg && this.cfg.name) ? this.cfg.name : 'لعبة';
-    const waves = this.waveTotal ? `<p class="sub">${arNum(this.waveTotal)} موجات — اصمد لآخرها</p>` : '<p class="sub">اصمد لآخر الأعداء</p>';
+    let subTxt = 'اقضي على كل الأعداء';
+    if (this.objective === 'survive') subTxt = `اصمد ${arNum(Math.round((this.cfg.rules && this.cfg.rules.time) || 60))} ثانية`;
+    else if (this.objective === 'collect') subTxt = 'اجمع كل الصناديق';
+    else if (this.objective === 'reach') subTxt = 'اوصل للدائرة الخضراء';
+    if (this.waveTotal) subTxt = `${arNum(this.waveTotal)} موجات — اصمد لآخرها`;
+    const waves = `<p class="sub">${subTxt}</p>`;
     box.innerHTML = `<h1>${title}</h1>${waves}
       <p class="best">${this.best > 0 ? 'أعلى نتيجة: ' + this.best : 'لسه مفيش نتيجة'}</p>
       <button class="go" type="button">ابدأ اللعب</button>`;
@@ -1832,7 +1837,7 @@ export class GameRuntime {
     if (sc > this.best) { this.best = sc; try { localStorage.setItem('almlah_best_score', String(sc)); } catch (e) { } }
     const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${this.best}`;
     box.innerHTML = `<h2>${win ? 'انتصرت' : 'مات'}</h2>
-      <p>${win ? 'خلصت الموجات الخمسة كلها.' : 'الأعداء وصّلوك. جرّب تاني.'}</p>
+      <p>${win ? (this.waveTotal ? `خلصت ${arNum(this.waveTotal)} موجات كلها.` : (this.objective === 'survive' ? 'صمدت لآخر الوقت.' : 'خلصت المهمة كلها.')) : 'الأعداء وصّلوك. جرّب تاني.'}</p>
       <p class="score">النقط: ${sc} · ${bestLine}</p>
       <div class="row"><button class="again" type="button">العب تاني</button><button class="exit" type="button">خروج</button></div>`;
     this.host.appendChild(box);

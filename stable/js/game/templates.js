@@ -28,7 +28,7 @@ export const TEMPLATES = {
       { type: 'zombie', pos: [2, -18] }
     ],
     player: { pos: [0, 22] },
-    rules: { objective: 'kill_all', time: 150, health: 100, weapon: 'rifle', speed: 5.5 }
+    rules: { objective: 'kill_all', time: 240, health: 100, weapon: 'rifle', speed: 5.5, waves: 4 }
   },
   horror: {
     name: 'رعب — اصمد في الضباب',
@@ -71,7 +71,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [20, -8] }
     ],
     player: { pos: [0, 24] },
-    rules: { objective: 'kill_all', time: 180, health: 100, weapon: 'rifle', speed: 6 }
+    rules: { objective: 'kill_all', time: 240, health: 100, weapon: 'rifle', speed: 6, waves: 4 }
   },
   city: {
     name: 'مدينة — أزقة',
@@ -153,7 +153,7 @@ export const TEMPLATES = {
       { type: 'ghost', pos: [-6, -20] }, { type: 'ghost', pos: [6, -20] }
     ],
     player: { pos: [0, 26] },
-    rules: { objective: 'kill_all', time: 200, health: 150, weapon: 'rifle', speed: 6 }
+    rules: { objective: 'kill_all', time: 260, health: 150, weapon: 'rifle', speed: 6, waves: 3 }
   }
 };
 
