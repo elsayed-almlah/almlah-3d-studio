@@ -978,9 +978,10 @@ export class GameRuntime {
       const blocked = this.losBlocked(ex, ez, p.x, p.z);
       const keep = e.keep || e.range * .9;
       let mx = 0, mz = 0;
+      const navStep = blocked ? this.navStep(ex, ez, p.x, p.z) : null;
       if (blocked) {
         // مفيش خط نظر: يمشي على عُقد الممرات لحد ما يشوف اللاعب
-        const step = this.navStep(ex, ez, p.x, p.z);
+        const step = navStep;
         if (step) {
           const sx = step.x - ex, sz = step.z - ez, sd = Math.hypot(sx, sz) || 1;
           mx = sx / sd; mz = sz / sd;
@@ -1015,7 +1016,7 @@ export class GameRuntime {
 
       // لو العدو اتزنق في ركنة وهو بيروح للاعب: يلف حوالين الحيط
       const want = e.speed * dt;
-      if (e.aggro && (e.lastMoved || 0) < want * .45) {
+      if (e.aggro && !navStep && (e.lastMoved || 0) < want * .45) {
         e.stuckT = (e.stuckT || 0) + dt;
         if (e.stuckT > .35) {
           if (!e.detour || (e.detourT || 0) <= 0) {
