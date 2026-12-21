@@ -84,11 +84,11 @@ export const TEMPLATES = {
     env: { ground: 'street', light: 'alley', fog: .88, size: 60, mist: true },
     props: [
       // حيط شمال الممر الرئيسي
-      { type: 'building', pos: [-3.6, 15], rot: 0, s: [1, 1, 1.6] },
-      { type: 'building', pos: [-3.6, 5.2], rot: 0, s: [1, 1, .45] },
+      { type: 'building', pos: [-5.0, 15], rot: 0, s: [1, 1, 1.6] },
+      { type: 'building', pos: [-5.0, 5.2], rot: 0, s: [1, 1, .45] },
       // حيط يمين الممر الرئيسي
-      { type: 'building', pos: [3.6, 17], rot: 0, s: [1, 1, 1.2] },
-      { type: 'building', pos: [3.6, 6], rot: 0, s: [1, 1, 1.2] },
+      { type: 'building', pos: [5.0, 17], rot: 0, s: [1, 1, 1.2] },
+      { type: 'building', pos: [5.0, 6], rot: 0, s: [1, 1, 1.2] },
       // الزق اللي بيلف شمال
       { type: 'building', pos: [-10, 5], rot: 90, s: [1, 1, 1.4] },
       { type: 'building', pos: [-5.5, -3], rot: 90, s: [1, 1, .6] },
@@ -100,27 +100,27 @@ export const TEMPLATES = {
       // سدّ نهاية الزق من ورا اللاعب عشان الأعداء ميلفّوش حول المباني
       { type: 'building', pos: [0, 26.5], rot: 90, s: [1, 1, 1.7] },
       // لمبات على الحيط
-      { type: 'alleyLamp', pos: [-1.72, 12], rot: 90, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [-1.72, 5], rot: 90, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [-3.1, 12], rot: 90, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [-3.1, 5], rot: 90, scale: 1, noBlock: true },
       { type: 'alleyLamp', pos: [-8, 2.72], rot: 180, scale: 1, noBlock: true },
       { type: 'alleyLamp', pos: [-15, -0.72], rot: 0, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [1.72, 18.5], rot: 270, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [3.1, 18.5], rot: 270, scale: 1, noBlock: true },
       // يافطات بارزة على الحيطة
-      { type: 'signCafe', pos: [-1.75, 14], rot: 0, scale: 1, noBlock: true },
-      { type: 'signShop', pos: [1.78, 9.5], rot: 180, scale: 1, noBlock: true },
+      { type: 'signCafe', pos: [-3.13, 14], rot: 0, scale: 1, noBlock: true },
+      { type: 'signShop', pos: [3.16, 9.5], rot: 180, scale: 1, noBlock: true },
       { type: 'signWork', pos: [-8.2, 3.6], rot: 90, scale: 1, noBlock: true },
       { type: 'signBakery', pos: [-14.6, -1.2], rot: 270, scale: 1, noBlock: true },
       // بلكونات وحبال غسيل
-      { type: 'balcony', pos: [-1.62, 17], rot: 0, scale: 1, noBlock: true },
-      { type: 'balcony', pos: [1.62, 12], rot: 180, scale: 1, noBlock: true },
-      { type: 'balcony', pos: [-1.62, 6], rot: 0, scale: 1, noBlock: true },
+      { type: 'balcony', pos: [-3.0, 17], rot: 0, scale: 1, noBlock: true },
+      { type: 'balcony', pos: [3.0, 12], rot: 180, scale: 1, noBlock: true },
+      { type: 'balcony', pos: [-3.0, 6], rot: 0, scale: 1, noBlock: true },
       { type: 'balcony', pos: [-8, -1.6], rot: 90, scale: 1, noBlock: true },
       { type: 'clothesline', pos: [0, 11], rot: 0, scale: 1, noBlock: true },
       { type: 'clothesline', pos: [-10.5, 1.2], rot: 90, scale: 1, noBlock: true },
       // حواف رصيف على جنبي الممر
-      { type: 'curb', pos: [-1.52, 12.5], rot: 0, s: [1, 1, 7], noBlock: true },
-      { type: 'curb', pos: [1.52, 13.5], rot: 0, s: [1, 1, 6.5], noBlock: true },
-      { type: 'curb', pos: [-1.52, 2.6], rot: 90, s: [1, 1, 2.4], noBlock: true },
+      { type: 'curb', pos: [-2.9, 12.5], rot: 0, s: [1, 1, 7], noBlock: true },
+      { type: 'curb', pos: [2.9, 13.5], rot: 0, s: [1, 1, 6.5], noBlock: true },
+      { type: 'curb', pos: [-2.9, 2.6], rot: 90, s: [1, 1, 2.4], noBlock: true },
       // غطا وأشياء مرمية
       { type: 'barrel', pos: [1.4, 9], rot: 0, scale: 1 },
       { type: 'crate', pos: [-1.3, 16], rot: 20, scale: 1 },
@@ -165,7 +165,7 @@ export const TEMPLATES = {
       { type: 'ghost', pos: [-6, -13] }, { type: 'ghost', pos: [6, -13] }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
-    rules: { objective: 'kill_all', time: 260, health: 180, weapon: 'rifle', speed: 6, waves: 3 }
+    rules: { objective: 'kill_all', time: 260, health: 200, weapon: 'rifle', speed: 6, waves: 3 }
   }
 };
 
