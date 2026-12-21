@@ -789,9 +789,10 @@ export class GameRuntime {
     this.camera.lookAt(camX + fx * cp * 30, camY + sp * 30, camZ + fz * cp * 30);
 
     if (this.mists) {
+      const mt = performance.now() / 1000;
       for (const m of this.mists) {
-        m.position.x += Math.sin(t * .2 + m.userData.drift * 10) * dt * .25;
-        m.position.z += Math.cos(t * .17 + m.userData.drift * 8) * dt * .25;
+        m.position.x += Math.sin(mt * .2 + m.userData.drift * 10) * dt * .25;
+        m.position.z += Math.cos(mt * .17 + m.userData.drift * 8) * dt * .25;
       }
     }
 
