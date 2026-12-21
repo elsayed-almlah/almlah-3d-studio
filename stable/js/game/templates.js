@@ -85,7 +85,8 @@ export const TEMPLATES = {
       { type: 'building', pos: [3.6, 6], rot: 0, s: [1, 1, 1.2] },
       // الزق اللي بيلف شمال
       { type: 'building', pos: [-10, 5], rot: 90, s: [1, 1, 1.4] },
-      { type: 'building', pos: [-10, -3], rot: 90, s: [1, 1, 1.4] },
+      { type: 'building', pos: [-5.5, -3], rot: 90, s: [1, 1, .6] },
+      { type: 'building', pos: [-15.5, -3], rot: 90, s: [1, 1, .75] },
       { type: 'building', pos: [-21.5, 1], rot: 0, s: [1, 1, .5] },
       // فرع مقفول على تحت
       { type: 'building', pos: [-14, -8], rot: 0, s: [1, 1, .8] },
