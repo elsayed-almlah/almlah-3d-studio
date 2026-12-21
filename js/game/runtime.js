@@ -745,7 +745,7 @@ export class GameRuntime {
         <div class="g-health"><i></i><span>١٠٠</span></div>
         <div class="g-obj"></div>
         <div class="g-timer"></div>
-        <div class="g-sys"><button class="g-pause" type="button" aria-label="إيقاف مؤقت">⏸</button><button class="g-fs" type="button" aria-label="ملء الشاشة">⛶</button><button class="g-mute" type="button" aria-label="كتم الصوت">🔊</button></div>
+        <div class="g-sys"><button class="g-pause" type="button" aria-label="إيقاف مؤقت">⏸</button><button class="g-fs" type="button" aria-label="ملء الشاشة">⛶</button><button class="g-mute" type="button" aria-label="كتم الصوت">🔊</button><button class="g-exit" type="button" aria-label="خروج">✕</button></div>
       </div>
       <div class="g-cross"><span></span><span></span></div>
       <div class="g-ammo"></div>
@@ -791,6 +791,14 @@ export class GameRuntime {
       taps++;
       if (taps >= 3) { taps = 0; if (this.el.perf) this.el.perf.hidden = !this.el.perf.hidden; }
     });
+    this.el.exit = hud.querySelector('.g-exit');
+    if (this.el.exit) {
+      this.el.exit.onclick = ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        if (this.hooks && this.hooks.onExit) this.hooks.onExit();
+        else { this.state.phase = 'ready'; this.showStart(); }
+      };
+    }
     this.el.mute = hud.querySelector('.g-mute');
     const syncMute = () => {
       if (!this.el.mute) return;
