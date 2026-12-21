@@ -627,7 +627,7 @@ export class GameRuntime {
 
     // أهداف
     const rules = cfg.rules || {};
-    this.useGhostModel = false; // مجسم ماجي للشبح: شغّله بعد ضبط المقاس والهالة
+    this.useGhostModel = true; // مجسم ماجي للشبح: شغّله بعد ضبط المقاس والهالة
     this.weaponList = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k]);
     this.weaponKey = WEAPONS[rules.weapon] ? rules.weapon : 'pistol';
     this.weapon = WEAPONS[this.weaponKey];
@@ -754,24 +754,30 @@ export class GameRuntime {
       const gbody = skeletonClone(this.ghostModel.scene);
       root = new THREE.Group();
       root.add(gbody);
-      // نضبط طول الشبح على طول اللاعب مهما كان مقياس المجسم الأصلي
+      // نطبّع الطول على طول اللاعب (١.٨٥م) مهما كان مقياس المجسم الأصلي
       let gbb0 = new THREE.Box3().setFromObject(gbody);
       const gh0 = gbb0.max.y - gbb0.min.y;
-      if (gh0 > 0) gbody.scale.multiplyScalar((1.85 * Math.max(.6, Math.min(1.6, scale))) / gh0);
+      if (gh0 > 0) gbody.scale.multiplyScalar(1.85 / gh0);
       gbb0 = new THREE.Box3().setFromObject(gbody);
+      const bodyH = Math.max(.6, gbb0.max.y - gbb0.min.y);
+      const bodyW = Math.max(.3, Math.max(gbb0.max.x - gbb0.min.x, gbb0.max.z - gbb0.min.z));
+      // الرجلين على الأرض
       gbody.position.y -= gbb0.min.y;
       root.userData.body = gbody;
       root.userData.clips = this.ghostModel.animations || [];
-      const gMat = new THREE.MeshStandardMaterial({ color: '#434c58', transparent: true, opacity: .42, roughness: 1, metalness: 0, depthWrite: false });
+      root.userData.grounded = true;
+      const gMat = new THREE.MeshStandardMaterial({ color: '#434c58', transparent: true, opacity: .46, roughness: 1, metalness: 0, depthWrite: false });
       gMat.userData.ghost = true;
       gbody.traverse(o => { if (o.isMesh) { o.castShadow = false; o.material = gMat; } });
-      const gh = Math.max(1.6, (gbb0.max.y - gbb0.min.y));
-      for (const [rr, oo] of [[.34, .035], [.46, .022], [.60, .012]]) {
+      // هالة محسوبة من مقاس الجسم نفسه: قطرها أكبر من الطول بـ~٢٠٪
+      const haloR = bodyH * .60;
+      for (const [mul, oo] of [[1, .05], [1.22, .028]]) {
         const hm = new THREE.MeshBasicMaterial({ color: '#3a444f', transparent: true, opacity: oo, depthWrite: false, fog: true });
         hm.userData.ghost = true;
-        const halo = new THREE.Mesh(new THREE.SphereGeometry(gh * rr, 14, 10), hm);
-        halo.scale.set(1, 1.35, 1);
-        halo.position.y = gh * .55;
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(haloR * mul, 18, 12), hm);
+        halo.scale.set(1, 1, 1);
+        halo.position.y = bodyH * .5;
+        halo.userData.ghost = true;
         root.add(halo);
       }
     } else if (t.model === 'ghost' && this.soldier) {
@@ -1840,7 +1846,7 @@ export class GameRuntime {
           e.root.rotation.y += fd * Math.min(1, dt * 5);
         }
         if (e.mixer) { this.enemyAct(e, 'Walk'); e.mixer.update(dt * .7); }
-        if (e.floating) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
+        if (e.floating && !e.root.userData.grounded) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
         continue;
       }
 
@@ -2005,7 +2011,7 @@ export class GameRuntime {
       }
       e.growlT -= dt;
 
-      if (e.floating && e.wind <= 0) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
+      if (e.floating && !e.root.userData.grounded && e.wind <= 0) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
       // العدو لازم يفضل عمودي على الأرض: ميل بسيط جداً في المشي فقط
       const lean = e.moving ? .06 : 0;
       e.root.rotation.x += (lean - e.root.rotation.x) * Math.min(1, dt * 6);
