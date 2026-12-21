@@ -11,11 +11,19 @@ rm -rf "$DIR"
 mkdir -p "$DIR"
 cp -r js css "$DIR"/
 # المكتبة والمجسمات تفضل مجلد واحد مشترك في الجذر — النسخ بتشاور عليه بـ../../assets
-sed -i "s#\.\./assets/#../../assets/#g" "$DIR"/js/*.js
-sed -i "s#\.\./assets/#../../assets/#g" "$DIR"/js/game/*.js
-sed -i "s#\.\./\.\./assets/#../../../assets/#g" "$DIR"/js/engine/*.js
-sed -i "s#\.\./\.\./assets/#../../../assets/#g" "$DIR"/js/game/*.js
 
+python3 - "$DIR" <<'PYEOF'
+import sys, glob, io
+d = sys.argv[1]
+def fix(pattern, old, new):
+    for f in glob.glob(pattern):
+        t = io.open(f, encoding='utf-8').read()
+        if old in t:
+            io.open(f, 'w', encoding='utf-8').write(t.replace(old, new))
+fix(d + '/js/*.js', "'../assets/", "'../../assets/")
+fix(d + '/js/game/*.js', "'../../assets/", "'../../../assets/")
+fix(d + '/js/engine/*.js', "'../../assets/", "'../../../assets/")
+PYEOF
 # index.html في الجذر يحمّل النسخة الجديدة
 python3 - "$N" <<'PY'
 import sys, re
