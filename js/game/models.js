@@ -242,7 +242,7 @@ export function dirtTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const x = c.getContext('2d');
-  x.fillStyle = '#3a3128'; x.fillRect(0, 0, 512, 512);
+  x.fillStyle = '#4a3a26'; x.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 240; i++) {
     const g = 44 + Math.random() * 26;
     x.fillStyle = `rgba(${Math.round(g + 16)},${Math.round(g + 5)},${Math.round(g - 8)},.7)`;
@@ -358,7 +358,7 @@ export function buildProp(type) {
     }
     case 'path': {
       // مسار ترابي بحصى — بدل الأسفلت
-      const m = new THREE.MeshStandardMaterial({ map: dirtTex(), roughness: 1, metalness: 0 });
+      const m = new THREE.MeshStandardMaterial({ map: dirtTex(), color: '#9a8a6a', roughness: 1, metalness: 0 });
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 46), m);
       pl.rotation.x = -Math.PI / 2;
       pl.position.y = .02;

@@ -17,6 +17,8 @@ function arNum(n) {
   return String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]);
 }
 
+const USE_GHOST_MODEL = false; // مجسم mage اتراجع: شكله مش إنسان واقف واضح
+
 export const WEAPONS = {
   pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .004, auto: false, range: 90 },
   rifle: { name: 'رشاش', dmg: 19, ammo: 30, rate: .12, reload: 1.6, spread: .006, auto: true, range: 110 },
@@ -749,7 +751,7 @@ export class GameRuntime {
           }
         }
       });
-    } else if (t.model === 'ghost' && this.ghostModel && this.useGhostModel !== false) {
+    } else if (t.model === 'ghost' && this.ghostModel && USE_GHOST_MODEL) {
       // شبح بإنسان بالطو (مش جندي مدرّع) بخامة دخانية شفافة
       const gbody = skeletonClone(this.ghostModel.scene);
       // المجسم فيه أجزاء مش متحركة (قبعة/عصاية/كاب) بتفضل في مكانها مع الأنيميشن فتبان معلّقة — نخفيها
