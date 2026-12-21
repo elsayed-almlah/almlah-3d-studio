@@ -6,6 +6,7 @@ import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyT
 import { assets } from './store.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter } from '../chars.js';
+import { sfxSettings, saveSfx } from './settings.js';
 
 export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
 
@@ -17,11 +18,11 @@ export const WEAPONS = {
 };
 
 export const ENEMY_TYPES = {
-  soldier: { name: 'جندي', hp: 100, speed: 2.6, dmg: 5, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier' },
+  soldier: { name: 'جندي', hp: 100, speed: 2.6, dmg: 5, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier', proj: 'bullet', projDmg: 5, projRange: 24, projSpeed: 34, projRate: 2.4 },
   zombie: { name: 'زومبي', hp: 160, speed: 1.6, dmg: 7, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
   ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
-  monster: { name: 'وحش', hp: 320, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .95, model: 'monster' },
-  dragon: { name: 'تنين', hp: 420, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: 1.1, model: 'dragon' }
+  monster: { name: 'وحش', hp: 320, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .95, model: 'monster', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
+  dragon: { name: 'تنين', hp: 420, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: 1.1, model: 'dragon', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
 };
 
 const GROUNDS = {
@@ -55,10 +56,22 @@ class Sfx {
   ensure() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
+      if (AC) {
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = sfxSettings.muted ? 0 : sfxSettings.vol;
+        this.master.connect(this.ctx.destination);
+      }
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.master) this.master.gain.value = sfxSettings.muted ? 0 : sfxSettings.vol;
     return this.ctx;
+  }
+  setVol(vol, muted) {
+    sfxSettings.vol = Math.max(0, Math.min(1, vol));
+    sfxSettings.muted = !!muted;
+    saveSfx();
+    if (this.master) this.master.gain.value = sfxSettings.muted ? 0 : sfxSettings.vol;
   }
   noiseBuf() {
     const c = this.ensure(); if (!c) return null;
@@ -80,7 +93,7 @@ class Sfx {
     g.gain.setValueAtTime(vol, t0);
     g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
     if (slideTo) f.frequency.exponentialRampToValueAtTime(Math.max(60, slideTo), t0 + dur);
-    src.connect(f).connect(g).connect(c.destination);
+    src.connect(f).connect(g).connect(this.master || c.destination);
     src.start(t0); src.stop(t0 + dur + .03);
   }
   tone(freq, dur, type = 'sine', vol = .15, slide = 0) {
@@ -90,7 +103,7 @@ class Sfx {
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), c.currentTime + dur);
     g.gain.value = vol;
     g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + dur);
-    o.connect(g).connect(c.destination);
+    o.connect(g).connect(this.master || c.destination);
     o.start(); o.stop(c.currentTime + dur);
   }
   shot(kind) {
@@ -113,7 +126,7 @@ class Sfx {
     const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = dark ? 320 : 620; f.Q.value = .6;
     const g = c.createGain(); g.gain.value = dark ? .028 : .018;
-    src.connect(f).connect(g).connect(c.destination);
+    src.connect(f).connect(g).connect(this.master || c.destination);
     try { src.start(); } catch (e) { }
     this.amb = { src, g };
   }
@@ -126,6 +139,7 @@ export class GameRuntime {
     this.cfg = cfg;
     this.hooks = hooks;
     this.enemies = [];
+    this.projs = [];
     this.tracers = [];
     this.pickups = [];
     this.keys = new Set();
@@ -376,6 +390,7 @@ export class GameRuntime {
       root, type: def.type, hp: t.hp * (def.hpMul || 1), maxHp: t.hp * (def.hpMul || 1),
       speed: t.speed, dmg: t.dmg, range: t.range, rate: t.rate || 1.2, sight: t.sight || 30,
       radius: t.radius || .55, dead: false, cool: rnd(.3, 1.2), wind: 0, aggro: false,
+      proj: t.proj || null, projDmg: t.projDmg || 6, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null,
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
       mixer: null, acts: {}, floating: t.model === 'ghost' || t.model === 'dragon'
     };
@@ -398,7 +413,7 @@ export class GameRuntime {
         <div class="g-health"><i></i><span>١٠٠</span></div>
         <div class="g-obj"></div>
         <div class="g-timer"></div>
-        <div class="g-sys"><button class="g-pause" type="button" aria-label="إيقاف مؤقت">⏸</button><button class="g-fs" type="button" aria-label="ملء الشاشة">⛶</button></div>
+        <div class="g-sys"><button class="g-pause" type="button" aria-label="إيقاف مؤقت">⏸</button><button class="g-fs" type="button" aria-label="ملء الشاشة">⛶</button><button class="g-mute" type="button" aria-label="كتم الصوت">🔊</button></div>
       </div>
       <div class="g-cross"><span></span><span></span></div>
       <div class="g-ammo"></div>
@@ -427,6 +442,20 @@ export class GameRuntime {
       pause: hud.querySelector('.g-pause'),
       fs: hud.querySelector('.g-fs')
     };
+    this.el.mute = hud.querySelector('.g-mute');
+    const syncMute = () => {
+      if (!this.el.mute) return;
+      this.el.mute.textContent = sfxSettings.muted ? '🔇' : '🔊';
+      this.el.mute.classList.toggle('off', !!sfxSettings.muted);
+    };
+    if (this.el.mute) {
+      this.el.mute.onclick = ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        this.sfx.setVol(sfxSettings.vol, !sfxSettings.muted);
+        syncMute();
+      };
+      syncMute();
+    }
     const touchMode = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
     this.el.touch.style.display = touchMode ? 'block' : 'none';
     this.touchMode = touchMode;
@@ -586,6 +615,7 @@ export class GameRuntime {
     this.updateEnemies(dt, t);
     this.updateBullets(dt);
     this.updateTracers(dt);
+    this.updateProjs(dt);
     if (this.firing) this.tryFire(t);
     this.updateHud(dt);
   }
@@ -672,23 +702,48 @@ export class GameRuntime {
 
   propRadius(o) {
     if (!o.userData.rad) {
-      const b = new THREE.Box3().setFromObject(o);
-      const sz = b.getSize(new THREE.Vector3());
-      o.userData.rad = Math.max(.35, Math.min(3, Math.max(sz.x, sz.z) * .45));
+      const b = this.propBox(o);
+      o.userData.rad = Math.max(.35, Math.min(6, Math.max(b.hx, b.hz)));
     }
     return o.userData.rad;
   }
 
+  propBox(o) {
+    if (!o.userData.box) {
+      const b = new THREE.Box3().setFromObject(o);
+      const sz = b.getSize(new THREE.Vector3());
+      const ry = o.rotation.y, c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
+      const det = c * c - sn * sn;
+      let hx, hz;
+      if (Math.abs(det) > 1e-3) { hx = (sz.x * c - sz.z * sn) / (2 * det); hz = (sz.z * c - sz.x * sn) / (2 * det); }
+      else { hx = Math.max(sz.x, sz.z) / 2; hz = Math.min(sz.x, sz.z) / 2; }
+      o.userData.box = { hx: Math.max(.18, hx), hz: Math.max(.18, hz) };
+    }
+    return o.userData.box;
+  }
+
+  // تصادم بصندوق حقيقي بدل دايرة: بيحترم اتجاه الحاجز
   pushOutOfProps(obj, radius) {
     for (const o of this.props || []) {
       if (!o.userData.blocks) continue;
-      const min = this.propRadius(o) + radius;
+      const box = this.propBox(o);
       const dx = obj.position.x - o.position.x, dz = obj.position.z - o.position.z;
-      const d = Math.hypot(dx, dz);
-      if (d < min && d > .001) {
-        obj.position.x = o.position.x + (dx / d) * min;
-        obj.position.z = o.position.z + (dz / d) * min;
+      const c = Math.cos(-o.rotation.y), sn = Math.sin(-o.rotation.y);
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+      const nx = clamp(lx, -box.hx, box.hx), nz = clamp(lz, -box.hz, box.hz);
+      const ox = lx - nx, oz = lz - nz;
+      const d = Math.hypot(ox, oz);
+      if (d > radius) continue;
+      let px, pz;
+      if (d > 1e-4) { px = nx + (ox / d) * radius; pz = nz + (oz / d) * radius; }
+      else {
+        const gapX = box.hx - Math.abs(lx), gapZ = box.hz - Math.abs(lz);
+        if (gapX < gapZ) { px = (lx >= 0 ? 1 : -1) * (box.hx + radius); pz = lz; }
+        else { px = lx; pz = (lz >= 0 ? 1 : -1) * (box.hz + radius); }
       }
+      const c2 = Math.cos(o.rotation.y), s2 = Math.sin(o.rotation.y);
+      obj.position.x = o.position.x + px * c2 - pz * s2;
+      obj.position.z = o.position.z + px * s2 + pz * c2;
     }
   }
 
@@ -735,7 +790,23 @@ export class GameRuntime {
       if (!e.aggro) {
         e.root.rotation.x += (0 - e.root.rotation.x) * Math.min(1, dt * 6);
         e.root.rotation.z = 0;
-        if (e.mixer) { this.enemyAct(e, e.acts.Idle ? 'Idle' : 'Walk'); e.mixer.update(dt * .7); }
+        // دورية: يمشي لهدف عشوائي قريب وهو مش شايف اللاعب
+        if (!e.patrol) { e.patrol = new THREE.Vector3(ex + rnd(-9, 9), 0, ez + rnd(-9, 9)); e.patrolT = rnd(4, 8); }
+        e.patrolT -= dt;
+        const pdx = e.patrol.x - ex, pdz = e.patrol.z - ez, pd = Math.hypot(pdx, pdz);
+        if (pd < 1.2 || e.patrolT <= 0) { e.patrol = null; e.patrolT = 0; }
+        else {
+          const sp = e.speed * .38 * dt;
+          e.root.position.x += (pdx / pd) * sp;
+          e.root.position.z += (pdz / pd) * sp;
+          this.pushOutOfProps(e.root, e.radius);
+          const face = Math.atan2(pdx, pdz) + Math.PI;
+          let fd = face - e.root.rotation.y;
+          while (fd > Math.PI) fd -= Math.PI * 2;
+          while (fd < -Math.PI) fd += Math.PI * 2;
+          e.root.rotation.y += fd * Math.min(1, dt * 5);
+        }
+        if (e.mixer) { this.enemyAct(e, e.patrol ? (e.acts.Walk || e.acts.Idle) : (e.acts.Idle || e.acts.Walk)); e.mixer.update(dt * .7); }
         if (e.floating) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
         continue;
       }
@@ -799,15 +870,21 @@ export class GameRuntime {
       e.cool -= dt;
       if (e.wind > 0) {
         e.wind -= dt;
-        e.root.position.y = Math.sin((1 - Math.max(0, e.wind) / .3) * Math.PI) * .16;
+        e.root.position.y = Math.sin((1 - Math.max(0, e.wind) / .45) * Math.PI) * .16;
         if (e.wind <= 0) {
           e.root.position.y = 0;
-          if (d <= e.range + .45 && !this.losBlocked(e.root.position.x, e.root.position.z, p.x, p.z)) this.damagePlayer(e.dmg);
-          e.cool = e.rate;
+          if (e.pending === 'ranged') {
+            this.fireProj(e);
+            e.cool = e.projRate;
+          } else {
+            if (d <= e.range + .45 && !this.losBlocked(e.root.position.x, e.root.position.z, p.x, p.z)) this.damagePlayer(e.dmg);
+            e.cool = e.rate;
+          }
+          e.pending = null;
         }
-      } else if (d <= e.range && e.cool <= 0 && !blocked) {
-        e.wind = .3;
-        if (e.growlT <= 0) { this.sfx.growl(); e.growlT = 2.6; }
+      } else if (e.cool <= 0 && !blocked) {
+        if (d <= e.range) { e.wind = .3; e.pending = 'melee'; if (e.growlT <= 0) { this.sfx.growl(); e.growlT = 2.6; } }
+        else if (e.proj && d <= e.projRange) { e.wind = .45; e.pending = 'ranged'; }
       }
       e.growlT -= dt;
 
@@ -831,6 +908,54 @@ export class GameRuntime {
           e.root.position.x += (ox / od) * dt * 1.6;
           e.root.position.z += (oz / od) * dt * 1.6;
         }
+      }
+    }
+  }
+
+  fireProj(e) {
+    const p = this.player.position;
+    const kind = e.proj;
+    const color = kind === 'fire' ? '#ff7a1a' : kind === 'rock' ? '#8d6e4f' : '#ffe9a8';
+    const size = kind === 'fire' ? .32 : kind === 'rock' ? .3 : .1;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(size, 10, 8),
+      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: kind === 'bullet' ? 1.6 : 2.4, roughness: .45 }));
+    const from = e.root.position.clone().setY(e.floating ? 1.3 : 1.35);
+    m.position.copy(from);
+    this.scene.add(m);
+    if (kind === 'fire') m.add(new THREE.PointLight('#ff7a1a', 3.2, 9));
+    const dir = new THREE.Vector3(p.x, 1.05, p.z).sub(from).normalize();
+    dir.x += rnd(-.045, .045); dir.z += rnd(-.045, .045); dir.normalize();
+    this.projs.push({ mesh: m, dir, speed: e.projSpeed, dmg: e.projDmg, life: 4, kind });
+    this.sfx.burst(kind === 'fire' ? .3 : .08, kind === 'fire' ? .14 : .1,
+      kind === 'fire' ? 900 : 2200, 1.2, 'bandpass', kind === 'fire' ? 300 : 800);
+  }
+
+  updateProjs(dt) {
+    const p = this.player.position;
+    for (let i = this.projs.length - 1; i >= 0; i--) {
+      const pr = this.projs[i];
+      pr.life -= dt;
+      pr.mesh.position.addScaledVector(pr.dir, pr.speed * dt);
+      const pos = pr.mesh.position;
+      let dead = pr.life <= 0 || pos.y < .02;
+      if (!dead) {
+        for (const o of this.props || []) {
+          if (!o.userData.blocks) continue;
+          if (Math.hypot(pos.x - o.position.x, pos.z - o.position.z) < this.propRadius(o) * .9 && pos.y < 3.2) {
+            dead = true; this.spark(pos.clone()); this.sfx.impact(); break;
+          }
+        }
+      }
+      if (!dead && Math.hypot(pos.x - p.x, pos.z - p.z) < 1.0 && pos.y > .1 && pos.y < 2.4) {
+        this.damagePlayer(pr.dmg);
+        this.spark(pos.clone());
+        dead = true;
+      }
+      if (dead) {
+        this.scene.remove(pr.mesh);
+        pr.mesh.geometry && pr.mesh.geometry.dispose();
+        pr.mesh.material && pr.mesh.material.dispose();
+        this.projs.splice(i, 1);
       }
     }
   }

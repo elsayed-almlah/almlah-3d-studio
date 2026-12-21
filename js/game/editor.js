@@ -6,6 +6,7 @@ import { buildProp, PROP_NAMES, skyTexture } from './models.js';
 import { assets, games, newId } from './store.js';
 import { GameRuntime, WEAPONS, ENEMY_TYPES } from './runtime.js';
 import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
+import { sfxSettings, saveSfx } from './settings.js';
 import { exportGameHTML } from './export.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter } from '../chars.js';
@@ -430,6 +431,26 @@ export class GameEditor {
     };
 
     $('#gPlay').onclick = () => this.play();
+
+    // مستوى الصوت + كتم (بيتحفظ في المتصفح)
+    const playBtn = $('#gPlay');
+    if (playBtn && !document.getElementById('gSfxRow')) {
+      const row = document.createElement('div');
+      row.className = 'g-sfx';
+      row.id = 'gSfxRow';
+      row.innerHTML = '<button type="button" id="gMute">' + (sfxSettings.muted ? '🔇 مكتوم' : '🔊 الصوت') + '</button>' +
+        '<input type="range" id="gVol" min="0" max="100" value="' + Math.round(sfxSettings.vol * 100) + '" aria-label="مستوى الصوت">';
+      playBtn.parentNode.insertBefore(row, playBtn.nextSibling);
+      const mute = row.querySelector('#gMute'), vol = row.querySelector('#gVol');
+      const sync = () => {
+        mute.textContent = sfxSettings.muted ? '🔇 مكتوم' : '🔊 الصوت';
+        vol.value = Math.round(sfxSettings.vol * 100);
+        if (this.rt && this.rt.sfx) this.rt.sfx.setVol(sfxSettings.vol, sfxSettings.muted);
+      };
+      mute.onclick = () => { sfxSettings.muted = !sfxSettings.muted; saveSfx(); sync(); };
+      vol.oninput = () => { sfxSettings.vol = (+vol.value) / 100; saveSfx(); sync(); };
+      this.syncSfx = sync;
+    }
     $('#gStop').onclick = () => this.stop();
     $('#gSave').onclick = () => this.save();
     $('#gOpen').onclick = () => this.open();
