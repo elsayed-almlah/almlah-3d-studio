@@ -162,7 +162,7 @@ export const TEMPLATES = {
       { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 }
     ],
     enemies: [
-      { type: 'dragon', pos: [0, -17], scale: 1.35 },
+      { type: 'dragon', pos: [0, -9], scale: 1.7 },
       { type: 'monster', pos: [-12, -6], scale: 1.1 },
       { type: 'monster', pos: [12, -6], scale: 1.1 },
       { type: 'ghost', pos: [-6, -13] }, { type: 'ghost', pos: [6, -13] }
