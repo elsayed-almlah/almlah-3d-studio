@@ -121,7 +121,8 @@ export const TEMPLATES = {
       { type: 'grave', pos: [-6, 10], rot: 15, scale: 1 },
       { type: 'grave', pos: [6, 12], rot: -11, scale: 1 },
       // نور قليل
-      { type: 'lamp', pos: [0, 6], rot: 0, scale: 1 },
+      { type: 'lamp', pos: [3.4, 6], rot: 0, scale: 1 },
+      { type: 'lamp', pos: [-3.4, 8], rot: 0, scale: 1 },
       { type: 'lamp', pos: [-12, -6], rot: 0, scale: .9 },
       { type: 'lamp', pos: [12, -6], rot: 0, scale: .9 },
       { type: 'tree', pos: [-17, 12], rot: 0, scale: 1.2 },
