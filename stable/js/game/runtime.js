@@ -1299,6 +1299,7 @@ export class GameRuntime {
     try {
       if (this.props && this.props.length) {
         if (!this._camRay) this._camRay = new THREE.Raycaster();
+        this._camRay.camera = this.camera;
         this._camProps = this.solidProps();
         const from = new THREE.Vector3(p.position.x, p.position.y + 1.7, p.position.z);
         const dv = camTarget.clone().sub(from);
@@ -1823,6 +1824,7 @@ export class GameRuntime {
         d2.normalize();
       }
       const ray = new THREE.Raycaster(origin, d2, .1, w.range);
+      ray.camera = this.camera;
       const targets = this.enemies.filter(e => !e.dead).map(e => e.root);
       const hits = ray.intersectObjects(targets, true);
       const pHits = ray.intersectObjects(this.solidProps(), true);
