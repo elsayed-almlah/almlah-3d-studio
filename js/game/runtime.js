@@ -1094,9 +1094,10 @@ export class GameRuntime {
       if (e.strafeT <= 0) { e.strafe *= -1; e.strafeT = rnd(1.2, 3.2); }
 
       // تفادي الحواجز: لو خطوة قدامه داخلة في حاجز، يميل بعيد عنه
+      // (بيتخطى لو ماشي على شبكة المسارات — الشبكة أصلًا متأمّنة ضد الحواجز)
       const look = 1.4 + e.radius;
       const ax2 = ex + mx * look, az2 = ez + mz * look;
-      for (const o of this.props || []) {
+      for (const o of (navTarget ? [] : (this.props || []))) {
         if (!o.userData.blocks) continue;
         const rr = this.propRadius(o) + e.radius + .35;
         const ox = ax2 - o.position.x, oz = az2 - o.position.z;
