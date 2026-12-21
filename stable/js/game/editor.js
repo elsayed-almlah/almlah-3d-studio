@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { buildProp, PROP_NAMES, skyTexture } from './models.js';
+import { buildProp, PROP_NAMES, skyTexture, streetTex } from './models.js';
 import { assets, games, newId } from './store.js';
 import { GameRuntime, WEAPONS, ENEMY_TYPES } from './runtime.js';
 import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
@@ -37,7 +37,13 @@ async function buildGameLink(cfg) {
   return location.origin + root + 'index.html?g=' + enc;
 }
 
-const GROUNDS = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' };
+const GROUNDS = {
+  street: { color: '#cfd3d9', rough: .95, tex: true },
+  sand: { color: '#b9a479', rough: 1 },
+  asphalt: { color: '#3a3d42', rough: .92 },
+  grass: { color: '#3f6b3a', rough: 1 },
+  stone: { color: '#8d8a84', rough: .9 }
+};
 const ENEMY_COLORS = { soldier: '#c0392b', zombie: '#5f7d4a', ghost: '#8fb3ff', monster: '#7a3b8f', dragon: '#9b59b6' };
 const LIGHT_PRESETS = {
   day: { sky: '#5f9fd6', horizon: '#e6eef2', fog: '#dfe7ea', hemi: 1.0, sun: 2.3, color: '#fff4de' },
@@ -108,7 +114,7 @@ export class GameEditor {
     this.ground.receiveShadow = true;
     scene.add(this.ground);
     this.grid = new THREE.GridHelper(140, 70, 0xd4af37, 0x554a2a);
-    this.grid.material.opacity = .35;
+    this.grid.material.opacity = .12;
     this.grid.material.transparent = true;
     this.grid.position.y = .02;
     scene.add(this.grid);
@@ -171,7 +177,18 @@ export class GameEditor {
     this.sun.intensity = L.sun;
     this.sun.color.set(L.color);
     const g = GROUNDS[env.ground] || GROUNDS.sand;
-    this.ground.material.color.set(g);
+    const gm = this.ground.material;
+    gm.color.set(g.color || '#b9a479');
+    gm.roughness = g.rough ?? 1;
+    gm.metalness = g.tex ? .06 : 0;
+    if (g.tex) {
+      const tx = streetTex();
+      tx.repeat.set(size * 2, size * 2);
+      gm.map = tx;
+    } else {
+      gm.map = null;
+    }
+    gm.needsUpdate = true;
     this.ground.scale.set(size * 4, 1, size * 4);
     this.ground.position.y = -.01;
     this.grid.scale.setScalar((size * 4) / 140);
