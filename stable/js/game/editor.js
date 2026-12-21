@@ -506,6 +506,15 @@ export class GameEditor {
       $('#gTgl').setAttribute('aria-expanded', p.classList.contains('open') ? 'true' : 'false');
     };
     $('#gClose').onclick = () => document.getElementById('gpanel').classList.remove('open');
+    // لمسة على رأس الشيت تفتحه وتقفله — زي ما المستخدم بيتوقع
+    const gHead = document.querySelector('#gpanel .panel-head');
+    if (gHead) gHead.onclick = e => {
+      if (e.target.closest('#gClose')) return;
+      const p = document.getElementById('gpanel');
+      if (!p) return;
+      p.classList.toggle('open');
+      $('#gTgl').setAttribute('aria-expanded', p.classList.contains('open') ? 'true' : 'false');
+    };
     this.syncForm();
   }
 
