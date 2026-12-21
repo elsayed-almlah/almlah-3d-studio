@@ -795,5 +795,5 @@ export async function makeHF(key = 'm1', { talk = false, garment = null } = {}) 
   obj.userData.animMode = 'hf';
   obj.userData.canBlink = canBlink;
   obj.userData.canTalk = canTalk;
-  return { obj, kind: 'person', mixer, acts, play, mode: 'hf', clips: Object.keys(acts) };
+  return { obj, kind: 'person', mixer, acts, play, mode: 'hf', clips: Object.keys(acts), clipList: Object.values(clips) };
 }

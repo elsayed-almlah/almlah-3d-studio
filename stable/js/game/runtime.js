@@ -5,7 +5,7 @@ import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture, streetTex, mistTex, buildWeaponMesh } from './models.js';
 import { assets } from './store.js';
 import { makeAsset } from '../engine/registry.js';
-import { makeCharacter } from '../chars.js';
+import { makeCharacter, makeHF } from '../chars.js';
 import { sfxSettings, saveSfx } from './settings.js';
 
 export const SOLDIER_URL = new URL('../../../assets/soldier.glb', import.meta.url).href;
@@ -439,11 +439,52 @@ export class GameRuntime {
     try { soldier = await loadSoldier(); } catch (e) { soldier = null; }
     this.soldier = soldier;
 
+    // قالب أعداء واقعي (HumanForge) بلبس عسكري غامق
+    try {
+      this.enemyHF = await makeHF('m2', { garment: '#2b3327' });
+      const b = this.enemyHF.obj;
+      const bb = new THREE.Box3().setFromObject(b);
+      this.enemyHFHeight = Math.max(.1, bb.max.y - bb.min.y);
+    } catch (e) { this.enemyHF = null; }
+
     const needsCreature = (cfg.enemies || []).some(e => e.type === 'dragon' || e.type === 'monster');
     if (needsCreature) {
       try { this.creatureModel = await loadCreature(); } catch (e) { this.creatureModel = null; }
     }
-    if (soldier) {
+    // اللاعب: إنسان واقعي من مكتبة الورشة (HumanForge) — وسيلة احتياطية الجندي القديم
+    let hfPlayer = null;
+    try { hfPlayer = await makeHF((cfg.player && cfg.player.model) || 'm1'); } catch (e) { hfPlayer = null; }
+
+    if (hfPlayer) {
+      const body = hfPlayer.obj;
+      body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
+      const fit = new THREE.Box3().setFromObject(body);
+      const hgt = Math.max(.1, fit.max.y - fit.min.y);
+      const k = 1.82 / hgt;
+      body.scale.setScalar(body.scale.x * k);
+      const fit2 = new THREE.Box3().setFromObject(body);
+      body.position.y -= fit2.min.y;
+      player.add(body);
+      this.playerBody = body;
+      this.playerMixer = hfPlayer.mixer;
+      this.playerActs = { Idle: hfPlayer.acts.idle, Walk: hfPlayer.acts.walk, Run: hfPlayer.acts.run || hfPlayer.acts.walk };
+      if (this.playerActs.Idle) this.playerActs.Idle.play();
+      const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
+      const hand = body.getObjectByName('RightHand') || body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand');
+      if (hand) {
+        this.gunHand = hand;
+        gun.scale.setScalar(.62);
+        gun.rotation.set(0, Math.PI, 0);
+        gun.position.set(.26, 1.05, .1);
+        player.add(gun);
+        this.gunInHand = true;
+      } else {
+        gun.position.set(.34, 1.25, .45);
+        player.add(gun);
+        this.gunInHand = false;
+      }
+      this.gunMesh = gun;
+    } else if (soldier) {
       const body = skeletonClone(soldier.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; } });
       // لبس اللاعب: غامق في الزق والليل، فاتح في النهار عشان يبان إنه هو
@@ -605,7 +646,27 @@ export class GameRuntime {
       try { this.creatureModel = await loadCreature(); } catch (e) { this.creatureModel = null; }
     }
     let root;
-    if (t.model === 'soldier' && this.soldier) {
+    if (t.model === 'soldier' && this.enemyHF) {
+      const body0 = skeletonClone(this.enemyHF.obj);
+      const k = 1.8 / (this.enemyHFHeight || 1.8) * (scale || 1);
+      body0.scale.setScalar(body0.scale.x * k);
+      root = new THREE.Group();
+      root.add(body0);
+      const bb0 = new THREE.Box3().setFromObject(body0);
+      body0.position.y -= bb0.min.y;
+      root.userData.body = body0;
+      const tintCol = t.tint ? new THREE.Color(t.tint) : null;
+      body0.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = !this.coarse;
+        o.frustumCulled = false;
+        if (tintCol) {
+          o.material = Array.isArray(o.material) ? o.material.map(m => m) : o.material.clone();
+          const apply = m => { const c = m.clone(); if (c.color) c.color.lerp(tintCol, .45); c.roughness = .95; return c; };
+          o.material = Array.isArray(o.material) ? o.material.map(apply) : apply(o.material);
+        }
+      });
+    } else if (t.model === 'soldier' && this.soldier) {
       const body0 = skeletonClone(this.soldier.scene);
       body0.scale.setScalar(scale);
       root = new THREE.Group();
@@ -696,7 +757,13 @@ export class GameRuntime {
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
       mixer: null, acts: {}, floating: t.model === 'ghost'
     };
-    if (root.userData.body && this.soldier) {
+    if (root.userData.body && this.enemyHF && this.enemyHF.clipList && this.enemyHF.clipList.length) {
+      enemy.mixer = new THREE.AnimationMixer(root.userData.body);
+      for (const clip of this.enemyHF.clipList) enemy.acts[clip.name.toLowerCase()] = enemy.mixer.clipAction(clip);
+      const idle = enemy.acts.walk || enemy.acts.idle;
+      if (idle) { idle.reset().play(); enemy.curAct = idle; }
+      enemy.hfActs = true;
+    } else if (root.userData.body && this.soldier) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.body);
       for (const clip of this.soldier.animations) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
       const idle = enemy.acts.Idle || enemy.acts.Walk;
@@ -1396,7 +1463,7 @@ export class GameRuntime {
   }
 
   enemyAct(e, name) {
-    const next = e.acts[name];
+    const next = e.acts[name] || e.acts[String(name).toLowerCase()];
     if (!next || e.curAct === next) return;
     if (e.curAct) e.curAct.fadeOut(.15);
     next.reset().fadeIn(.15).play();
@@ -1633,7 +1700,7 @@ export class GameRuntime {
           while (fd < -Math.PI) fd += Math.PI * 2;
           e.root.rotation.y += fd * Math.min(1, dt * 5);
         }
-        if (e.mixer) { this.enemyAct(e, e.patrol ? (e.acts.Walk || e.acts.Idle) : (e.acts.Idle || e.acts.Walk)); e.mixer.update(dt * .7); }
+        if (e.mixer) { this.enemyAct(e, 'Walk'); e.mixer.update(dt * .7); }
         if (e.floating) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
         continue;
       }
@@ -1772,8 +1839,9 @@ export class GameRuntime {
       e.root.rotation.x += (lean - e.root.rotation.x) * Math.min(1, dt * 6);
       e.root.rotation.z = 0;
       if (e.mixer) {
-        if (e.moving) this.enemyAct(e, e.acts.Run ? 'Run' : 'Walk');
-        else this.enemyAct(e, e.acts.Idle ? 'Idle' : 'Walk');
+        const hasRun = e.acts.Run || e.acts.run, hasIdle = e.acts.Idle || e.acts.idle;
+        if (e.moving) this.enemyAct(e, hasRun ? 'Run' : 'Walk');
+        else this.enemyAct(e, hasIdle ? 'Idle' : 'Walk');
         e.mixer.update(dt);
       }
       if (e.root.userData.wings) animateCreature(e.root, t, e.moving);
