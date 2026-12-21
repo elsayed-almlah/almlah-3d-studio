@@ -1430,6 +1430,17 @@ export class GameRuntime {
         e.root.position.x = clamp(e.root.position.x, -lim, lim);
         e.root.position.z = clamp(e.root.position.z, -lim, lim);
         e.lastMoved = Math.hypot(e.root.position.x - px0, e.root.position.z - pz0);
+        // لو اتزنق تمامًا (مش بيتحرك ولا سنتيمتر) — يبطل المسار ويجرب الاتجاه المباشر
+        if (e.lastMoved < .012 && e.aggro && d > keep * 1.1) {
+          e.stuckT = (e.stuckT || 0) + dt;
+          if (e.stuckT > 1.4) {
+            e.stuckT = 0;
+            e.navPath = null;
+            e.navT = 0;
+            e.root.position.x += dirX * .8;
+            e.root.position.z += dirZ * .8;
+          }
+        }
         const face = Math.atan2(mx, mz) + Math.PI;
         let fd = face - e.root.rotation.y;
         while (fd > Math.PI) fd -= Math.PI * 2;
