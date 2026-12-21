@@ -752,17 +752,26 @@ export class GameRuntime {
     } else if (t.model === 'ghost' && this.ghostModel && this.useGhostModel !== false) {
       // شبح بإنسان بالطو (مش جندي مدرّع) بخامة دخانية شفافة
       const gbody = skeletonClone(this.ghostModel.scene);
+      // المجسم فيه أجزاء مش متحركة (قبعة/عصاية/كاب) بتفضل في مكانها مع الأنيميشن فتبان معلّقة — نخفيها
+      gbody.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) o.visible = false; });
+      // نقيس الأجزاء المتحركة بس (الجسم والراس) عشان التطبيع ميبقاش على العصاية/القبعة
+      const bbS = new THREE.Box3();
+      let firstS = true;
+      gbody.traverse(o => {
+        if (o.isMesh && o.isSkinnedMesh) {
+          o.geometry.computeBoundingBox();
+          if (o.geometry.boundingBox) {
+            if (firstS) { bbS.copy(o.geometry.boundingBox); firstS = false; }
+            else bbS.union(o.geometry.boundingBox);
+          }
+        }
+      });
+      const bodyH0 = Math.max(.6, bbS.max.y - bbS.min.y);
+      gbody.scale.multiplyScalar(1.85 / bodyH0);
+      const bodyH = bodyH0 * (1.85 / bodyH0);
+      gbody.position.y -= bbS.min.y * (1.85 / bodyH0);
       root = new THREE.Group();
       root.add(gbody);
-      // نطبّع الطول على طول اللاعب (١.٨٥م) مهما كان مقياس المجسم الأصلي
-      let gbb0 = new THREE.Box3().setFromObject(gbody);
-      const gh0 = gbb0.max.y - gbb0.min.y;
-      if (gh0 > 0) gbody.scale.multiplyScalar(1.85 / gh0);
-      gbb0 = new THREE.Box3().setFromObject(gbody);
-      const bodyH = Math.max(.6, gbb0.max.y - gbb0.min.y);
-      const bodyW = Math.max(.3, Math.max(gbb0.max.x - gbb0.min.x, gbb0.max.z - gbb0.min.z));
-      // الرجلين على الأرض
-      gbody.position.y -= gbb0.min.y;
       root.userData.body = gbody;
       root.userData.clips = this.ghostModel.animations || [];
       root.userData.grounded = true;
