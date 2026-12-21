@@ -160,3 +160,8 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
 #gPubModal .gpub-url{display:block;margin:0 0 16px;padding:16px 12px;background:#050505;border:1px solid #494949;border-radius:10px;color:#fff;font-size:1.05rem;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;direction:ltr;text-align:left}
 #gPubModal .gpub-copy{width:100%;padding:14px;font-size:1.05rem;font-weight:700}
 #gPubModal .gpub-note{margin:12px 0 0;color:#b9b1a0;font-size:.78rem;line-height:1.7}
+
+/* تلميح التحكم أول اللعب */
+.g-hint{position:absolute;left:50%;bottom:190px;transform:translateX(-50%);z-index:60;max-width:86%;padding:10px 16px;border-radius:999px;background:rgba(10,10,10,.82);border:1px solid #6b5c33;color:#f0e2b4;font-size:.82rem;line-height:1.5;text-align:center;pointer-events:none;transition:opacity .8s,transform .8s}
+.g-hint.out{opacity:0;transform:translateX(-50%) translateY(-8px)}
+@media (max-width:420px){.g-hint{bottom:200px;font-size:.78rem}}

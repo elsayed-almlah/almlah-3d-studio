@@ -954,6 +954,7 @@ export class GameRuntime {
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
       if (down) keys.add(k); else keys.delete(k);
       if (down && k === 'r') this.reload();
+      if (k === ' ') this.firing = down;
     };
     this._kd = e => onKey(e, true);
     this._ku = e => onKey(e, false);
@@ -964,11 +965,10 @@ export class GameRuntime {
     canvas.addEventListener('mousedown', e => {
       if (e.button !== 0) return;
       this.sfx.ensure();
+      this.firing = true;                       // أول كليك بيطلق كمان، مش بس بيقفل المؤشر
       if (document.pointerLockElement !== canvas) {
         canvas.requestPointerLock && canvas.requestPointerLock();
-        return;
       }
-      this.firing = true;
     });
     addEventListener('mouseup', () => { this.firing = false; });
     this._mm = e => {
@@ -1118,10 +1118,26 @@ export class GameRuntime {
       if (this.player) this.player.visible = true;
       if (this.hud) this.hud.classList.remove('g-wait');
       this.state.phase = 'playing';
+      this.showHint();
       this.clock.getDelta();
       try { this.sfx.startAmbience(this.cfg.env && this.cfg.env.light === 'night'); } catch (e) { }
     };
     this.startBox = box;
+  }
+
+  // تلميح التحكم أول ثواني اللعب — بدونه اللاعب مش عارف يضرب إزاي
+  showHint() {
+    if (!this.host) return;
+    document.getElementById('gHint')?.remove();
+    const el = document.createElement('div');
+    el.id = 'gHint';
+    el.className = 'g-hint';
+    el.innerHTML = this.touchMode
+      ? 'حرّك بالعصا تحت شمال · اطلق النار بالزرار الدهبي تحت يمين'
+      : 'WASD أو الأسهم للحركة · كليك بالماوس تطلق · R تعبّي';
+    this.host.appendChild(el);
+    setTimeout(() => el.classList.add('out'), 5200);
+    setTimeout(() => el.remove(), 6200);
   }
 
   start() {
