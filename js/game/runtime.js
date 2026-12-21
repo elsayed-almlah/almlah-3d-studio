@@ -1955,7 +1955,11 @@ export class GameRuntime {
           if (toShooter.lengthSq() > .001 && toShooter.normalize().dot(fwd) < .5) blocked = false;  // من الجنب/ورا
         }
       }
-      if (blocked) dmg *= .22;
+      if (blocked) {
+        dmg *= .22;
+        e.shieldHp = (e.shieldHp == null ? 240 : e.shieldHp) - (dmg / .22);
+        if (e.shieldHp <= 0) { e.shieldUp = false; if (e.shieldMesh) e.shieldMesh.visible = false; }
+      }
     }
     e.hp -= dmg;
     e.hurtT = 4;

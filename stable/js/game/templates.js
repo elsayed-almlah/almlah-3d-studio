@@ -31,7 +31,7 @@ export const TEMPLATES = {
       { type: 'zombie', pos: [2, -18] }
     ],
     player: { pos: [0, 22], outfit: '#8a7452' },
-    rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 6, enemyHpMul: .8, enemyDmgMul: .9 }
+    rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 5, enemyHpMul: .8, enemyDmgMul: .9 }
   },
   horror: {
     name: 'رعب — اصمد في الضباب',
@@ -77,7 +77,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [-6, 6] }
     ],
     player: { pos: [0, 24], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 4, enemyDmgMul: 1.5 }
+    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 4, enemyDmgMul: 1.8 }
   },
   city: {
     name: 'مدينة — زق وميدان',
@@ -130,7 +130,7 @@ export const TEMPLATES = {
     ],
     player: { pos: [0, 22], outfit: '#8a7255' },
     rules: {
-      objective: 'kill_all', time: 300, health: 240, weapon: 'rifle', speed: 6, waves: 4, enemySpeedMul: .85, enemyHpMul: .9,
+      objective: 'kill_all', time: 300, health: 280, weapon: 'rifle', speed: 6, waves: 4, enemySpeedMul: .8, enemyHpMul: .85,
       waveTable: {
         1: { soldier: 2, rusher: 1 },
         2: { soldier: 2, rusher: 2, thrower: 1 },
