@@ -1260,7 +1260,7 @@ export class GameRuntime {
       if (!this._hunter) {
         this._hunter = true;
         this.spawnEnemy({ type: 'rusher', pos: this.farSpawn(), hpMul: 45 }).then(h => {
-          if (h) { h.speed = Math.max(h.speed, (this.speed || 5) * 1.12); h.dmg = 2.2; }
+          if (h) { h.speed = Math.max(h.speed, (this.speed || 5) * 1.05); h.dmg = 1.1; }
         });
       }
       this._survAcc = (this._survAcc || 0) + dt;
