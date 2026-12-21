@@ -31,7 +31,7 @@ export const TEMPLATES = {
       { type: 'zombie', pos: [2, -18] }
     ],
     player: { pos: [0, 22], outfit: '#8a7452' },
-    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 5.5, waves: 5 }
+    rules: { objective: 'kill_all', time: 240, health: 190, weapon: 'rifle', speed: 5.5, waves: 5 }
   },
   horror: {
     name: 'رعب — اصمد في الضباب',
@@ -77,7 +77,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [-6, 6] }
     ],
     player: { pos: [0, 24], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 5 }
+    rules: { objective: 'kill_all', time: 240, health: 190, weapon: 'rifle', speed: 6, waves: 5 }
   },
   city: {
     name: 'مدينة — زق وميدان',
