@@ -576,7 +576,7 @@ export class GameEditor {
       <h2>اعمل لعبة جديدة</h2>
       <p class="sub">اختار نوع اللعبة، اكتب اسمها، ودوس اعمل اللعبة.</p>
       <div class="gnew-grid">${cards}</div>
-      <input id="gnewName" placeholder="اسم اللعبة" maxlength="40">
+      <label class="gnew-name"><span>اسم اللعبة</span><input id="gnewName" placeholder="اكتب اسم اللعبة هنا" maxlength="40" autocomplete="off"></label>
       <button id="gnewGo" class="gold" type="button">اعمل اللعبة</button>
       <button id="gnewClose" type="button">رجوع للمصنع</button>
     </div>`;
