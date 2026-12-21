@@ -927,6 +927,10 @@ export class GameRuntime {
     this.updateTracers(dt);
     this.updateProjs(dt);
     this.updateDrops(dt, t);
+    if (this.objective === 'kill_all' && this.enemies.length && this.enemies.every(e => e.dead) && this.state.phase === 'playing') {
+      if (this.waveTotal && this.wave < this.waveTotal) { if (!this._waveLock) { this._waveLock = true; setTimeout(() => { this._waveLock = false; }, 600); this.nextWave(); } }
+      else this.finish(true);
+    }
     if (this.firing) this.tryFire(t);
     this.updateHud(dt);
   }
