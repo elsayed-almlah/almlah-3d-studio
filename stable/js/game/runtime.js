@@ -1118,6 +1118,7 @@ export class GameRuntime {
       if (this.player) this.player.visible = true;
       if (this.hud) this.hud.classList.remove('g-wait');
       this.state.phase = 'playing';
+      this.calm = 7;
       this.showHint();
       this.clock.getDelta();
       try { this.sfx.startAmbience(this.cfg.env && this.cfg.env.light === 'night'); } catch (e) { }
@@ -1403,6 +1404,7 @@ export class GameRuntime {
     if (this.state.phase !== 'playing') return;
     const t = performance.now() / 1000;
     this.updatePlayer(dt);
+    if (this.calm > 0) this.calm = Math.max(0, this.calm - dt);
     this.updateEnemies(dt, t);
     this.updateBullets(dt);
     this.updateTracers(dt);
@@ -1731,6 +1733,8 @@ export class GameRuntime {
   updateEnemies(dt, t) {
     const p = this.player.position;
     const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 2;
+    // أول ٧ ثواني: الأعداء واقفين مكانهم — اللاعب يتعلم التحكم قبل ما يتضرب
+    if (this.calm > 0) return;
     for (const e of this.enemies) {
       if (e.dead) {
         if (e.root.parent) {
