@@ -134,16 +134,20 @@ export function signTex(word, bg, fg) {
 function buildSign(word, bg, fg, armSide) {
   const g = new THREE.Group();
   const metal = mat('#1d1f22', { metalness: .7, roughness: .5 });
-  // ذراع معدني من الحيطة
-  g.add(mesh(B(.9, .06, .06), metal, .45, 0, 0));
-  g.add(mesh(B(.05, .5, .05), metal, .06, -.25, 0));
-  // لوح اليافطة بارز بره الحيطة
-  const face = new THREE.MeshStandardMaterial({ map: signTex(word, bg, fg), roughness: .8, emissive: new THREE.Color(bg), emissiveIntensity: .35 });
+  // ذراع معدني من الحيطة على ارتفاع ٣.٢ متر
+  const armY = 3.2;
+  g.add(mesh(B(1.0, .06, .06), metal, .5, armY, 0));
+  g.add(mesh(B(.05, .55, .05), metal, .06, armY - .25, 0));
+  // لوح اليافطة بارز ٥٠ سم بره الحيطة، ومضاء
+  const face = new THREE.MeshStandardMaterial({ map: signTex(word, bg, fg), roughness: .75, emissive: new THREE.Color(bg), emissiveIntensity: .55 });
   const side = mat('#14161a', { roughness: .85 });
-  const board = new THREE.Mesh(new THREE.BoxGeometry(.9, .42, .07), [side, side, side, side, face, face]);
-  board.position.set(.95, -.18, 0);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.0, .46, .08), [side, side, side, side, face, face]);
+  board.position.set(1.02, armY - .3, 0);
   board.castShadow = true;
   g.add(board);
+  const glow = new THREE.PointLight(new THREE.Color(bg), 2.2, 5, 2);
+  glow.position.set(1.02, armY - .3, 0);
+  g.add(glow);
   // إضاءة خفيفة من اليافطة نفسها
   g.userData.signGlow = { x: .95, y: -.18, z: 0, color: bg };
   return g;
