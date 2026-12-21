@@ -967,16 +967,34 @@ export class GameRuntime {
         }
       }
 
+      // لو العدو اتزنق في ركنة وهو بيروح للاعب: يلف حوالين الحيط
+      const want = e.speed * dt;
+      if (e.aggro && (e.lastMoved || 0) < want * .45) {
+        e.stuckT = (e.stuckT || 0) + dt;
+        if (e.stuckT > .35) {
+          if (!e.detour || (e.detourT || 0) <= 0) {
+            e.detour = { x: -dirZ * e.strafe, z: dirX * e.strafe };
+            e.detourT = rnd(.9, 1.7);
+          }
+          e.detourT -= dt;
+          mx = e.detour.x; mz = e.detour.z;
+        }
+      } else {
+        e.stuckT = Math.max(0, (e.stuckT || 0) - dt * 2);
+      }
+
       const ml = Math.hypot(mx, mz);
       e.moving = ml > .08;
       if (e.moving) {
         mx /= ml; mz /= ml;
         const sp = e.speed * dt;
+        const px0 = e.root.position.x, pz0 = e.root.position.z;
         e.root.position.x += mx * sp;
         e.root.position.z += mz * sp;
         this.pushOutOfProps(e.root, e.radius);
         e.root.position.x = clamp(e.root.position.x, -lim, lim);
         e.root.position.z = clamp(e.root.position.z, -lim, lim);
+        e.lastMoved = Math.hypot(e.root.position.x - px0, e.root.position.z - pz0);
         const face = Math.atan2(mx, mz) + Math.PI;
         let fd = face - e.root.rotation.y;
         while (fd > Math.PI) fd -= Math.PI * 2;
