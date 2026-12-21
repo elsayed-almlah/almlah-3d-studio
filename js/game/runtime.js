@@ -824,9 +824,10 @@ export class GameRuntime {
       if (!path) continue;
       for (const n of path) if (this.isStreetNode(n)) onPath.push(n);
     }
-    let nodes = pickFrom(onPath, 8);
-    if (nodes.length < 3) nodes = pickFrom(street, 9);
-    if (nodes.length < 3) nodes = pickFrom(street, 5);
+    let nodes = pickFrom(onPath, 6);
+    if (nodes.length < 3) nodes = pickFrom(onPath, 3.5);
+    if (nodes.length < 3) nodes = pickFrom(street, 6);
+    if (nodes.length < 3) nodes = pickFrom(street, 3.5);
     if (nodes.length < 3) {
       // لو المسارات مش كفاية، خُد نقط من الشبكة قريبة من اللاعب
       for (const n of this.nav.N) {
@@ -839,6 +840,13 @@ export class GameRuntime {
     }
     if (!nodes.length) return;
     const chosen = [];
+    if (nodes.length < 3) {
+      for (const n of onPath) {
+        if (nodes.length >= 3) break;
+        if (nodes.some(o => o.x === n.x && o.z === n.z)) continue;
+        nodes.push(n);
+      }
+    }
     const n = Math.min(3, pool.length);
     for (let i = 0; i < n; i++) {
       let node = null;
