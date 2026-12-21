@@ -1229,6 +1229,11 @@ export class GameRuntime {
     this.updateDrops(dt, t);
     this.drainSpawnQueue();
     if (this.objective === 'survive') {
+      // مطارد لا يُقتل: بيجبر اللاعب يفضل يتحرك طول الوقت
+      if (!this._hunter) {
+        this._hunter = true;
+        this.spawnEnemy({ type: 'ghost', pos: this.farSpawn(), hpMul: 45 });
+      }
       this._survAcc = (this._survAcc || 0) + dt;
       if (this._survAcc >= 5) {
         this._survAcc = 0;
