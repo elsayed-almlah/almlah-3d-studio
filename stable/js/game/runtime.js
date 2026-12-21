@@ -179,8 +179,18 @@ export class GameRuntime {
     host.appendChild(canvas);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.4 : 2));
+    const basePR = Math.min(devicePixelRatio, coarse ? 1.4 : 2);
+    renderer.setPixelRatio(basePR);
     renderer.shadowMap.enabled = !coarse;
+    // دقة متكيفة: بتقلّل الجودة لو الفريم بطيء وترجّعها لو بقى سريع
+    this.prBase = basePR;
+    this.prLevels = [basePR, Math.min(basePR, .75), Math.min(basePR, .5)];
+    this.prLevel = 0;
+    this.perf = { fps: 0, calls: 0, tris: 0, pr: basePR, level: 0 };
+    this._ft = [];
+    this._slowT = 0;
+    this._fastT = 0;
+    this._perfT = 0;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -550,6 +560,7 @@ export class GameRuntime {
       </div>
       <div class="g-cross"><span></span><span></span></div>
       <div class="g-ammo"></div>
+      <div class="g-perf" hidden></div>
       <div class="g-flash"></div>
       <div class="g-center"></div>
       <div class="g-touch">
@@ -573,10 +584,22 @@ export class GameRuntime {
       fire: hud.querySelector('.g-fire'),
       reload: hud.querySelector('.g-reload'),
       weap: hud.querySelector('.g-weap'),
+      perf: hud.querySelector('.g-perf'),
       pause: hud.querySelector('.g-pause'),
       fs: hud.querySelector('.g-fs')
     };
     if (this.el.weap && this.weapon) this.el.weap.textContent = this.weapon.name;
+    if (this.el.perf && /[?&]fps/.test(location.search)) this.el.perf.hidden = false;
+    // ٣ دوسات على زاوية الهود بتظهر العدّاد
+    const topEl = hud.querySelector('.g-top');
+    let taps = 0, tapT = 0;
+    topEl.addEventListener('pointerdown', () => {
+      const now = performance.now();
+      if (now - tapT > 800) taps = 0;
+      tapT = now;
+      taps++;
+      if (taps >= 3) { taps = 0; if (this.el.perf) this.el.perf.hidden = !this.el.perf.hidden; }
+    });
     this.el.mute = hud.querySelector('.g-mute');
     const syncMute = () => {
       if (!this.el.mute) return;
@@ -707,6 +730,33 @@ export class GameRuntime {
     } catch (e) { }
   }
 
+  applyQuality(level) {
+    level = Math.max(0, Math.min(2, level));
+    if (level === this.prLevel) return;
+    this.prLevel = level;
+    const pr = this.prLevels[level];
+    this.renderer.setPixelRatio(pr);
+    const sun = this.sun;
+    if (sun && sun.shadow) {
+      if (level >= 2) {
+        this.renderer.shadowMap.enabled = false;
+        if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+        sun.castShadow = false;
+      } else {
+        const size = level === 1 ? 512 : 1024;
+        this.renderer.shadowMap.enabled = !this.coarse;
+        sun.castShadow = !this.coarse;
+        if (sun.shadow.mapSize.x !== size) {
+          sun.shadow.mapSize.set(size, size);
+          if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+        }
+      }
+    }
+    try { this.resize(); } catch (e) { }
+    this.perf.pr = pr;
+    this.perf.level = level;
+  }
+
   resize() {
     const host = this.host;
     const w = host.clientWidth || 1, h = host.clientHeight || 1;
@@ -727,8 +777,38 @@ export class GameRuntime {
       const dt = Math.min(.05, this.clock.getDelta());
       this.update(dt);
       this.renderer.render(this.scene, this.camera);
+      this.trackPerf(dt);
     };
     loop();
+  }
+
+  trackPerf(dt) {
+    const now = performance.now();
+    const ft = now - (this._lastFrame || now);
+    this._lastFrame = now;
+    if (ft > 0 && ft < 600) this._ft.push(ft);
+    if (this._ft.length > 40) this._ft.shift();
+    let avg = 16.7;
+    if (this._ft.length > 5) {
+      let sum = 0;
+      for (const v of this._ft) sum += v;
+      avg = sum / this._ft.length;
+    }
+    this._slowT = avg > 20 ? this._slowT + dt : Math.max(0, this._slowT - dt * 2);
+    this._fastT = avg < 12 ? this._fastT + dt : 0;
+    if (this._slowT > 2 && this.prLevel < 2) { this._slowT = 0; this._fastT = 0; this.applyQuality(this.prLevel + 1); }
+    else if (this._fastT > 3 && this.prLevel > 0) { this._slowT = 0; this._fastT = 0; this.applyQuality(this.prLevel - 1); }
+    this._perfT += dt;
+    if (this._perfT >= .5) {
+      this._perfT = 0;
+      const info = this.renderer.info.render;
+      this.perf.fps = Math.round(1000 / (avg || 16.7));
+      this.perf.calls = info.calls;
+      this.perf.tris = info.triangles;
+      if (this.el && this.el.perf && !this.el.perf.hidden) {
+        this.el.perf.textContent = `${this.perf.fps} إطار · ${info.calls} نداء رسم · ${Math.round(info.triangles / 1000)}k مثلث · دقة ×${this.perf.pr.toFixed(2)}`;
+      }
+    }
   }
 
   reload() {
