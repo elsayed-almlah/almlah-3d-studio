@@ -766,19 +766,25 @@ export class GameRuntime {
       root.userData.body = gbody;
       root.userData.clips = this.ghostModel.animations || [];
       root.userData.grounded = true;
-      const gMat = new THREE.MeshStandardMaterial({ color: '#434c58', transparent: true, opacity: .46, roughness: 1, metalness: 0, depthWrite: false });
+      const gMat = new THREE.MeshStandardMaterial({ color: '#3b434e', transparent: true, opacity: .5, roughness: 1, metalness: 0, depthWrite: false });
       gMat.userData.ghost = true;
       gbody.traverse(o => { if (o.isMesh) { o.castShadow = false; o.material = gMat; } });
       // هالة محسوبة من مقاس الجسم نفسه: قطرها أكبر من الطول بـ~٢٠٪
-      const haloR = bodyH * .60;
-      for (const [mul, oo] of [[1, .05], [1.22, .028]]) {
-        const hm = new THREE.MeshBasicMaterial({ color: '#3a444f', transparent: true, opacity: oo, depthWrite: false, fog: true });
+      // هالة خفيفة حوالين الجسم نفسه + ضباب على الأرض — مش كرة كبيرة
+      {
+        const hm = new THREE.MeshBasicMaterial({ color: '#39424d', transparent: true, opacity: .045, depthWrite: false, fog: true });
         hm.userData.ghost = true;
-        const halo = new THREE.Mesh(new THREE.SphereGeometry(haloR * mul, 18, 12), hm);
-        halo.scale.set(1, 1, 1);
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(bodyH * .58, 18, 12), hm);
         halo.position.y = bodyH * .5;
         halo.userData.ghost = true;
         root.add(halo);
+        const gm = new THREE.MeshBasicMaterial({ color: '#2f3843', transparent: true, opacity: .16, depthWrite: false, fog: true });
+        gm.userData.ghost = true;
+        const haze = new THREE.Mesh(new THREE.SphereGeometry(bodyH * .42, 16, 10), gm);
+        haze.scale.set(1, .18, 1);
+        haze.position.y = bodyH * .05;
+        haze.userData.ghost = true;
+        root.add(haze);
       }
     } else if (t.model === 'ghost' && this.soldier) {
       // شبح واقعي: مجسم الجندي نفسه بخامة شفافة مزرقة
