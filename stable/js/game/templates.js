@@ -74,11 +74,10 @@ export const TEMPLATES = {
     enemies: [
       { type: 'soldier', pos: [-11, -13] }, { type: 'soldier', pos: [-4, -10] },
       { type: 'soldier', pos: [3, -14] }, { type: 'soldier', pos: [10, -11] },
-      { type: 'soldier', pos: [15, -4] }, { type: 'soldier', pos: [-16, -2] },
       { type: 'soldier', pos: [-6, 6] }
     ],
     player: { pos: [0, 24], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 240, health: 100, weapon: 'rifle', speed: 6, waves: 4 }
+    rules: { objective: 'kill_all', time: 240, health: 120, weapon: 'rifle', speed: 6, waves: 4 }
   },
   city: {
     name: 'مدينة — أزقة',
@@ -168,7 +167,7 @@ export const TEMPLATES = {
       { type: 'ghost', pos: [-6, -13] }, { type: 'ghost', pos: [6, -13] }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
-    rules: { objective: 'kill_all', time: 260, health: 150, weapon: 'rifle', speed: 6, waves: 3 }
+    rules: { objective: 'kill_all', time: 260, health: 170, weapon: 'rifle', speed: 6, waves: 3 }
   }
 };
 

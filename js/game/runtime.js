@@ -29,12 +29,12 @@ export const ENEMY_TYPES = {
   soldier: { name: 'جندي', hp: 130, speed: 2.6, dmg: 5, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier', proj: 'bullet', projDmg: 5, projRange: 24, projSpeed: 34, projRate: 2.4 },
   zombie: { name: 'زومبي', hp: 200, speed: 1.95, dmg: 7, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
   ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
-  monster: { name: 'مقاتل ثقيل', hp: 380, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'soldier', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
+  monster: { name: 'وحش', hp: 270, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'monster', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 4.2 },
   sniper: { name: 'قناص', hp: 120, speed: 2.2, dmg: 6, range: 2.0, rate: 1.8, sight: 60, radius: .5, tint: '#3d4c66', model: 'soldier', proj: 'bullet', projDmg: 15, projRange: 70, projSpeed: 70, projRate: 3.4, keep: 2.5 },
   rusher: { name: 'مهاجم سريع', hp: 70, speed: 4.3, dmg: 9, range: 1.9, rate: 1.0, sight: 46, radius: .5, tint: '#5e241d', model: 'soldier' },
   shield: { name: 'حامل درع', hp: 260, speed: 1.45, dmg: 15, range: 2.2, rate: 1.5, sight: 34, radius: .62, tint: '#2f3d52', model: 'soldier', shield: true },
   thrower: { name: 'رامي قنابل', hp: 140, speed: 1.9, dmg: 6, range: 2.0, rate: 2.0, sight: 34, radius: .55, tint: '#5b5a2f', model: 'soldier', proj: 'grenade', projDmg: 26, projRange: 26, projSpeed: 11, projRate: 4.6, keep: 5 },
-  dragon: { name: 'قائد مسلّح', hp: 480, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
+  dragon: { name: 'تنين', hp: 330, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .8, tint: '#6b4a2f', model: 'dragon', proj: 'fire', projDmg: 8, projRange: 28, projSpeed: 18, projRate: 3.4 }
 };
 
 
@@ -68,6 +68,13 @@ function groundTexture(kind) {
     g.globalAlpha = .07 + Math.random() * .07;
     g.fillStyle = Math.random() > .5 ? '#ffffff' : '#000000';
     g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 26, 0, 7); g.fill();
+  }
+  // بقع لونية كبيرة عشان الأرض متبقاش لون واحد
+  const tint = { sand: '#9d8760', asphalt: '#4b515a', grass: '#31552c', stone: '#7c7972', street: '#b9bdc4' }[kind] || '#000000';
+  for (let i = 0; i < 30; i++) {
+    g.globalAlpha = .10 + Math.random() * .14;
+    g.fillStyle = Math.random() > .45 ? tint : '#ffffff';
+    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 18 + Math.random() * 52, 0, 7); g.fill();
   }
   g.globalAlpha = .16; g.strokeStyle = '#000'; g.lineWidth = 1.4;
   for (let i = 0; i < 26; i++) {
@@ -1206,6 +1213,16 @@ export class GameRuntime {
     this.updateProjs(dt);
     this.updateDrops(dt, t);
     this.drainSpawnQueue();
+    if (this.objective === 'survive') {
+      this._survAcc = (this._survAcc || 0) + dt;
+      if (this._survAcc >= 8) {
+        this._survAcc = 0;
+        const types = this.waveComposition(1);
+        const pick = types[Math.floor(Math.random() * types.length)];
+        const spent = Math.max(0, this.timeLimit - this.state.time);
+        this.spawnEnemy({ type: pick, pos: this.farSpawn(), hpMul: 1 + spent / 100 });
+      }
+    }
     if (this.objective === 'kill_all' && this.enemies.length && this.enemies.every(e => e.dead) && this.state.phase === 'playing') {
       if (this.waveTotal && this.wave < this.waveTotal) { if (!this._waveLock) { this._waveLock = true; setTimeout(() => { this._waveLock = false; }, 600); this.nextWave(); } }
       else this.finish(true);
@@ -1270,7 +1287,21 @@ export class GameRuntime {
     const camX = p.position.x + Math.sin(this.yaw) * dist * cp + rx * sh;
     const camZ = p.position.z + Math.cos(this.yaw) * dist * cp + rz * sh;
     const camY = p.position.y + 2.6 + sp * dist;
-    this.camera.position.set(camX, camY, camZ);
+    const camTarget = new THREE.Vector3(camX, camY, camZ);
+    if (this.props && this.props.length) {
+      if (!this._camRay) this._camRay = new THREE.Raycaster();
+      const from = new THREE.Vector3(p.position.x, p.position.y + 1.7, p.position.z);
+      const dv = camTarget.clone().sub(from);
+      const dl = dv.length();
+      if (dl > .4) {
+        dv.normalize();
+        this._camRay.set(from, dv);
+        this._camRay.far = dl;
+        const ch = this._camRay.intersectObjects(this.props, true)[0];
+        if (ch && ch.distance < dl) camTarget.copy(from).add(dv.multiplyScalar(Math.max(.5, ch.distance - .3)));
+      }
+    }
+    this.camera.position.copy(camTarget);
     // محور الكاميرا = محور التصويب بالظبط، فالنشان هو اللي الطلقة بتروح عليه
     this.camera.lookAt(camX + fx * cp * 30, camY + sp * 30, camZ + fz * cp * 30);
 

@@ -384,9 +384,10 @@ export function buildProp(type) {
     }
     case 'tree': {
       g.add(mesh(C(.22, .32, 2.6, 8), mat('#4a3520', { roughness: 1 }), 0, 1.3, 0));
-      const leaf = mat('#2f6b34', { roughness: .95 });
+      const leaf = mat('#20301f', { roughness: 1, metalness: 0 });
+      const leaf2 = mat('#2a3a26', { roughness: 1, metalness: 0 });
       g.add(mesh(new THREE.ConeGeometry(1.6, 2.2, 10), leaf, 0, 3.1, 0));
-      g.add(mesh(new THREE.ConeGeometry(1.25, 1.9, 10), leaf, 0, 4.2, 0));
+      g.add(mesh(new THREE.ConeGeometry(1.25, 1.9, 10), leaf2, 0, 4.2, 0));
       g.add(mesh(new THREE.ConeGeometry(.85, 1.5, 10), leaf, 0, 5.1, 0));
       break;
     }
