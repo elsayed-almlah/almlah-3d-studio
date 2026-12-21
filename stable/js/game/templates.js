@@ -80,56 +80,53 @@ export const TEMPLATES = {
     rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 4 }
   },
   city: {
-    name: 'مدينة — زق وملاحقة',
+    name: 'مدينة — زق وميدان',
     env: { ground: 'street', light: 'alley', fog: .88, size: 60, mist: true },
     props: [
-      // زق واحد مستقيم: حيطة شمال وحيطة يمين، من غير فروع مسدودة
-      { type: 'building', pos: [-5.2, 15], rot: 0, s: [1, 1, 1] },
-      { type: 'building', pos: [-5.2, 4], rot: 0, s: [1, 1, 1] },
-      { type: 'building', pos: [-5.2, -7], rot: 0, s: [1, 1, 1] },
-      { type: 'building', pos: [-5.2, -18], rot: 0, s: [1, 1, 1] },
-      { type: 'building', pos: [5.2, 15], rot: 0, s: [1, 1, 1] },
-      { type: 'building', pos: [5.2, 4], rot: 0, s: [1, 1, 1] },
-      { type: 'building', pos: [5.2, -7], rot: 0, s: [1, 1, 1] },
-      { type: 'building', pos: [5.2, -18], rot: 0, s: [1, 1, 1] },
-      // سدّ ورا اللاعب عشان مفيش لف
-      { type: 'building', pos: [0, 27], rot: 90, s: [1, 1, 1.7] },
-      // لمبات على الحيطة
-      { type: 'alleyLamp', pos: [-3.1, 12], rot: 90, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [3.1, 6], rot: 270, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [-3.1, -2], rot: 90, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [3.1, -10], rot: 270, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [-3.1, -18], rot: 90, scale: 1, noBlock: true },
-      // يافطات
-      { type: 'signCafe', pos: [-3.13, 16], rot: 0, scale: 1, noBlock: true },
-      { type: 'signShop', pos: [3.16, 10], rot: 180, scale: 1, noBlock: true },
-      { type: 'signWork', pos: [-3.13, 2], rot: 0, scale: 1, noBlock: true },
-      { type: 'signBakery', pos: [3.16, -4], rot: 180, scale: 1, noBlock: true },
-      // بلكونات وحبال غسيل
-      { type: 'balcony', pos: [-3.0, 18], rot: 0, scale: 1, noBlock: true },
-      { type: 'balcony', pos: [3.0, 13], rot: 180, scale: 1, noBlock: true },
-      { type: 'balcony', pos: [-3.0, 7], rot: 0, scale: 1, noBlock: true },
-      { type: 'balcony', pos: [3.0, -1], rot: 180, scale: 1, noBlock: true },
-      { type: 'clothesline', pos: [0, 20], rot: 0, scale: 1, noBlock: true },
-      { type: 'clothesline', pos: [0, 9], rot: 0, scale: 1, noBlock: true },
-      // حواف رصيف
-      { type: 'curb', pos: [-3.0, 14], rot: 0, s: [1, 1, 7], noBlock: true },
-      { type: 'curb', pos: [3.0, 10], rot: 0, s: [1, 1, 7], noBlock: true },
-      { type: 'curb', pos: [-3.0, -6], rot: 0, s: [1, 1, 7], noBlock: true },
-      { type: 'curb', pos: [3.0, -14], rot: 0, s: [1, 1, 7], noBlock: true },
-      // حاجات مرمية كسواتر
-      { type: 'barrel', pos: [-2.2, 8], rot: 0, scale: 1 },
-      { type: 'crate', pos: [2.2, 3], rot: 20, scale: 1 },
-      { type: 'barrel', pos: [2.2, -3], rot: 0, scale: 1 },
-      { type: 'crate', pos: [-2.2, -9], rot: -12, scale: 1 }
+      // الزق: ممر حر من غير كسوات، بيوصّل على ميدان مفتوح
+      { type: 'building', pos: [-5.2, 18], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [-5.2, 7], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [5.2, 18], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [5.2, 7], rot: 0, s: [1, 1, 1] },
+      // سدّ ورا اللاعب
+      { type: 'building', pos: [0, 28], rot: 90, s: [1, 1, 1.7] },
+      // حواف الميدان
+      { type: 'building', pos: [-11.5, -2], rot: 90, s: [1, 1, 1] },
+      { type: 'building', pos: [-11.5, -13], rot: 90, s: [1, 1, 1] },
+      { type: 'building', pos: [11.5, -2], rot: 90, s: [1, 1, 1] },
+      { type: 'building', pos: [11.5, -13], rot: 90, s: [1, 1, 1] },
+      { type: 'building', pos: [-5, -20], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [5, -20], rot: 0, s: [1, 1, 1] },
+      // لمبات الزق
+      { type: 'alleyLamp', pos: [-3.1, 15], rot: 90, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [3.1, 9], rot: 270, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [-3.1, 3], rot: 90, scale: 1, noBlock: true },
+      // يافطات وبلكونات في الزق
+      { type: 'signCafe', pos: [-3.13, 19], rot: 0, scale: 1, noBlock: true },
+      { type: 'signShop', pos: [3.16, 12], rot: 180, scale: 1, noBlock: true },
+      { type: 'balcony', pos: [-3.0, 21], rot: 0, scale: 1, noBlock: true },
+      { type: 'balcony', pos: [3.0, 16], rot: 180, scale: 1, noBlock: true },
+      { type: 'clothesline', pos: [0, 23], rot: 0, scale: 1, noBlock: true },
+      { type: 'curb', pos: [-3.0, 17], rot: 0, s: [1, 1, 7], noBlock: true },
+      { type: 'curb', pos: [3.0, 12], rot: 0, s: [1, 1, 7], noBlock: true },
+      // كسوات في الميدان (مش في الزق)
+      { type: 'barrel', pos: [-4, -2], rot: 0, scale: 1 },
+      { type: 'crate', pos: [4.2, -3], rot: 20, scale: 1 },
+      { type: 'crate', pos: [-6, -9], rot: -12, scale: 1 },
+      { type: 'barrel', pos: [6, -8], rot: 0, scale: 1 },
+      { type: 'barrel', pos: [0, -12], rot: 0, scale: 1 },
+      { type: 'crate', pos: [-2.5, -15], rot: 8, scale: 1 },
+      { type: 'barrel', pos: [8.5, -14], rot: 0, scale: 1 },
+      { type: 'alleyLamp', pos: [-9, -8], rot: 90, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [9, -6], rot: 270, scale: 1, noBlock: true }
     ],
     enemies: [
-      { type: 'soldier', pos: [0, -2] },
-      { type: 'rusher', pos: [0.8, -9] }
+      { type: 'soldier', pos: [0, -4] },
+      { type: 'rusher', pos: [-6, -11] }
     ],
     nav: [
-      [0, 22], [0, 18], [0, 14], [0, 10], [0, 6], [0, 2],
-      [0, -2], [0, -6], [0, -10], [0, -14], [0, -18], [0, -21]
+      [0, 22], [0, 18], [0, 14], [0, 10], [0, 6], [0, 2], [0, -1],
+      [4, -4], [-4, -5], [7, -9], [-7, -11], [0, -14], [-2, -17], [3, -17]
     ],
     player: { pos: [0, 22], outfit: '#8a7255' },
     rules: { objective: 'kill_all', time: 300, health: 220, weapon: 'rifle', speed: 6, waves: 4 }
