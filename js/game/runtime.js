@@ -627,7 +627,7 @@ export class GameRuntime {
 
     // أهداف
     const rules = cfg.rules || {};
-    this.useGhostModel = true; // مجسم ماجي للشبح: شغّله بعد ضبط المقاس والهالة
+    this.useGhostModel = false; // مجسم ماجي للشبح: شغّله بعد ضبط المقاس والهالة
     this.weaponList = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k]);
     this.weaponKey = WEAPONS[rules.weapon] ? rules.weapon : 'pistol';
     this.weapon = WEAPONS[this.weaponKey];

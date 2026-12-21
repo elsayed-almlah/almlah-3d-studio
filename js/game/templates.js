@@ -76,6 +76,7 @@ export const TEMPLATES = {
       { type: 'wall', pos: [26, 6.5], rot: 90, scale: 5.4 },
       { type: 'wall', pos: [26, 19.5], rot: 90, scale: 5.4 },
       // مسار ترابي محدد بحواف حجر من البوابة للضريح
+      { type: 'path', pos: [0, 0], rot: 0, scale: 1 },
       { type: 'curb', pos: [-2.2, 22], rot: 0, scale: 1.6 },
       { type: 'curb', pos: [2.2, 22], rot: 0, scale: 1.6 },
       { type: 'curb', pos: [-2.2, 17], rot: 0, scale: 1.6 },
@@ -95,8 +96,10 @@ export const TEMPLATES = {
       { type: 'wall', pos: [0, -24], rot: 0, scale: 2.4 },
       { type: 'wall', pos: [-5, -21.5], rot: 90, scale: 1.6 },
       { type: 'wall', pos: [5, -21.5], rot: 90, scale: 1.6 },
-      { type: 'pillar', pos: [-2.6, -18], rot: 0, scale: 1.2 },
-      { type: 'pillar', pos: [2.6, -18], rot: 0, scale: 1.2 },
+      { type: 'pillar', pos: [-3.3, -18], rot: 0, scale: 1.2 },
+      { type: 'pillar', pos: [3.3, -18], rot: 0, scale: 1.2 },
+      // نور خفيف جوه الضريح عشان الباب يبان كمخرج
+      { type: 'lamp', pos: [0, -21.5], rot: 0, scale: .8 },
       // واجهة الضريح بباب مفتوح في النص
       { type: 'wall', pos: [-3.6, -18], rot: 0, scale: .8 },
       { type: 'wall', pos: [3.6, -18], rot: 0, scale: .8 },

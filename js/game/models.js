@@ -238,6 +238,40 @@ export function facadeTex() {
   return t;
 }
 
+export function dirtTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#3a3128'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 240; i++) {
+    const g = 44 + Math.random() * 26;
+    x.fillStyle = `rgba(${Math.round(g + 16)},${Math.round(g + 5)},${Math.round(g - 8)},.7)`;
+    x.beginPath();
+    x.ellipse(Math.random() * 512, Math.random() * 512, 8 + Math.random() * 42, 6 + Math.random() * 26, Math.random() * 3, 0, 7);
+    x.fill();
+  }
+  for (let i = 0; i < 850; i++) {
+    const g = 64 + Math.random() * 76;
+    x.fillStyle = `rgba(${Math.round(g)},${Math.round(g - 6)},${Math.round(g - 18)},.9)`;
+    x.beginPath();
+    x.arc(Math.random() * 512, Math.random() * 512, .8 + Math.random() * 2.4, 0, 7);
+    x.fill();
+  }
+  for (let i = 0; i < 22; i++) {
+    x.strokeStyle = 'rgba(22,18,14,.35)';
+    x.lineWidth = 1 + Math.random() * 3;
+    x.beginPath();
+    const sx = Math.random() * 512;
+    x.moveTo(sx, -10);
+    x.bezierCurveTo(sx + (Math.random() - .5) * 90, 170, sx + (Math.random() - .5) * 90, 340, sx + (Math.random() - .5) * 60, 522);
+    x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 24);
+  return t;
+}
+
 export function streetTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
@@ -320,6 +354,17 @@ export function buildProp(type) {
       // لوح مكتوب عليه
       const label = mat('#c9b98a', { roughness: .9 });
       g.add(mesh(B(.42, .3, .02), label, 0, .62, .61));
+      break;
+    }
+    case 'path': {
+      // مسار ترابي بحصى — بدل الأسفلت
+      const m = new THREE.MeshStandardMaterial({ map: dirtTex(), roughness: 1, metalness: 0 });
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 46), m);
+      pl.rotation.x = -Math.PI / 2;
+      pl.position.y = .02;
+      pl.receiveShadow = true;
+      pl.name = 'dirtPath';
+      g.add(pl);
       break;
     }
     case 'curb': {
