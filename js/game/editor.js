@@ -11,6 +11,29 @@ import { exportGameHTML, exportGameOfflineHTML } from './export.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter } from '../chars.js';
 
+// ترميز اللعبة جوه اللينك: gzip + base64url
+async function buildGameLink(cfg) {
+  const json = JSON.stringify(cfg);
+  let bytes = null;
+  try {
+    if (window.CompressionStream) {
+      const cs = new CompressionStream('gzip');
+      const stream = new Blob([json]).stream().pipeThrough(cs);
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+  } catch (e) { bytes = null; }
+  let b64;
+  if (bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    b64 = btoa(bin);
+  } else {
+    b64 = btoa(unescape(encodeURIComponent(json)));
+  }
+  const enc = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return location.pathname.replace(/[^/]*$/, '') + 'index.html?g=' + enc;
+}
+
 const GROUNDS = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' };
 const ENEMY_COLORS = { soldier: '#c0392b', zombie: '#5f7d4a', ghost: '#8fb3ff', monster: '#7a3b8f', dragon: '#9b59b6' };
 const LIGHT_PRESETS = {
@@ -466,6 +489,9 @@ export class GameEditor {
     $('#gDel').onclick = () => this.del();
     $('#gExport').onclick = () => this.exportHTML();
     if ($('#gExportOnline')) $('#gExportOnline').onclick = () => this.exportHTML(true);
+    const pubBtn = document.getElementById('gPublish');
+    if (pubBtn) pubBtn.onclick = () => this.publishGame();
+
     const newBtn = document.getElementById('gNewBtn');
     if (newBtn) newBtn.onclick = () => this.showNewGame();
 
@@ -516,6 +542,24 @@ export class GameEditor {
     el.className = 'show' + (bad ? ' bad' : '');
     clearTimeout(this._mt);
     this._mt = setTimeout(() => { el.className = ''; }, 3500);
+  }
+
+  // نشر اللعبة: رابط ثابت فيه اللعبة نفسها، بيفتح على أي متصفح
+  async publishGame() {
+    const out = document.getElementById('gPubOut');
+    const name = (this.cfg.name || 'لعبتي').trim();
+    const link = await buildGameLink(this.cfg);
+    const url = new URL(link, location.href).href;
+    if (out) {
+      out.hidden = false;
+      out.innerHTML = `<b>لينك اللعبة — «${name}»</b><br><span class="pub-url">${url}</span><br><small>افتحه من أي متصفح على أي تليفون. اللعبة جواه، مفيش تثبيت.</small>`;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      this.msg('تم نشر اللعبة — اللينك اتنسخ');
+    } catch (e) {
+      this.msg('تم نشر اللعبة — اللينك تحت');
+    }
   }
 
   // شاشة واحدة: اختار نوع اللعبة، اكتب الاسم، اعمل اللعبة
