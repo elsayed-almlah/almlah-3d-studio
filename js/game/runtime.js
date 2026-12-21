@@ -326,6 +326,7 @@ export class GameRuntime {
       this.playPlayer('Idle');
       // سلاح في إيد الشخصية
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
+      gun.scale.setScalar(1.45);
       const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorig:RightHandIndex1');
       if (hand) {
         gun.position.set(0, .04, .09);
@@ -786,24 +787,39 @@ export class GameRuntime {
     loop();
   }
 
+  isStreetNode(n) {
+    const props = (this.props || []).filter(o => o.userData.blocks);
+    if (!props.length) return false;
+    let sides = 0;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (let d = 1.2; d <= 4.2; d += .5) {
+        const x = n.x + dx * d, z = n.z + dz * d;
+        if (props.some(o => Math.hypot(o.position.x - x, o.position.z - z) < this.propRadius(o) + .25)) { sides++; break; }
+      }
+    }
+    return sides >= 2;
+  }
+
   buildDrops() {
     this.drops = [];
     if (!this.nav || !this.nav.N || !this.nav.N.length) return;
     const pool = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k] && k !== this.weaponKey);
     if (!pool.length) return;
     const p = this.player.position;
-    // نقط الاختيار: على مسار اللاعب الحقيقي ناحية الأعداء (مضمونة إنها جوه منطقة اللعب)
-    const nodes = [];
-    for (const e of (this.enemies || [])) {
-      const path = this.findPath(p.x, p.z, e.root.position.x, e.root.position.z);
-      let n = null;
-      if (path && path.length >= 2) n = path[Math.floor(path.length * .55)];
-      else if (this.nav.N.length) n = this.nav.N[this.nearestNode(e.root.position.x, e.root.position.z)];
-      if (!n) continue;
-      if (Math.hypot(n.x - p.x, n.z - p.z) < 5) continue;
-      if (nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 7)) continue;
-      nodes.push(n);
-    }
+    // نقط الشارع بس: لازم يكون فيه حاجز (حيطة/مبنى) على ناحيتين على الأقل
+    const street = this.nav.N.filter(n => this.isStreetNode(n));
+    const pickFrom = (list, minGap) => {
+      const out = [];
+      for (const n of list) {
+        if (Math.hypot(n.x - p.x, n.z - p.z) < 6) continue;
+        if (out.some(o => Math.hypot(o.x - n.x, o.z - n.z) < minGap)) continue;
+        out.push(n);
+      }
+      return out;
+    };
+    let nodes = pickFrom(street, 9);
+    if (nodes.length < 3) nodes = pickFrom(street, 5);
+    if (nodes.length < 3) nodes = pickFrom(this.nav.N, 9);
     if (nodes.length < 3) {
       // لو المسارات مش كفاية، خُد نقط من الشبكة قريبة من اللاعب
       for (const n of this.nav.N) {
@@ -891,10 +907,19 @@ export class GameRuntime {
     const pool = ['rusher', 'soldier', 'thrower', 'shield'];
     for (let i = 0; i < extra; i++) defs.push({ type: pool[i % pool.length], pos: this.farSpawn(), hpMul: mult });
     this.state.total = (this.state.total || 0) + defs.length;
-    const spawnAll = async () => { for (const d of defs) await this.spawnEnemy(d); };
-    spawnAll();
+    this.spawnQueue = (this.spawnQueue || []).concat(defs);
+    this.drainSpawnQueue();
     this.el.center.textContent = 'الموجة ' + this.wave + ' من ' + this.waveTotal;
     setTimeout(() => { if (this.el.center.textContent.indexOf('الموجة') === 0) this.el.center.textContent = ''; }, 2000);
+  }
+
+  drainSpawnQueue() {
+    if (!this.spawnQueue || !this.spawnQueue.length) return;
+    const cap = 18;
+    const alive = this.enemies.filter(e => !e.dead).length;
+    if (alive >= cap) return;
+    const d = this.spawnQueue.shift();
+    this.spawnEnemy(d);
   }
 
   trackPerf(dt) {
@@ -948,6 +973,7 @@ export class GameRuntime {
     this.updateTracers(dt);
     this.updateProjs(dt);
     this.updateDrops(dt, t);
+    this.drainSpawnQueue();
     if (this.objective === 'kill_all' && this.enemies.length && this.enemies.every(e => e.dead) && this.state.phase === 'playing') {
       if (this.waveTotal && this.wave < this.waveTotal) { if (!this._waveLock) { this._waveLock = true; setTimeout(() => { this._waveLock = false; }, 600); this.nextWave(); } }
       else this.finish(true);
