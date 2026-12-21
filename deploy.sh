@@ -44,5 +44,6 @@ sed -i "s#v$N/css/#css/#g; s#v$N/js/boot.js#js/boot.js#g" "$DIR/index.html"
 
 git add -A
 git -c user.email=mnzxgh1@gmail.com -c user.name=elsayed-almlah commit -qm "deploy v$N" || true
+git pull --rebase git@github.com:elsayed-almlah/almlah-3d-studio.git main || echo "pull: تعارض — راجع قبل الدفع"
 git push git@github.com:elsayed-almlah/almlah-3d-studio.git main
 echo "deployed v$N"

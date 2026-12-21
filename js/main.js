@@ -139,6 +139,19 @@ function seatItem(it) {
 
 function refresh() { tree.render(); info(); syncDims(); }
 
+
+// نقطة ربط اختيارية لملف الحركة (رمشة/تنفس/رأس/كتف): لو js/anim/motion.js موجود بيتحمّل ويتنادى
+// على كل مجسم بيتحط في المشهد. لو الملف مش موجود، الاستوديو بيكمل عادي من غير أي خطأ.
+let motionHook = null;
+import('./anim/motion.js')
+  .then(m => {
+    motionHook = (m && (m.attachMotion || m.default)) || null;
+    if (typeof motionHook === 'function') {
+      for (const it of state.items) { try { motionHook(it.obj, it); } catch (e) { } }
+    }
+  })
+  .catch(() => { motionHook = null; });
+
 function addItem(obj, name, meta = {}) {
   obj.name = name || obj.name || 'مجسم';
   obj.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -150,6 +163,7 @@ function addItem(obj, name, meta = {}) {
   placeFree(it);
   seatItem(it);
   state.sel = it;
+  if (typeof motionHook === 'function') { try { motionHook(obj, it); } catch (e) { } }
   refresh();
   return it;
 }
