@@ -96,19 +96,26 @@ ${css}</style>
 <script type="application/json" id="off-cfg">${js(cfg)}</script>
 <script type="module">
 const $ = id => JSON.parse(document.getElementById(id).textContent);
-const MODS = $('off-mods'), EDGES = $('off-edges'), ORDER = $('off-order'), CFG = $('off-cfg');
-window.__OFF = $('off-assets');
-const urls = {};
-for (const id of ORDER) {
-  let src = MODS[id] || '';
-  src = src.replace(/(from\\s*|import\\s*)(['"])([^'"]+)\\2/g, (m, p, q, spec) => {
-    const r = (EDGES[id] || {})[spec];
-    return p + q + (r && urls[r] ? urls[r] : spec) + q;
-  });
-  urls[id] = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+const boot = document.querySelector('.boot');
+try {
+  const MODS = $('off-mods'), EDGES = $('off-edges'), ORDER = $('off-order'), CFG = $('off-cfg');
+  window.__OFF = $('off-assets');
+  const urls = {};
+  for (const id of ORDER) {
+    let src = MODS[id] || '';
+    src = src.replace(/(from\\s*|import\\s*)(['"])([^'"]+)\\2/g, (m, p, q, spec) => {
+      const r = (EDGES[id] || {})[spec];
+      return p + q + (r && urls[r] ? urls[r] : spec) + q;
+    });
+    urls[id] = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  }
+  const mod = await import(urls['js/game/play.js']);
+  await mod.startGame(document.getElementById('game'), CFG);
+  if (boot) boot.remove();
+} catch (e) {
+  window.__offErr = String((e && e.stack) || e);
+  if (boot) boot.textContent = 'مشكلة في التحميل: ' + String((e && e.message) || e);
 }
-const mod = await import(urls['js/game/play.js']);
-mod.startGame(document.getElementById('game'), CFG);
 <\/script></body></html>`;
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const a = document.createElement('a');
