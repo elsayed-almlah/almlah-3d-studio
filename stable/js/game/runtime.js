@@ -742,7 +742,7 @@ export class GameRuntime {
     hud.className = 'g-hud';
     hud.innerHTML = `
       <div class="g-top">
-        <div class="g-health"><i></i><span>١٠٠</span></div>
+        <div class="g-health"><b>❤</b><i></i><span>١٠٠</span></div>
         <div class="g-obj"></div>
         <div class="g-timer"></div>
         <div class="g-sys"><button class="g-pause" type="button" aria-label="إيقاف مؤقت">⏸</button><button class="g-fs" type="button" aria-label="ملء الشاشة">⛶</button><button class="g-mute" type="button" aria-label="كتم الصوت">🔊</button><button class="g-exit" type="button" aria-label="خروج">✕</button></div>
@@ -2053,7 +2053,7 @@ export class GameRuntime {
     this.el.ammo.textContent = this.weapon.melee ? this.weapon.name : `${s.ammo} / ${this.weapon.ammo}`;
     if (this.el.score) this.el.score.textContent = `النقط: ${Math.round(s.score)} · القياسي: ${Math.round(Math.max(this.best, s.score))}`;
     const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
-    this.el.timer.textContent = this.timeLimit > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : '';
+    this.el.timer.textContent = this.timeLimit > 0 ? `⏱ ${mm}:${String(ss).padStart(2, '0')}` : '';
     let txt = '';
     if (this.objective === 'kill_all') {
       const totalAll = Math.max(this.state.total || 0, this.enemies.length);

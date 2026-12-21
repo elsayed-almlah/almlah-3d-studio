@@ -79,6 +79,7 @@ header .brand { min-width: 0; }
 }
 
 /* أزرار النظام داخل اللعب: إيقاف مؤقت وملء الشاشة */
+.g-health b { font-size: .8rem; color: #ff8a8a; margin-inline-end: 4px; }
 .g-sys { display: flex; gap: 6px; margin-inline-start: 6px; pointer-events: auto; }
 .g-sys button { width: 40px; height: 34px; min-height: 0; padding: 0; font-size: .95rem; border-radius: 8px; background: #000a; color: #f3d97a; border: 1px solid #6b5a26; }
 #vGame.playing { touch-action: none; overscroll-behavior: none; }
