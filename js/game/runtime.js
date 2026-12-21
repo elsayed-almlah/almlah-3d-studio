@@ -721,6 +721,15 @@ export class GameRuntime {
       enemy.shieldUp = true;
       enemy.shieldT = 0;
     }
+    // جسم تصادم شفاف: الطلقات بتضرب عليه مهما كان نوع المجسم (بعض المجسمات المُلبّسة مش بتتقري بالشعاع)
+    const proxy = new THREE.Mesh(
+      new THREE.CapsuleGeometry(Math.max(.35, enemy.radius * .85), 1.15, 4, 8),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    proxy.position.y = .95;
+    proxy.userData.enemyRef = enemy;
+    root.add(proxy);
+    enemy.hitProxy = proxy;
     root.userData.enemyRef = enemy;
     this.enemies.push(enemy);
     return enemy;
