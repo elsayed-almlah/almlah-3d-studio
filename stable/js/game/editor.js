@@ -688,6 +688,7 @@ export class GameEditor {
     const glTitle = this.displayName();
     gl.querySelector('.gl-title').textContent = glTitle;
     document.body.appendChild(gl); // فوق كل حاجة — تغطي شاشة البداية لحد ما التحميل يخلص
+    { const old = document.getElementById('gBootLoad'); if (old) old.remove(); }
     const glBar = gl.querySelector('.gl-bar i'), glPct = gl.querySelector('.gl-pct');
     const glT0 = performance.now();
     const glDone = () => {

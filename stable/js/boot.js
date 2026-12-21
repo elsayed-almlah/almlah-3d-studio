@@ -66,9 +66,24 @@ async function readGameParam() {
   } catch (e) { return null; }
 }
 
+// شاشة تحميل فورية للعبة المفتوحة من لينك — اللاعب يشوف اسم اللعبة وهو مستني
+if (/[?&]g=/.test(location.search)) {
+  const bl = document.createElement('div');
+  bl.id = 'gBootLoad';
+  bl.className = 'game-loading';
+  bl.innerHTML = '<div class="gl-in"><div class="gl-title">بنجهّز اللعبة…</div><div class="gl-sub">لحظة واحدة</div>' +
+    '<div class="gl-bar"><i style="width:35%"></i></div></div>';
+  (document.body || document.documentElement).appendChild(bl);
+}
+
 readGameParam().then(cfg => {
-  if (!cfg) return;
+  if (!cfg) { const bl = document.getElementById('gBootLoad'); if (bl) bl.remove(); return; }
   document.body.classList.add('game-only');
+  const bl = document.getElementById('gBootLoad');
+  if (bl) {
+    const nm = String(cfg.name || '').trim();
+    bl.querySelector('.gl-title').textContent = (nm && nm !== 'لعبة جديدة') ? nm : 'لعبة';
+  }
   window.__openGameTab(cfg).then(() => {
     const ed = window.__gameEditor;
     if (ed && !ed.playing) ed.play();
