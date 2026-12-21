@@ -37,7 +37,7 @@ const GROUNDS = {
   asphalt: { color: '#3a3d42', rough: .92 },
   grass: { color: '#3f6b3a', rough: 1 },
   stone: { color: '#8d8a84', rough: .9 },
-  street: { color: '#5a5c60', rough: .8, tex: true }
+  street: { color: '#cfd3d9', rough: .95, tex: true }
 };
 
 const LIGHTS = {
@@ -223,7 +223,7 @@ export class GameRuntime {
     // أرضية
     const gInfo = GROUNDS[env.ground] || GROUNDS.sand;
     const size = env.size || 70;
-    const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .18 : 0 });
+    const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0 });
     if (gInfo.tex) {
       const tx = streetTex();
       tx.repeat.set(size * 2, size * 2);
@@ -315,6 +315,19 @@ export class GameRuntime {
     if (soldier) {
       const body = skeletonClone(soldier.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; } });
+      // لبس غامق — اللاعب يبقى جزء من الزق مش لمبة برتقالي
+      body.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        const darken = m => {
+          const c = m.clone();
+          if (c.color) c.color = new THREE.Color('#3a322a');
+          c.roughness = .97;
+          c.metalness = .02;
+          if (c.emissive) c.emissive = new THREE.Color('#000000');
+          return c;
+        };
+        o.material = Array.isArray(o.material) ? o.material.map(darken) : darken(o.material);
+      });
       body.scale.setScalar(.92);
       player.add(body);
       this.playerBody = body;

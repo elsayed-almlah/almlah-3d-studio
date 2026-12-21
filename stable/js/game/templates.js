@@ -111,6 +111,10 @@ export const TEMPLATES = {
       { type: 'balcony', pos: [-8, -1.6], rot: 90, scale: 1 },
       { type: 'clothesline', pos: [0, 11], rot: 0, scale: 1 },
       { type: 'clothesline', pos: [-10.5, 1.2], rot: 90, scale: 1 },
+      // حواف رصيف على جنبي الممر
+      { type: 'curb', pos: [-1.52, 12.5], rot: 0, s: [1, 1, 7], noBlock: true },
+      { type: 'curb', pos: [1.52, 13.5], rot: 0, s: [1, 1, 6.5], noBlock: true },
+      { type: 'curb', pos: [-1.52, 2.6], rot: 90, s: [1, 1, 2.4], noBlock: true },
       // غطا وأشياء مرمية
       { type: 'barrel', pos: [1.4, 9], rot: 0, scale: 1 },
       { type: 'crate', pos: [-1.3, 16], rot: 20, scale: 1 },

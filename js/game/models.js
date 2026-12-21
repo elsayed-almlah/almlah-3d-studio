@@ -106,27 +106,43 @@ const matTex = (key, texFn, opts = {}) => {
 export const PROP_NAMES = {
   box: 'صندوق', crate: 'صندوق خشب', wall: 'حائط', pillar: 'عمود', barrel: 'برميل',
   tree: 'شجرة', rock: 'صخرة', car: 'عربية', lamp: 'عمود نور', grave: 'شاهد قبر',
-  building: 'مبنى', alleyLamp: 'لمبة حيط', signShop: 'يافطة بقالة', signWork: 'يافطة ورشة', signCafe: 'يافطة قهوة', signBakery: 'يافطة مخبز', balcony: 'بلكونة', clothesline: 'حبل غسيل'
+  building: 'مبنى', alleyLamp: 'لمبة حيط', signShop: 'يافطة بقالة', signWork: 'يافطة ورشة', signCafe: 'يافطة قهوة', signBakery: 'يافطة مخبز', balcony: 'بلكونة', clothesline: 'حبل غسيل', curb: 'رصيف'
 };
 
 
 // ---------- المدينة: واجهات مباني وأرضية حجرية ----------
 
 // يافطة عربي — نفس النص على وشين
+const glowCache = new Map();
+export function glowTex(color) {
+  if (glowCache.has(color)) return glowCache.get(color);
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, color);
+  gr.addColorStop(.35, color);
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.globalAlpha = .85; x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  glowCache.set(color, t);
+  return t;
+}
+
 const signCache = new Map();
 export function signTex(word, bg, fg) {
   const key = word + bg + fg;
   if (signCache.has(key)) return signCache.get(key);
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 112;
+  c.width = 384; c.height = 176;
   const x = c.getContext('2d');
-  x.fillStyle = bg; x.fillRect(0, 0, 256, 112);
-  x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 8; x.strokeRect(4, 4, 248, 104);
+  x.fillStyle = bg; x.fillRect(0, 0, 384, 176);
+  x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 12; x.strokeRect(6, 6, 372, 164);
   x.fillStyle = fg;
-  x.font = 'bold 58px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(word, 128, 60);
+  x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(word, 192, 92);
   const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   signCache.set(key, t);
   return t;
 }
@@ -135,19 +151,30 @@ function buildSign(word, bg, fg, armSide) {
   const g = new THREE.Group();
   const metal = mat('#1d1f22', { metalness: .7, roughness: .5 });
   // ذراع معدني من الحيطة على ارتفاع ٣.٢ متر
-  const armY = 3.2;
-  g.add(mesh(B(1.0, .06, .06), metal, .5, armY, 0));
-  g.add(mesh(B(.05, .55, .05), metal, .06, armY - .25, 0));
-  // لوح اليافطة بارز ٥٠ سم بره الحيطة، ومضاء
-  const face = new THREE.MeshStandardMaterial({ map: signTex(word, bg, fg), roughness: .75, emissive: new THREE.Color(bg), emissiveIntensity: .55 });
+  const armY = 3.3;
+  g.add(mesh(B(1.0, .07, .07), metal, .5, armY, 0));
+  g.add(mesh(B(.06, .62, .06), metal, .06, armY - .3, 0));
+  g.add(mesh(B(.06, .06, .07), metal, .95, armY - .05, 0));
+  // لوح اليافطة بارز، والنور بيطلع منه هو نفسه
+  const faceMap = signTex(word, bg, fg);
+  const face = new THREE.MeshStandardMaterial({
+    map: faceMap, roughness: .6, metalness: 0,
+    emissive: new THREE.Color('#ffffff'), emissiveMap: faceMap, emissiveIntensity: 1.0
+  });
   const side = mat('#14161a', { roughness: .85 });
-  const board = new THREE.Mesh(new THREE.BoxGeometry(1.0, .46, .08), [side, side, side, side, face, face]);
-  board.position.set(1.02, armY - .3, 0);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.24, .6, .1), [side, side, side, side, face, face]);
+  board.position.set(.86, armY - .34, 0);
   board.castShadow = true;
   g.add(board);
-
-  // إضاءة خفيفة من اليافطة نفسها
-  g.userData.signGlow = { x: .95, y: -.18, z: 0, color: bg };
+  // هالة نور حوالين اللوح — من غير لمبة زيادة في المشهد
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(bg), transparent: true, blending: THREE.AdditiveBlending,
+    depthWrite: false, opacity: .55
+  }));
+  halo.position.set(.86, armY - .34, 0);
+  halo.scale.set(2.6, 1.7, 1);
+  g.add(halo);
+  g.userData.signGlow = { x: .86, y: -.34, z: 0, color: bg };
   return g;
 }
 
@@ -213,36 +240,85 @@ export function streetTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const x = c.getContext('2d');
-  x.fillStyle = '#63656a'; x.fillRect(0, 0, 512, 512);
-  // بلاط مكسور
+  // أسفلت غامق — ليل
+  x.fillStyle = '#191a1e'; x.fillRect(0, 0, 512, 512);
+  // رقع أسفلت بدرجات مختلفة
+  for (let i = 0; i < 150; i++) {
+    const g = 20 + Math.random() * 20;
+    x.fillStyle = `rgba(${g},${g + 1},${g + 4},.85)`;
+    x.beginPath();
+    x.ellipse(Math.random() * 512, Math.random() * 512, 10 + Math.random() * 44, 8 + Math.random() * 32, Math.random() * 3, 0, 7);
+    x.fill();
+  }
+  // بلاط حجر مرصوف
   const cell = 64;
   for (let gy = 0; gy < 512; gy += cell) {
     for (let gx = 0; gx < 512; gx += cell) {
-      const g = 92 + Math.random() * 34;
-      x.fillStyle = `rgb(${g},${g + 1},${g + 3})`;
-      x.fillRect(gx + 1, gy + 1, cell - 2, cell - 2);
-      if (Math.random() < .18) { x.strokeStyle = 'rgba(25,25,28,.7)'; x.lineWidth = 2; x.beginPath(); x.moveTo(gx + 8, gy + 8); x.lineTo(gx + cell - 10, gy + cell - 12); x.stroke(); }
+      const g = 42 + Math.random() * 16;
+      x.fillStyle = `rgb(${g},${g + 1},${g + 4})`;
+      x.fillRect(gx + 2, gy + 2, cell - 4, cell - 4);
+      for (let k = 0; k < 9; k++) {
+        const gg = Math.round(g + (Math.random() - .5) * 20);
+        x.fillStyle = `rgba(${gg},${gg},${gg + 3},.5)`;
+        x.fillRect(gx + 2 + Math.random() * (cell - 10), gy + 2 + Math.random() * (cell - 10), 3 + Math.random() * 10, 2 + Math.random() * 7);
+      }
+      if (Math.random() < .15) {
+        x.strokeStyle = 'rgba(6,6,8,.85)'; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(gx + 7, gy + 9); x.lineTo(gx + cell - 9, gy + cell - 11); x.stroke();
+      }
     }
   }
+  // خطوط الفواصل بين البلاط
+  x.strokeStyle = 'rgba(5,5,7,.9)'; x.lineWidth = 3;
+  for (let i = 0; i <= 512; i += cell) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 512); x.stroke();
+    x.beginPath(); x.moveTo(0, i); x.lineTo(512, i); x.stroke();
+  }
   // شقوق
-  x.strokeStyle = 'rgba(20,20,22,.75)'; x.lineWidth = 2;
-  for (let i = 0; i < 22; i++) {
+  x.strokeStyle = 'rgba(4,4,6,.85)'; x.lineWidth = 2;
+  for (let i = 0; i < 20; i++) {
     let px = Math.random() * 512, py = Math.random() * 512;
     x.beginPath(); x.moveTo(px, py);
     for (let k = 0; k < 6; k++) { px += (Math.random() - .5) * 60; py += (Math.random() - .5) * 60; x.lineTo(px, py); }
     x.stroke();
   }
-  // بقع مية بتلمع
-  for (let i = 0; i < 9; i++) {
-    const px = Math.random() * 512, py = Math.random() * 512, r = 18 + Math.random() * 34;
+  // بقع زيت غامقة
+  for (let i = 0; i < 8; i++) {
+    const px = Math.random() * 512, py = Math.random() * 512, r = 22 + Math.random() * 40;
     const gr = x.createRadialGradient(px, py, 2, px, py, r);
-    gr.addColorStop(0, 'rgba(175,205,235,.75)');
-    gr.addColorStop(.7, 'rgba(60,72,86,.35)');
-    gr.addColorStop(1, 'rgba(40,44,50,0)');
+    gr.addColorStop(0, 'rgba(6,7,9,.85)');
+    gr.addColorStop(.7, 'rgba(10,11,14,.45)');
+    gr.addColorStop(1, 'rgba(10,11,14,0)');
+    x.fillStyle = gr; x.beginPath(); x.ellipse(px, py, r, r * .62, Math.random(), 0, 7); x.fill();
+  }
+  // برك مية خفيفة (لمعة بسيطة بس)
+  for (let i = 0; i < 4; i++) {
+    const px = Math.random() * 512, py = Math.random() * 512, r = 16 + Math.random() * 26;
+    const gr = x.createRadialGradient(px, py, 2, px, py, r);
+    gr.addColorStop(0, 'rgba(120,140,165,.30)');
+    gr.addColorStop(.7, 'rgba(50,60,75,.14)');
+    gr.addColorStop(1, 'rgba(30,34,40,0)');
     x.fillStyle = gr; x.beginPath(); x.ellipse(px, py, r, r * .6, Math.random(), 0, 7); x.fill();
+  }
+  // حصى
+  for (let i = 0; i < 280; i++) {
+    const g = 70 + Math.random() * 70;
+    x.fillStyle = `rgba(${g},${g},${g - 6},${.12 + Math.random() * .2})`;
+    const r = .6 + Math.random() * 1.6;
+    x.beginPath(); x.arc(Math.random() * 512, Math.random() * 512, r, 0, 7); x.fill();
+  }
+  // ورق وكراكيب ملقية
+  for (let i = 0; i < 16; i++) {
+    x.save();
+    x.translate(Math.random() * 512, Math.random() * 512);
+    x.rotate(Math.random() * 3);
+    x.fillStyle = `rgba(${150 + Math.random() * 50},${145 + Math.random() * 40},${130 + Math.random() * 30},.30)`;
+    x.fillRect(-4 - Math.random() * 6, -3 - Math.random() * 4, 8 + Math.random() * 14, 6 + Math.random() * 10);
+    x.restore();
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
   return t;
 }
 
@@ -273,6 +349,14 @@ export function buildProp(type) {
       // لوح مكتوب عليه
       const label = mat('#c9b98a', { roughness: .9 });
       g.add(mesh(B(.42, .3, .02), label, 0, .62, .61));
+      break;
+    }
+    case 'curb': {
+      const stone = mat('#3d3b36', { roughness: .96 });
+      const top = mat('#585449', { roughness: .9 });
+      g.add(mesh(B(.34, .16, 2.4), stone, 0, .08, 0));
+      g.add(mesh(B(.36, .035, 2.42), top, 0, .17, 0));
+      for (let i = -1; i <= 1; i++) g.add(mesh(B(.36, .17, .04), mat('#1b1a18', { roughness: .96 }), 0, .085, i * .8));
       break;
     }
     case 'wall': {
