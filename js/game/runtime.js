@@ -331,6 +331,7 @@ export class GameRuntime {
     this.ro.observe(host);
     this.clock = new THREE.Clock();
     this.started = false;
+    if (/[?&]debug=1/.test(location.search)) window.__rt = this;
     return this;
   }
 
