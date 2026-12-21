@@ -129,7 +129,15 @@ export const TEMPLATES = {
       [4, -4], [-4, -5], [7, -9], [-7, -11], [0, -14], [-2, -17], [3, -17]
     ],
     player: { pos: [0, 22], outfit: '#8a7255' },
-    rules: { objective: 'kill_all', time: 300, health: 220, weapon: 'rifle', speed: 6, waves: 4 }
+    rules: {
+      objective: 'kill_all', time: 300, health: 220, weapon: 'rifle', speed: 6, waves: 4,
+      waveTable: {
+        1: { soldier: 2, rusher: 1 },
+        2: { soldier: 2, rusher: 2, thrower: 1 },
+        3: { soldier: 2, rusher: 2, thrower: 1, sniper: 1 },
+        4: { soldier: 3, rusher: 2, thrower: 1, sniper: 1 }
+      }
+    }
   },
   mythic: {
     name: 'أسطوري — وحوش خارقة',
