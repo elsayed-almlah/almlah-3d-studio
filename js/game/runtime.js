@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
-import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture } from './models.js';
+import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture, streetTex, mistTex } from './models.js';
 import { assets } from './store.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter } from '../chars.js';
@@ -23,6 +23,7 @@ export const ENEMY_TYPES = {
   zombie: { name: 'زومبي', hp: 200, speed: 1.6, dmg: 7, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
   ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
   monster: { name: 'مقاتل ثقيل', hp: 380, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'soldier', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
+  sniper: { name: 'قناص', hp: 120, speed: 2.2, dmg: 6, range: 2.0, rate: 1.8, sight: 60, radius: .5, tint: '#3d4c66', model: 'soldier', proj: 'bullet', projDmg: 15, projRange: 70, projSpeed: 70, projRate: 3.4, keep: 18 },
   dragon: { name: 'قائد مسلّح', hp: 480, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
 };
 
@@ -30,13 +31,15 @@ const GROUNDS = {
   sand: { color: '#b9a479', rough: 1 },
   asphalt: { color: '#3a3d42', rough: .92 },
   grass: { color: '#3f6b3a', rough: 1 },
-  stone: { color: '#8d8a84', rough: .9 }
+  stone: { color: '#8d8a84', rough: .9 },
+  street: { color: '#5a5c60', rough: .8, tex: true }
 };
 
 const LIGHTS = {
   day: { sky: '#9ec5e8', fog: '#9ec5e8', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
   dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
   golden: { sky: '#8a7392', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
+  alley: { sky: '#0a1220', fog: '#0b1524', hemi: .38, sun: .5, sunColor: '#a9c0e4' },
   night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, sunColor: '#8fb3ff' }
 };
 
@@ -203,9 +206,15 @@ export class GameRuntime {
     // أرضية
     const gInfo = GROUNDS[env.ground] || GROUNDS.sand;
     const size = env.size || 70;
+    const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .18 : 0 });
+    if (gInfo.tex) {
+      const tx = streetTex();
+      tx.repeat.set(size * 2, size * 2);
+      gMat.map = tx;
+    }
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(size * 4, size * 4, 1, 1).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: 0 })
+      gMat
     );
     ground.receiveShadow = true;
     scene.add(ground);
@@ -238,10 +247,33 @@ export class GameRuntime {
       }
       obj.position.set(p.pos[0], 0, p.pos[1]);
       obj.rotation.y = (p.rot || 0) * Math.PI / 180;
-      obj.scale.setScalar(p.scale || 1);
+      if (p.s) obj.scale.set(p.s[0], p.s[1], p.s[2]);
+      else obj.scale.setScalar(p.scale || 1);
+      if (obj.userData.lamp && (this.lampCount || 0) < 5) {
+        this.lampCount = (this.lampCount || 0) + 1;
+        const pl = new THREE.PointLight('#ffcf82', 2.4, 14, 2);
+        pl.position.set(0, 2.8, 1.1);
+        obj.add(pl);
+      }
       obj.userData.blocks = !p.noBlock;
       scene.add(obj);
       (this.props || (this.props = [])).push(obj);
+    }
+
+    // بخار على الأرض
+    if (env.mist) {
+      const mt = mistTex();
+      this.mists = [];
+      for (let i = 0; i < 5; i++) {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(size * 1.6, size * 1.6).rotateX(-Math.PI / 2),
+          new THREE.MeshBasicMaterial({ map: mt, transparent: true, opacity: .22, depthWrite: false })
+        );
+        m.position.set(rnd(-size * .4, size * .4), .25 + i * .06, rnd(-size * .4, size * .4));
+        m.userData.drift = rnd(.1, .3);
+        scene.add(m);
+        this.mists.push(m);
+      }
     }
 
     // اللاعب
@@ -461,7 +493,7 @@ export class GameRuntime {
       root, type: def.type, hp: t.hp * (def.hpMul || 1), maxHp: t.hp * (def.hpMul || 1),
       speed: t.speed, dmg: t.dmg, range: t.range, rate: t.rate || 1.2, sight: t.sight || 30,
       radius: t.radius || .55, dead: false, cool: rnd(.3, 1.2), wind: 0, aggro: false,
-      proj: t.proj || null, projDmg: t.projDmg || 6, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null,
+      proj: t.proj || null, projDmg: t.projDmg || 6, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null, keep: t.keep || 0,
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
       mixer: null, acts: {}, floating: t.model === 'ghost'
     };
@@ -756,6 +788,13 @@ export class GameRuntime {
     // محور الكاميرا = محور التصويب بالظبط، فالنشان هو اللي الطلقة بتروح عليه
     this.camera.lookAt(camX + fx * cp * 30, camY + sp * 30, camZ + fz * cp * 30);
 
+    if (this.mists) {
+      for (const m of this.mists) {
+        m.position.x += Math.sin(t * .2 + m.userData.drift * 10) * dt * .25;
+        m.position.z += Math.cos(t * .17 + m.userData.drift * 8) * dt * .25;
+      }
+    }
+
     // الأهداف
     if (this.objective === 'collect') {
       for (const pk of this.pickups) {
@@ -896,7 +935,7 @@ export class GameRuntime {
       }
 
       const blocked = this.losBlocked(ex, ez, p.x, p.z);
-      const keep = e.range * .9;
+      const keep = e.keep || e.range * .9;
       let mx = 0, mz = 0;
       if (blocked) {
         // مفيش خط نظر: يلف حوالين الحاجز (مشي جانبي + تقدّم)
