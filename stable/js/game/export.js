@@ -34,7 +34,7 @@ export async function exportGameOfflineHTML(cfg) {
       const u = new URL(spec, new URL(fromId, siteRoot));
       return u.href.slice(siteRoot.href.length);
     }
-    return spec;
+    return null;
   };
   const load = async (id) => {
     if (seen.has(id)) return;
@@ -48,6 +48,7 @@ export async function exportGameOfflineHTML(cfg) {
     for (const m of src.matchAll(SPEC)) {
       const spec = m[2];
       const rid = resolve(id, spec);
+      if (!rid) continue;
       EDGES[id][spec] = rid;
       deps.push(rid);
     }
