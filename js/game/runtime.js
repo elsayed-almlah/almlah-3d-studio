@@ -9,7 +9,7 @@ import { makeCharacter } from '../chars.js';
 import { sfxSettings, saveSfx } from './settings.js';
 
 export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
-export const DRAGON_URL = new URL('../../assets/dragon.glb', import.meta.url).href;
+export const CREATURE_URL = new URL('../../assets/creature.glb', import.meta.url).href;
 
 export const WEAPONS = {
   pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .004, auto: false, range: 90 },
@@ -23,7 +23,7 @@ export const ENEMY_TYPES = {
   zombie: { name: 'زومبي', hp: 160, speed: 1.6, dmg: 7, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
   ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
   monster: { name: 'وحش', hp: 320, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .95, model: 'monster', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
-  dragon: { name: 'تنين', hp: 420, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: 1.1, model: 'dragon', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
+  dragon: { name: 'كائن أسطوري', hp: 420, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: 1.1, model: 'dragon', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
 };
 
 const GROUNDS = {
@@ -39,13 +39,13 @@ const LIGHTS = {
   night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, sunColor: '#8fb3ff' }
 };
 
-let dragonCache = null;
-export function loadDragon() {
-  if (dragonCache) return dragonCache;
-  dragonCache = new Promise((res, rej) => {
-    new GLTFLoader().load(DRAGON_URL, g => res(g), undefined, e => rej(e));
+let creatureCache = null;
+export function loadCreature() {
+  if (creatureCache) return creatureCache;
+  creatureCache = new Promise((res, rej) => {
+    new GLTFLoader().load(CREATURE_URL, g => res(g), undefined, e => rej(e));
   });
-  return dragonCache;
+  return creatureCache;
 }
 
 let soldierCache = null;
@@ -256,9 +256,9 @@ export class GameRuntime {
     try { soldier = await loadSoldier(); } catch (e) { soldier = null; }
     this.soldier = soldier;
 
-    const needsDragon = (cfg.enemies || []).some(e => e.type === 'dragon' || e.type === 'monster');
-    if (needsDragon) {
-      try { this.dragonModel = await loadDragon(); } catch (e) { this.dragonModel = null; }
+    const needsCreature = (cfg.enemies || []).some(e => e.type === 'dragon' || e.type === 'monster');
+    if (needsCreature) {
+      try { this.creatureModel = await loadCreature(); } catch (e) { this.creatureModel = null; }
     }
     if (soldier) {
       const body = skeletonClone(soldier.scene);
@@ -377,9 +377,9 @@ export class GameRuntime {
     const t = ENEMY_TYPES[def.type] || ENEMY_TYPES.soldier;
     const scale = def.scale || 1;
     // تحميل التنين الحقيقي عند الحاجة فقط (مش في كل لعبة)
-    if ((t.model === 'dragon' || t.model === 'monster') && !this.dragonModel && !this.dragonTried) {
-      this.dragonTried = true;
-      try { this.dragonModel = await loadDragon(); } catch (e) { this.dragonModel = null; }
+    if ((t.model === 'dragon' || t.model === 'monster') && !this.creatureModel && !this.creatureTried) {
+      this.creatureTried = true;
+      try { this.creatureModel = await loadCreature(); } catch (e) { this.creatureModel = null; }
     }
     let root;
     if (t.model === 'soldier' && this.soldier) {
@@ -397,33 +397,32 @@ export class GameRuntime {
       });
     } else if (t.model === 'ghost') {
       root = buildGhost();
-    } else if (this.dragonModel && (t.model === 'dragon' || t.model === 'monster')) {
-      // تنين حقيقي (GLB) للتنين والوحش — بمقاس ولون مختلف
+    } else if (this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
+      // كائن حقيقي (GLB) بخامات واقعية — بمقاس ولون مختلف للوحش والكائن الأسطوري
       root = new THREE.Group();
-      const body = this.dragonModel.scene.clone(true);
-      // الموديل جاي معاه قطعة قماش في الخلفية — بنشيلها
+      const body = skeletonClone(this.creatureModel.scene);
       const junk = [];
       body.traverse(o => { if (o.isMesh && /cloth|backdrop/i.test(o.name || '')) junk.push(o); });
       junk.forEach(o => o.parent && o.parent.remove(o));
       body.traverse(o => {
         if (o.isMesh) {
           o.castShadow = true;
-          if (t.model === 'monster') {
+          if (t.model === 'monster' && o.material) {
             o.material = o.material.clone();
-            if (o.material.color) o.material.color.multiplyScalar(.55);
-            o.material.roughness = 1;
+            if (o.material.color) o.material.color.multiplyScalar(.62);
+            o.material.emissiveIntensity = 0;
           }
         }
       });
-      // تطبيع المقاس: التنين طوله ~6، الوحش ~3.6
       const box = new THREE.Box3().setFromObject(body);
       const sz = box.getSize(new THREE.Vector3());
-      const target = (t.model === 'dragon' ? 6 : 3.6) * scale;
+      const target = (t.model === 'dragon' ? 3.4 : 2.6) * scale;
       const k = target / Math.max(sz.x, sz.y, sz.z);
       body.scale.setScalar(k);
       const box2 = new THREE.Box3().setFromObject(body);
       body.position.y = -box2.min.y;
       root.add(body);
+      root.userData.creatureBody = body;
     } else if (t.model === 'dragon') {
       root = buildDragon(scale);
     } else {
@@ -441,7 +440,18 @@ export class GameRuntime {
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
       mixer: null, acts: {}, floating: t.model === 'ghost' || t.model === 'dragon'
     };
-    if (this.soldier && t.model === 'soldier') {
+    if (root.userData.creatureBody && this.creatureModel && this.creatureModel.animations) {
+      enemy.mixer = new THREE.AnimationMixer(root.userData.creatureBody);
+      const byName = {};
+      for (const clip of this.creatureModel.animations) byName[clip.name.toLowerCase()] = clip;
+      const pick = (...names) => names.map(n => byName[n.toLowerCase()]).find(Boolean);
+      const idleClip = pick('Survey', 'Idle'), walkClip = pick('Walk'), runClip = pick('Run');
+      if (idleClip) enemy.acts.Idle = enemy.mixer.clipAction(idleClip);
+      if (walkClip) enemy.acts.Walk = enemy.mixer.clipAction(walkClip);
+      if (runClip) enemy.acts.Run = enemy.mixer.clipAction(runClip);
+      const first = enemy.acts.Walk || enemy.acts.Idle;
+      if (first) { first.reset().play(); enemy.curAct = first; }
+    } else if (this.soldier && t.model === 'soldier') {
       enemy.mixer = new THREE.AnimationMixer(root);
       for (const clip of this.soldier.animations) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
       const idle = enemy.acts.Idle || enemy.acts.Walk;
