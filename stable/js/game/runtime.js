@@ -1131,9 +1131,9 @@ export class GameRuntime {
   // خلطة الأعداء لكل موجة — كل ما الموجة تعلّى الأنواع بتتنوّع والأرقام بتزيد
   waveComposition(w) {
     // جدول موجات خاص بالقالب لو موجود
-    const own = this.cfg && this.cfg.rules && this.cfg.rules.waveTable;
-    if (own) {
-      const base = own[Math.min(w, Object.keys(own).length)] || own[Object.keys(own).length];
+    const ownTable = this.cfg && this.cfg.rules && this.cfg.rules.waveTable;
+    if (ownTable) {
+      const base = ownTable[Math.min(w, Object.keys(ownTable).length)] || ownTable[Object.keys(ownTable).length];
       const out = [];
       for (const [type, n] of Object.entries(base)) for (let i = 0; i < n; i++) out.push(type);
       for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = out[i]; out[i] = out[j]; out[j] = t; }
