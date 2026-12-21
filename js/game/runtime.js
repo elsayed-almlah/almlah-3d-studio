@@ -17,11 +17,11 @@ export const WEAPONS = {
 };
 
 export const ENEMY_TYPES = {
-  soldier: { name: 'جندي', hp: 100, speed: 2.6, dmg: 9, range: 1.9, rate: 1.05, sight: 34, radius: .5, tint: null, model: 'soldier' },
-  zombie: { name: 'زومبي', hp: 160, speed: 1.6, dmg: 13, range: 1.8, rate: 1.35, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
-  ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 15, range: 2.1, rate: 1.0, sight: 30, radius: .55, model: 'ghost' },
-  monster: { name: 'وحش', hp: 320, speed: 2.1, dmg: 22, range: 2.6, rate: 1.45, sight: 28, radius: .95, model: 'monster' },
-  dragon: { name: 'تنين', hp: 420, speed: 3.1, dmg: 26, range: 3.2, rate: 1.6, sight: 40, radius: 1.1, model: 'dragon' }
+  soldier: { name: 'جندي', hp: 100, speed: 2.6, dmg: 5, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier' },
+  zombie: { name: 'زومبي', hp: 160, speed: 1.6, dmg: 7, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
+  ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
+  monster: { name: 'وحش', hp: 320, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .95, model: 'monster' },
+  dragon: { name: 'تنين', hp: 420, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: 1.1, model: 'dragon' }
 };
 
 const GROUNDS = {
@@ -427,6 +427,7 @@ export class GameRuntime {
     };
     const touchMode = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
     this.el.touch.style.display = touchMode ? 'block' : 'none';
+    this.touchMode = touchMode;
   }
 
   bindInput(canvas) {
@@ -866,7 +867,7 @@ export class GameRuntime {
       }
       if (!hit && !blockedByProp) {
         // مساعدة تصويب: أقرب عدو جوه زاوية صغيرة من اتجاه الطلقة
-        let best = null, bestDot = Math.cos(THREE.MathUtils.degToRad(4.5));
+        let best = null, bestDot = Math.cos(THREE.MathUtils.degToRad(this.touchMode ? 9 : 5));
         for (const en of this.enemies) {
           if (en.dead) continue;
           const to = en.root.position.clone().setY(1).sub(origin);
@@ -945,6 +946,9 @@ export class GameRuntime {
 
   damagePlayer(dmg) {
     if (this.state.phase !== 'playing') return;
+    const now = performance.now() / 1000;
+    if (now - (this.lastHurt || 0) < .55) return;
+    this.lastHurt = now;
     this.state.health -= dmg;
     this.sfx.hurt();
     if (this.el) {
