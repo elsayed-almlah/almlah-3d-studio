@@ -896,7 +896,10 @@ export class GameRuntime {
       };
       syncMute();
     }
-    const touchMode = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
+    // لعبة مفتوحة من لينك = موبايل دايمًا: العصا والزرار والتلميح بتاعهم، مهما كان الجهاز
+    const isLinkGame = /[?&]g=/.test(location.search);
+    const touchCapable = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0 || matchMedia('(pointer:coarse)').matches;
+    const touchMode = isLinkGame || touchCapable || /[?&]touch=1/.test(location.search);
     this.el.touch.style.display = touchMode ? 'block' : 'none';
     this.touchMode = touchMode;
   }
