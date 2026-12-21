@@ -811,15 +811,17 @@ export class GameRuntime {
     const title = (this.cfg && this.cfg.name) ? this.cfg.name : 'لعبة';
     const waves = this.waveTotal ? `<p class="sub">${arNum(this.waveTotal)} موجات — اصمد لآخرها</p>` : '<p class="sub">اصمد لآخر الأعداء</p>';
     box.innerHTML = `<h1>${title}</h1>${waves}
-      <p class="best">أعلى نتيجة: ${arNum(this.best)}</p>
+      <p class="best">أعلى نتيجة ${arNum(this.best)}</p>
       <button class="go" type="button">ابدأ اللعب</button>`;
     this.host.appendChild(box);
     if (this.hud) this.hud.classList.add('g-wait');
-    // كادر سينمائي من الزق ورا شاشة البداية
-    this.camera.position.set(0, 2.5, 24.5);
-    this.camera.lookAt(0, 1.7, 6);
+    // كادر سينمائي من الزق ورا شاشة البداية (اللاعب مخفي عشان الكادر يبقى نضيف)
+    if (this.player) this.player.visible = false;
+    this.camera.position.set(0, 2.35, 23.5);
+    this.camera.lookAt(0, 1.55, 4);
     box.querySelector('.go').onclick = () => {
       box.remove();
+      if (this.player) this.player.visible = true;
       if (this.hud) this.hud.classList.remove('g-wait');
       this.state.phase = 'playing';
       this.clock.getDelta();
