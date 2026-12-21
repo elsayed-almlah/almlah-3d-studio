@@ -401,6 +401,10 @@ export class GameRuntime {
       // تنين حقيقي (GLB) للتنين والوحش — بمقاس ولون مختلف
       root = new THREE.Group();
       const body = this.dragonModel.scene.clone(true);
+      // الموديل جاي معاه قطعة قماش في الخلفية — بنشيلها
+      const junk = [];
+      body.traverse(o => { if (o.isMesh && /cloth|backdrop/i.test(o.name || '')) junk.push(o); });
+      junk.forEach(o => o.parent && o.parent.remove(o));
       body.traverse(o => {
         if (o.isMesh) {
           o.castShadow = true;
