@@ -36,6 +36,7 @@ const GROUNDS = {
 const LIGHTS = {
   day: { sky: '#9ec5e8', fog: '#9ec5e8', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
   dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
+  golden: { sky: '#8a7392', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
   night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, sunColor: '#8fb3ff' }
 };
 
