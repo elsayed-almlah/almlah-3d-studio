@@ -130,7 +130,7 @@ export const TEMPLATES = {
     ],
     player: { pos: [0, 22], outfit: '#8a7255' },
     rules: {
-      objective: 'kill_all', time: 300, health: 240, weapon: 'rifle', speed: 6, waves: 6,
+      objective: 'kill_all', time: 300, health: 240, weapon: 'rifle', speed: 6, waves: 5,
       waveTable: {
         1: { soldier: 2, rusher: 1 },
         2: { soldier: 2, rusher: 2, thrower: 1 },
