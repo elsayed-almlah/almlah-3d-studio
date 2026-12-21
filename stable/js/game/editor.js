@@ -494,6 +494,8 @@ export class GameEditor {
     if ($('#gExportOnline')) $('#gExportOnline').onclick = () => this.exportHTML(true);
     const pubBtn = document.getElementById('gPublish');
     if (pubBtn) pubBtn.onclick = () => this.publishGame();
+    const pubTop = document.getElementById('gPublishTop');
+    if (pubTop) pubTop.onclick = () => this.publishGame();
 
     const newBtn = document.getElementById('gNewBtn');
     if (newBtn) newBtn.onclick = () => this.showNewGame();

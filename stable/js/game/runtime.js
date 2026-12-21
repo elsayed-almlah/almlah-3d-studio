@@ -972,10 +972,11 @@ export class GameRuntime {
     if (this.objective === 'survive') subTxt = `اصمد ${arNum(Math.round((this.cfg.rules && this.cfg.rules.time) || 60))} ثانية`;
     else if (this.objective === 'collect') subTxt = 'اجمع كل الصناديق';
     else if (this.objective === 'reach') subTxt = 'اوصل للدائرة الخضراء';
-    if (this.waveTotal) subTxt = `${arNum(this.waveTotal)} موجات — اصمد لآخرها`;
+    const wt = (this.cfg && this.cfg.rules && this.cfg.rules.waves) || this.waveTotal;
+    if (wt) subTxt = `${arNum(wt)} موجات — اصمد لآخرها`;
     const waves = `<p class="sub">${subTxt}</p>`;
     box.innerHTML = `<h1>${title}</h1>${waves}
-      <p class="best">${this.best > 0 ? 'أعلى نتيجة: ' + this.best : 'لسه مفيش نتيجة'}</p>
+      <p class="best">${this.best > 0 ? 'أعلى نتيجة: ' + Math.round(this.best) : 'لسه مفيش نتيجة'}</p>
       <button class="go" type="button">ابدأ اللعب</button>`;
     this.host.appendChild(box);
     if (this.hud) this.hud.classList.add('g-wait');
@@ -2050,13 +2051,14 @@ export class GameRuntime {
     this.el.healthBar.style.width = (hp / this.maxHealth * 100) + '%';
     this.el.healthTxt.textContent = hp;
     this.el.ammo.textContent = this.weapon.melee ? this.weapon.name : `${s.ammo} / ${this.weapon.ammo}`;
-    if (this.el.score) this.el.score.textContent = `النقط: ${s.score} · القياسي: ${Math.max(this.best, s.score)}`;
+    if (this.el.score) this.el.score.textContent = `النقط: ${Math.round(s.score)} · القياسي: ${Math.round(Math.max(this.best, s.score))}`;
     const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
     this.el.timer.textContent = this.timeLimit > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : '';
     let txt = '';
     if (this.objective === 'kill_all') {
-      txt = `الأعداء: ${s.kills} من ${this.enemies.length}`;
-      if (this.waveTotal) txt += `\nموجة ${this.wave} من ${this.waveTotal}`;
+      const totalAll = Math.max(this.state.total || 0, this.enemies.length);
+      txt = `الأعداء: ${s.kills} من ${totalAll}`;
+      if (this.waveTotal) txt += `\nالموجة ${this.wave} من ${this.waveTotal}`;
     }
     else if (this.objective === 'survive') txt = `اصمد: ${Math.ceil(s.time)} ث`;
     else if (this.objective === 'collect') txt = `الصناديق: ${this.pickups.filter(p => p.got).length} / ${this.pickups.length}`;
@@ -2078,10 +2080,10 @@ export class GameRuntime {
     box.className = 'g-end ' + (win ? 'win' : 'lose');
     const sc = this.state.score;
     if (sc > this.best) { this.best = sc; try { localStorage.setItem('almlah_best_score', String(sc)); } catch (e) { } }
-    const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${this.best}`;
+    const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${Math.round(this.best)}`;
     box.innerHTML = `<h2>${win ? 'انتصرت' : 'مات'}</h2>
       <p>${win ? (this.waveTotal ? `خلصت ${arNum(this.waveTotal)} موجات كلها.` : (this.objective === 'survive' ? 'صمدت لآخر الوقت.' : 'خلصت المهمة كلها.')) : 'الأعداء وصّلوك. جرّب تاني.'}</p>
-      <p class="score">النقط: ${sc} · ${bestLine}</p>
+      <p class="score">النقط: ${Math.round(sc)} · ${bestLine}</p>
       <div class="row"><button class="again" type="button">العب تاني</button><button class="exit" type="button">خروج</button></div>`;
     this.host.appendChild(box);
     box.querySelector('.again').onclick = () => { this.hooks.onRestart && this.hooks.onRestart(); };
