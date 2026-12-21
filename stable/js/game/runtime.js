@@ -32,7 +32,7 @@ export const ENEMY_TYPES = {
   monster: { name: 'وحش', hp: 220, speed: 2.1, dmg: 10, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'monster', proj: 'rock', projDmg: 7, projRange: 20, projSpeed: 15, projRate: 4.2 },
   sniper: { name: 'قناص', hp: 120, speed: 2.2, dmg: 5, range: 2.0, rate: 1.8, sight: 60, radius: .5, tint: '#3d4c66', model: 'soldier', proj: 'bullet', projDmg: 11, projRange: 70, projSpeed: 70, projRate: 3.4, keep: 2.5 },
   rusher: { name: 'مهاجم سريع', hp: 70, speed: 4.3, dmg: 7, range: 1.9, rate: 1.0, sight: 46, radius: .5, tint: '#5e241d', model: 'soldier' },
-  shield: { name: 'حامل درع', hp: 260, speed: 1.45, dmg: 12, range: 2.2, rate: 1.5, sight: 34, radius: .62, tint: '#2f3d52', model: 'soldier', shield: true },
+  shield: { name: 'حامل درع', hp: 210, speed: 1.45, dmg: 12, range: 2.2, rate: 1.5, sight: 34, radius: .62, tint: '#2f3d52', model: 'soldier', shield: true },
   thrower: { name: 'رامي قنابل', hp: 140, speed: 1.9, dmg: 5, range: 2.0, rate: 2.0, sight: 34, radius: .55, tint: '#5b5a2f', model: 'soldier', proj: 'grenade', projDmg: 18, projRange: 26, projSpeed: 11, projRate: 4.6, keep: 5 },
   dragon: { name: 'تنين', hp: 300, speed: 3.1, dmg: 11, range: 3.2, rate: 2.1, sight: 40, radius: .8, tint: '#6b4a2f', model: 'dragon', proj: 'fire', projDmg: 6, projRange: 28, projSpeed: 18, projRate: 3.4 }
 };
@@ -686,11 +686,13 @@ export class GameRuntime {
     root.position.set(pos[0], 0, pos[1]);
     root.userData.enemyType = def.type;
     this.scene.add(root);
+    const R = (this.cfg && this.cfg.rules) || {};
+    const hpMulAll = R.enemyHpMul || 1, dmgMulAll = R.enemyDmgMul || 1, spdMulAll = R.enemySpeedMul || 1;
     const enemy = {
-      root, type: def.type, hp: t.hp * (def.hpMul || 1), maxHp: t.hp * (def.hpMul || 1),
-      speed: t.speed, dmg: t.dmg, range: t.range, rate: t.rate || 1.2, sight: t.sight || 30,
+      root, type: def.type, hp: t.hp * (def.hpMul || 1) * hpMulAll, maxHp: t.hp * (def.hpMul || 1) * hpMulAll,
+      speed: t.speed * spdMulAll, dmg: t.dmg * dmgMulAll, range: t.range, rate: t.rate || 1.2, sight: t.sight || 30,
       radius: t.radius || .55, dead: false, cool: rnd(.3, 1.2), wind: 0, aggro: false,
-      proj: t.proj || null, projDmg: t.projDmg || 6, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null, keep: t.keep || 0,
+      proj: t.proj || null, projDmg: (t.projDmg || 6) * dmgMulAll, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null, keep: t.keep || 0,
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
       mixer: null, acts: {}, floating: t.model === 'ghost'
     };
@@ -1257,7 +1259,9 @@ export class GameRuntime {
       // مطارد لا يُقتل: بيجبر اللاعب يفضل يتحرك طول الوقت
       if (!this._hunter) {
         this._hunter = true;
-        this.spawnEnemy({ type: 'rusher', pos: this.farSpawn(), hpMul: 45 });
+        this.spawnEnemy({ type: 'rusher', pos: this.farSpawn(), hpMul: 45 }).then(h => {
+          if (h) { h.speed = Math.max(h.speed, (this.speed || 5) * 1.08); h.dmg *= 1.6; }
+        });
       }
       this._survAcc = (this._survAcc || 0) + dt;
       if (this._survAcc >= 3.5) {
