@@ -31,7 +31,7 @@ export const TEMPLATES = {
       { type: 'zombie', pos: [2, -18] }
     ],
     player: { pos: [0, 22], outfit: '#8a7452' },
-    rules: { objective: 'kill_all', time: 240, health: 130, weapon: 'rifle', speed: 5.5, waves: 4 }
+    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 5.5, waves: 4 }
   },
   horror: {
     name: 'رعب — اصمد في الضباب',
@@ -54,7 +54,7 @@ export const TEMPLATES = {
       { type: 'zombie', pos: [13, 0] }
     ],
     player: { pos: [0, 16], outfit: '#7c6a52' },
-    rules: { objective: 'survive', time: 90, health: 140, weapon: 'pistol', speed: 5, dark: true }
+    rules: { objective: 'survive', time: 90, health: 150, weapon: 'pistol', speed: 5, dark: true }
   },
   shooter: {
     name: 'إطلاق نار — ميدان',
@@ -77,7 +77,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [-6, 6] }
     ],
     player: { pos: [0, 24], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 240, health: 130, weapon: 'rifle', speed: 6, waves: 4 }
+    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 4 }
   },
   city: {
     name: 'مدينة — أزقة',
@@ -140,7 +140,7 @@ export const TEMPLATES = {
       [-11, -2], [-11, -5], [-11, -7.5]
     ],
     player: { pos: [0, 22], outfit: '#8a7255' },
-    rules: { objective: 'kill_all', time: 300, health: 130, weapon: 'rifle', speed: 6, waves: 4 }
+    rules: { objective: 'kill_all', time: 300, health: 160, weapon: 'rifle', speed: 6, waves: 4 }
   },
   mythic: {
     name: 'أسطوري — وحوش خارقة',

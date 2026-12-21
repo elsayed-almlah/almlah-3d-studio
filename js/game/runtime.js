@@ -1138,7 +1138,7 @@ export class GameRuntime {
     const base = table[Math.min(w, 5)] || table[5];
     const out = [];
     for (const [type, n] of Object.entries(base)) {
-      const bonus = type === 'soldier' ? 0 : Math.floor((w - 1) * .5);
+      const bonus = type === 'soldier' ? 0 : Math.floor((w - 1) * .3);
       const count = Math.max(1, n + bonus);
       for (let i = 0; i < count; i++) out.push(type);
     }
@@ -1152,7 +1152,7 @@ export class GameRuntime {
   nextWave() {
     this.wave++;
     if (this.wave > this.waveTotal) { this.finish(true); return; }
-    const mult = 1 + (this.wave - 1) * .2;
+    const mult = 1 + (this.wave - 1) * .12;
     const defs = this.waveComposition(this.wave).map(t => ({ type: t, pos: this.farSpawn(), hpMul: mult }));
     this.state.total = (this.state.total || 0) + defs.length;
     this.spawnQueue = (this.spawnQueue || []).concat(defs);
