@@ -980,6 +980,20 @@ export class GameRuntime {
       4: { soldier: 2, rusher: 3, thrower: 2, shield: 1, sniper: 1 },
       5: { soldier: 3, rusher: 3, thrower: 2, shield: 2, sniper: 1 }
     };
+    // لو القالب فيه أنواع خاصة (وحوش/أشباح/زومبي) استخدم أنواعه هو
+    const own = (this.waveBase || []).map(b => b.type);
+    const citySet = { soldier: 1, rusher: 1, shield: 1, thrower: 1, sniper: 1 };
+    if (own.length && own.some(t => !citySet[t])) {
+      const out = [];
+      for (const t of own) out.push(t);
+      const extra = Math.max(0, Math.floor((w - 1) * own.length * .6));
+      for (let i = 0; i < extra; i++) out.push(own[i % own.length]);
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = out[i]; out[i] = out[j]; out[j] = t;
+      }
+      return out;
+    }
     const base = table[Math.min(w, 5)] || table[5];
     const out = [];
     for (const [type, n] of Object.entries(base)) {
