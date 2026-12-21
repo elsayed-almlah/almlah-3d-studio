@@ -80,64 +80,59 @@ export const TEMPLATES = {
     rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 5 }
   },
   city: {
-    name: 'مدينة — أزقة',
+    name: 'مدينة — زق وملاحقة',
     env: { ground: 'street', light: 'alley', fog: .88, size: 60, mist: true },
     props: [
-      // حيط شمال الممر الرئيسي
-      { type: 'building', pos: [-5.0, 15], rot: 0, s: [1, 1, 1.6] },
-      { type: 'building', pos: [-5.0, 5.2], rot: 0, s: [1, 1, .45] },
-      // حيط يمين الممر الرئيسي
-      { type: 'building', pos: [5.0, 17], rot: 0, s: [1, 1, 1.2] },
-      { type: 'building', pos: [5.0, 6], rot: 0, s: [1, 1, 1.2] },
-      // الزق اللي بيلف شمال
-      { type: 'building', pos: [-10, 5], rot: 90, s: [1, 1, 1.4] },
-      { type: 'building', pos: [-5.5, -3], rot: 90, s: [1, 1, .6] },
-      { type: 'building', pos: [-15.5, -3], rot: 90, s: [1, 1, .75] },
-      { type: 'building', pos: [-21.5, 1], rot: 0, s: [1, 1, .5] },
-      // فرع مقفول على تحت
-      { type: 'building', pos: [-14, -8], rot: 0, s: [1, 1, .8] },
-      { type: 'building', pos: [-8, -8], rot: 0, s: [1, 1, .8] },
-      // سدّ نهاية الزق من ورا اللاعب عشان الأعداء ميلفّوش حول المباني
-      { type: 'building', pos: [0, 26.5], rot: 90, s: [1, 1, 1.7] },
-      // لمبات على الحيط
+      // زق واحد مستقيم: حيطة شمال وحيطة يمين، من غير فروع مسدودة
+      { type: 'building', pos: [-5.2, 15], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [-5.2, 4], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [-5.2, -7], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [-5.2, -18], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [5.2, 15], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [5.2, 4], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [5.2, -7], rot: 0, s: [1, 1, 1] },
+      { type: 'building', pos: [5.2, -18], rot: 0, s: [1, 1, 1] },
+      // سدّ ورا اللاعب عشان مفيش لف
+      { type: 'building', pos: [0, 27], rot: 90, s: [1, 1, 1.7] },
+      // لمبات على الحيطة
       { type: 'alleyLamp', pos: [-3.1, 12], rot: 90, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [-3.1, 5], rot: 90, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [-8, 2.72], rot: 180, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [-15, -0.72], rot: 0, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [3.1, 18.5], rot: 270, scale: 1, noBlock: true },
-      // يافطات بارزة على الحيطة
-      { type: 'signCafe', pos: [-3.13, 14], rot: 0, scale: 1, noBlock: true },
-      { type: 'signShop', pos: [3.16, 9.5], rot: 180, scale: 1, noBlock: true },
-      { type: 'signWork', pos: [-8.2, 3.6], rot: 90, scale: 1, noBlock: true },
-      { type: 'signBakery', pos: [-14.6, -1.2], rot: 270, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [3.1, 6], rot: 270, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [-3.1, -2], rot: 90, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [3.1, -10], rot: 270, scale: 1, noBlock: true },
+      { type: 'alleyLamp', pos: [-3.1, -18], rot: 90, scale: 1, noBlock: true },
+      // يافطات
+      { type: 'signCafe', pos: [-3.13, 16], rot: 0, scale: 1, noBlock: true },
+      { type: 'signShop', pos: [3.16, 10], rot: 180, scale: 1, noBlock: true },
+      { type: 'signWork', pos: [-3.13, 2], rot: 0, scale: 1, noBlock: true },
+      { type: 'signBakery', pos: [3.16, -4], rot: 180, scale: 1, noBlock: true },
       // بلكونات وحبال غسيل
-      { type: 'balcony', pos: [-3.0, 17], rot: 0, scale: 1, noBlock: true },
-      { type: 'balcony', pos: [3.0, 12], rot: 180, scale: 1, noBlock: true },
-      { type: 'balcony', pos: [-3.0, 6], rot: 0, scale: 1, noBlock: true },
-      { type: 'balcony', pos: [-8, -1.6], rot: 90, scale: 1, noBlock: true },
-      { type: 'clothesline', pos: [0, 11], rot: 0, scale: 1, noBlock: true },
-      { type: 'clothesline', pos: [-10.5, 1.2], rot: 90, scale: 1, noBlock: true },
-      // حواف رصيف على جنبي الممر
-      { type: 'curb', pos: [-2.9, 12.5], rot: 0, s: [1, 1, 7], noBlock: true },
-      { type: 'curb', pos: [2.9, 13.5], rot: 0, s: [1, 1, 6.5], noBlock: true },
-      { type: 'curb', pos: [-2.9, 2.6], rot: 90, s: [1, 1, 2.4], noBlock: true },
-      // غطا وأشياء مرمية
-      { type: 'barrel', pos: [1.4, 9], rot: 0, scale: 1 },
-      { type: 'crate', pos: [-1.3, 16], rot: 20, scale: 1 },
-      { type: 'barrel', pos: [-4, 2.5], rot: 0, scale: 1 },
-      { type: 'crate', pos: [-12, 2.5], rot: -12, scale: 1 }
+      { type: 'balcony', pos: [-3.0, 18], rot: 0, scale: 1, noBlock: true },
+      { type: 'balcony', pos: [3.0, 13], rot: 180, scale: 1, noBlock: true },
+      { type: 'balcony', pos: [-3.0, 7], rot: 0, scale: 1, noBlock: true },
+      { type: 'balcony', pos: [3.0, -1], rot: 180, scale: 1, noBlock: true },
+      { type: 'clothesline', pos: [0, 20], rot: 0, scale: 1, noBlock: true },
+      { type: 'clothesline', pos: [0, 9], rot: 0, scale: 1, noBlock: true },
+      // حواف رصيف
+      { type: 'curb', pos: [-3.0, 14], rot: 0, s: [1, 1, 7], noBlock: true },
+      { type: 'curb', pos: [3.0, 10], rot: 0, s: [1, 1, 7], noBlock: true },
+      { type: 'curb', pos: [-3.0, -6], rot: 0, s: [1, 1, 7], noBlock: true },
+      { type: 'curb', pos: [3.0, -14], rot: 0, s: [1, 1, 7], noBlock: true },
+      // حاجات مرمية كسواتر
+      { type: 'barrel', pos: [-2.2, 8], rot: 0, scale: 1 },
+      { type: 'crate', pos: [2.2, 3], rot: 20, scale: 1 },
+      { type: 'barrel', pos: [2.2, -3], rot: 0, scale: 1 },
+      { type: 'crate', pos: [-2.2, -9], rot: -12, scale: 1 }
     ],
     enemies: [
-      { type: 'soldier', pos: [0, 4] },
-      { type: 'rusher', pos: [-10, 1.3] }
+      { type: 'soldier', pos: [0, -2] },
+      { type: 'rusher', pos: [0.8, -9] }
     ],
     nav: [
-      [0, 22], [0, 18], [0, 14], [0, 10], [0, 6], [0, 3],
-      [-1, 1], [-4, 1], [-8, 1], [-12, 1], [-16, 1], [-19, 1],
-      [-11, -2], [-11, -5], [-11, -7.5]
+      [0, 22], [0, 18], [0, 14], [0, 10], [0, 6], [0, 2],
+      [0, -2], [0, -6], [0, -10], [0, -14], [0, -18], [0, -21]
     ],
     player: { pos: [0, 22], outfit: '#8a7255' },
-    rules: { objective: 'kill_all', time: 300, health: 200, weapon: 'rifle', speed: 6, waves: 3 }
+    rules: { objective: 'kill_all', time: 300, health: 220, weapon: 'rifle', speed: 6, waves: 4 }
   },
   mythic: {
     name: 'أسطوري — وحوش خارقة',
