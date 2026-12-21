@@ -494,8 +494,6 @@ export class GameEditor {
     if ($('#gExportOnline')) $('#gExportOnline').onclick = () => this.exportHTML(true);
     const pubBtn = document.getElementById('gPublish');
     if (pubBtn) pubBtn.onclick = () => this.publishGame();
-    const pubTop = document.getElementById('gPublishTop');
-    if (pubTop) pubTop.onclick = () => this.publishGame();
 
     const newBtn = document.getElementById('gNewBtn');
     if (newBtn) newBtn.onclick = () => this.showNewGame();
@@ -558,22 +556,34 @@ export class GameEditor {
     this._mt = setTimeout(() => { el.className = ''; }, 3500);
   }
 
-  // نشر اللعبة: رابط ثابت فيه اللعبة نفسها، بيفتح على أي متصفح
+  // نشر اللعبة: زرار واحد، وبعد الضغط اللينك كبير في نص الشاشة + زرار نسخ واحد
   async publishGame() {
-    const out = document.getElementById('gPubOut');
     const name = (this.cfg.name || 'لعبتي').trim();
     const link = await buildGameLink(this.cfg);
     const url = new URL(link, location.href).href;
-    if (out) {
-      out.hidden = false;
-      out.innerHTML = `<b>لينك اللعبة — «${name}»</b><br><span class="pub-url">${url}</span><br><small>افتحه من أي متصفح على أي تليفون. اللعبة جواه، مفيش تثبيت.</small>`;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      this.msg('تم نشر اللعبة — اللينك اتنسخ');
-    } catch (e) {
-      this.msg('تم نشر اللعبة — اللينك تحت');
-    }
+    document.getElementById('gPubModal')?.remove();
+    const box = document.createElement('div');
+    box.id = 'gPubModal';
+    box.innerHTML = `<div class="gpub-card" role="dialog" aria-modal="true">
+      <button id="gPubClose" class="gpub-x" type="button" aria-label="اقفل">✕</button>
+      <p class="gpub-t">لينك لعبة «${name}»</p>
+      <a id="gPubUrl" class="gpub-url" href="${url}" target="_blank" rel="noopener">${url}</a>
+      <button id="gPubCopy" class="gold gpub-copy" type="button">انسخ اللينك</button>
+      <p class="gpub-note">افتحه من أي متصفح على أي تليفون. اللعبة جواه، مفيش تثبيت.</p>
+    </div>`;
+    document.body.appendChild(box);
+    box.querySelector('#gPubClose').onclick = () => box.remove();
+    box.onclick = e => { if (e.target === box) box.remove(); };
+    box.querySelector('#gPubCopy').onclick = async ev => {
+      const b = ev.currentTarget;
+      try { await navigator.clipboard.writeText(url); b.textContent = 'اتنسخ ✓'; }
+      catch (e) {
+        const r = document.createRange(); r.selectNodeContents(box.querySelector('#gPubUrl'));
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        b.textContent = 'اللينك محدّد — انسخه';
+      }
+      setTimeout(() => { b.textContent = 'انسخ اللينك'; }, 2600);
+    };
   }
 
   // شاشة واحدة: اختار نوع اللعبة، اكتب الاسم، اعمل اللعبة
