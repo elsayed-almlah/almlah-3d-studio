@@ -255,6 +255,8 @@ export class GameRuntime {
     this.coarse = coarse;
     const host = this.host;
     host.innerHTML = '';
+    const step = p => { try { if (this.hooks && this.hooks.onStep) this.hooks.onStep(p); } catch (e) { } };
+    step(8);
 
     const canvas = document.createElement('canvas');
     canvas.className = 'game-canvas';
@@ -468,6 +470,7 @@ export class GameRuntime {
       }
     }
 
+    step(52);
     this.buildNav();
 
     // اللاعب
@@ -482,6 +485,7 @@ export class GameRuntime {
     let soldier = null;
     try { soldier = await loadSoldier(); } catch (e) { soldier = null; }
     this.soldier = soldier;
+    step(74);
 
     // قالب أعداء واقعي (HumanForge) بلبس عسكري غامق
     try {

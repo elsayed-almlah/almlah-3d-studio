@@ -629,19 +629,40 @@ export class GameEditor {
     document.getElementById('gPlay').hidden = true;
     document.getElementById('gStop').hidden = false;
     this.msg('');
+    // شاشة تحميل حقيقية: شريط التقدم بيتحرك مع خطوات التحميل الفعلية
+    const gl = document.createElement('div');
+    gl.className = 'game-loading';
+    gl.innerHTML = '<div class="gl-in"><div class="gl-title"></div><div class="gl-sub">بنجهّز الساحة…</div>' +
+      '<div class="gl-bar"><i></i></div><div class="gl-pct">0%</div></div>';
+    gl.querySelector('.gl-title').textContent = (this.cfg.name || 'اللعبة').trim();
+    host.appendChild(gl);
+    const glBar = gl.querySelector('.gl-bar i'), glPct = gl.querySelector('.gl-pct');
+    const glDone = () => {
+      glBar.style.width = '100%'; glPct.textContent = '100%';
+      gl.classList.add('done');
+      setTimeout(() => { try { gl.remove(); } catch (e) { } }, 420);
+    };
     const rt = new GameRuntime(stage, JSON.parse(JSON.stringify(this.cfg)), {
       onRestart: () => { this.stop(); this.play(); },
-      onExit: () => this.stop()
+      onExit: () => this.stop(),
+      onStep: p => {
+        glBar.style.width = Math.max(4, Math.min(100, p)) + '%';
+        glPct.textContent = Math.round(p) + '%';
+        const sub = gl.querySelector('.gl-sub');
+        if (sub) sub.textContent = p < 50 ? 'بنجهّز المشهد…' : p < 74 ? 'بنحمّل المجسمات…' : 'بنرتّب الأعداء…';
+      }
     });
     this.rt = rt;
     try {
       await rt.load();
-      if (!this.playing) return;
+      if (!this.playing) { try { gl.remove(); } catch (e) { } return; }
       rt.start();
+      glDone();
       document.getElementById('gState').textContent = 'لعب';
     } catch (e) {
       console.error(e);
       this.msg('تعذر تشغيل اللعبة: ' + (e && e.message ? e.message : e), 1);
+      try { gl.remove(); } catch (er) { }
       this.stop();
     }
   }
