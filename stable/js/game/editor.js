@@ -760,7 +760,7 @@ export class GameEditor {
       for (const g of list) {
         const o = document.createElement('option');
         o.value = g.id;
-        o.textContent = g.name + ' — ' + new Date(g.t).toLocaleDateString('ar-EG');
+        o.textContent = g.name + ' — ' + new Date(g.t).toLocaleDateString('en-GB');
         sel.append(o);
       }
     } catch (e) { }
