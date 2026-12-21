@@ -44,7 +44,7 @@ const LIGHTS = {
   day: { sky: '#9ec5e8', fog: '#9ec5e8', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
   dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
   golden: { sky: '#8a7392', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
-  alley: { sky: '#0a1220', fog: '#0b1524', hemi: .5, sun: .65, sunColor: '#a9c0e4' },
+  alley: { sky: '#0a1220', fog: '#0b1524', hemi: .85, sun: 1.15, sunColor: '#c2d3ea' },
   night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, sunColor: '#8fb3ff' }
 };
 
@@ -326,7 +326,7 @@ export class GameRuntime {
       this.playPlayer('Idle');
       // سلاح في إيد الشخصية
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
-      gun.scale.setScalar(1.45);
+      gun.scale.setScalar(2.0);
       const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand') || body.getObjectByName('RightHand') || body.getObjectByName('mixamorigRightHandIndex1');
       if (hand) {
         gun.position.set(0, .06, .12);
@@ -943,6 +943,7 @@ export class GameRuntime {
       this.perf.fps = Math.round(1000 / (avg || 16.7));
       this.perf.calls = info.calls;
       this.perf.tris = info.triangles;
+      this.perf.avgMs = +avg.toFixed(1);
       if (this.el && this.el.perf && !this.el.perf.hidden) {
         this.el.perf.textContent = `${this.perf.fps} إطار · ${info.calls} نداء رسم · ${Math.round(info.triangles / 1000)}k مثلث · دقة ×${this.perf.pr.toFixed(2)}`;
       }

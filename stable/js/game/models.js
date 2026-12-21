@@ -151,6 +151,19 @@ export function facadeTex() {
   x.beginPath(); x.moveTo(40, 330); x.quadraticCurveTo(90, 300, 130, 340); x.quadraticCurveTo(170, 370, 210, 330); x.stroke();
   x.strokeStyle = 'rgba(90,180,200,.45)'; x.lineWidth = 5;
   x.beginPath(); x.moveTo(60, 350); x.lineTo(150, 380); x.stroke();
+  // يافطات عربي على الحيطة
+  const signs = [['بقالة', '#c9b458', 30, 200, 96, 34], ['ورشة', '#7fb0d8', 132, 232, 88, 30], ['قهوة', '#e08a4a', 40, 96, 80, 30], ['مخبز', '#d9d2c4', 140, 148, 92, 32]];
+  for (const [word, col, sx, sy, sw, sh] of signs) {
+    x.fillStyle = 'rgba(12,12,14,.85)'; x.fillRect(sx - 3, sy - 3, sw + 6, sh + 6);
+    x.fillStyle = col; x.fillRect(sx, sy, sw, sh);
+    x.fillStyle = '#1a1510';
+    x.font = 'bold 22px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(word, sx + sw / 2, sy + sh / 2 + 1);
+  }
+  // كابلات مكشوفة
+  x.strokeStyle = 'rgba(20,20,22,.75)'; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(0, 70); x.quadraticCurveTo(70, 120, 150, 84); x.quadraticCurveTo(210, 60, 256, 96); x.stroke();
+  x.beginPath(); x.moveTo(0, 300); x.quadraticCurveTo(80, 330, 160, 306); x.stroke();
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
