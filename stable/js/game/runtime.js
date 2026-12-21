@@ -747,13 +747,10 @@ export class GameRuntime {
     }
 
     // الكاميرا — فوق الكتف وبعيدة: اللاعب في الربع التحتاني والنشان في الفاضي قدامه
-    const dist = this.camDist, cy = Math.cos(this.pitch);
-    const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
-    const sh = .85;
-    const cx = p.position.x + Math.sin(this.yaw) * dist * cy + rx * sh;
-    const cz = p.position.z + Math.cos(this.yaw) * dist * cy + rz * sh;
-    this.camera.position.set(cx, p.position.y + 3.9 + Math.sin(this.pitch) * dist, cz);
-    const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
+    const dist = this.camDist, cy = Math.cos(this.pitch), sh = .85;
+    const camX = p.position.x + Math.sin(this.yaw) * dist * cy + rx * sh;
+    const camZ = p.position.z + Math.cos(this.yaw) * dist * cy + rz * sh;
+    this.camera.position.set(camX, p.position.y + 3.9 + Math.sin(this.pitch) * dist, camZ);
     this.camera.lookAt(p.position.x + fx * 9 + rx * sh, p.position.y + .6 + Math.sin(this.pitch) * dist * .9, p.position.z + fz * 9 + rz * sh);
 
     // الأهداف
