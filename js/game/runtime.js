@@ -1230,11 +1230,11 @@ export class GameRuntime {
       if (this.disposed) return;
       this.raf = requestAnimationFrame(loop);
       // خطوة ثابتة ١/٦٠: نفس السرعة على أي جهاز مهما كان عدد الفريمات
-      const raw = Math.min(.25, this.clock.getDelta());
+      const raw = Math.min(.2, this.clock.getDelta());
       this._acc = (this._acc || 0) + raw;
       const step = 1 / 60;
       // ?uncap=1 = وضع القياس فقط: بدون سقف خطوات عشان زمن اللعبة يساوي الزمن الحقيقي
-      const maxSteps = /[?&]uncap=1/.test(location.search) ? 600 : 12;
+      const maxSteps = /[?&]uncap=1/.test(location.search) ? 600 : 14;
       let n = 0;
       while (this._acc >= step && n < maxSteps) { this.update(step); this._acc -= step; n++; }
       if (n === 0 && raw > 0) this.update(Math.min(step, raw));
