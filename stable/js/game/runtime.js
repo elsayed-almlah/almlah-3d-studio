@@ -10,6 +10,7 @@ import { sfxSettings, saveSfx } from './settings.js';
 
 export const SOLDIER_URL = new URL('../../../assets/soldier.glb', import.meta.url).href;
 export const CREATURE_URL = new URL('../../../assets/creature.glb', import.meta.url).href;
+export const GHOST_URL = new URL('../../../assets/people/mage.glb', import.meta.url).href;
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 function arNum(n) {
@@ -135,6 +136,15 @@ export function loadCreature() {
     new GLTFLoader().load(CREATURE_URL, g => res(g), undefined, e => rej(e));
   });
   return creatureCache;
+}
+
+let ghostCache = null;
+export function loadGhostModel() {
+  if (ghostCache) return ghostCache;
+  ghostCache = new Promise((res, rej) => {
+    new GLTFLoader().load(GHOST_URL, g => res(g), undefined, e => rej(e));
+  });
+  return ghostCache;
 }
 
 let soldierCache = null;
@@ -442,6 +452,8 @@ export class GameRuntime {
     let soldier = null;
     try { soldier = await loadSoldier(); } catch (e) { soldier = null; }
     this.soldier = soldier;
+    // مجسم الشبح: شخص مخطوف/بالطو مش جندي مدرّع
+    try { this.ghostModel = await loadGhostModel(); } catch (e) { this.ghostModel = null; }
     step(74);
 
     // قالب أعداء واقعي (HumanForge) بلبس عسكري غامق
@@ -710,6 +722,28 @@ export class GameRuntime {
           }
         }
       });
+    } else if (t.model === 'ghost' && this.ghostModel) {
+      // شبح بإنسان بالطو (مش جندي مدرّع) بخامة دخانية شفافة
+      const gbody = skeletonClone(this.ghostModel.scene);
+      gbody.scale.setScalar(scale * .95);
+      root = new THREE.Group();
+      root.add(gbody);
+      const gbb0 = new THREE.Box3().setFromObject(gbody);
+      gbody.position.y -= gbb0.min.y;
+      root.userData.body = gbody;
+      root.userData.clips = this.ghostModel.animations || [];
+      const gMat = new THREE.MeshStandardMaterial({ color: '#5a6674', transparent: true, opacity: .5, roughness: 1, metalness: 0, depthWrite: false });
+      gMat.userData.ghost = true;
+      gbody.traverse(o => { if (o.isMesh) { o.castShadow = false; o.material = gMat; } });
+      const gh = Math.max(1.6, (gbb0.max.y - gbb0.min.y));
+      for (const [rr, oo] of [[.34, .035], [.46, .022], [.60, .012]]) {
+        const hm = new THREE.MeshBasicMaterial({ color: '#3a444f', transparent: true, opacity: oo, depthWrite: false, fog: true });
+        hm.userData.ghost = true;
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(gh * rr, 14, 10), hm);
+        halo.scale.set(1, 1.35, 1);
+        halo.position.y = gh * .55;
+        root.add(halo);
+      }
     } else if (t.model === 'ghost' && this.soldier) {
       // شبح واقعي: مجسم الجندي نفسه بخامة شفافة مزرقة
       const gbody = skeletonClone(this.soldier.scene);
@@ -793,6 +827,14 @@ export class GameRuntime {
       const idle = enemy.acts.walk || enemy.acts.idle;
       if (idle) { idle.reset().play(); enemy.curAct = idle; }
       enemy.hfActs = true;
+    } else if (root.userData.body && root.userData.clips && root.userData.clips.length) {
+      enemy.mixer = new THREE.AnimationMixer(root.userData.body);
+      for (const clip of root.userData.clips) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
+      // أسماء عامة عشان الكود يشتغل مع أي مجسم
+      if (enemy.acts['Walking_A']) enemy.acts.Walk = enemy.acts['Walking_A'];
+      if (enemy.acts['Running_A']) enemy.acts.Run = enemy.acts['Running_A'];
+      const idle0 = enemy.acts.Idle || enemy.acts.Walk;
+      if (idle0) { idle0.reset().play(); enemy.curAct = idle0; }
     } else if (root.userData.body && this.soldier) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.body);
       for (const clip of this.soldier.animations) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
