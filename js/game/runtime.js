@@ -817,9 +817,16 @@ export class GameRuntime {
       }
       return out;
     };
-    let nodes = pickFrom(street, 9);
+    // الأفضل: نقط شارع واقعة على مسار اللاعب ناحية الأعداء (جوه منطقة اللعب فعلاً)
+    const onPath = [];
+    for (const e of (this.enemies || [])) {
+      const path = this.findPath(p.x, p.z, e.root.position.x, e.root.position.z);
+      if (!path) continue;
+      for (const n of path) if (this.isStreetNode(n)) onPath.push(n);
+    }
+    let nodes = pickFrom(onPath, 8);
+    if (nodes.length < 3) nodes = pickFrom(street, 9);
     if (nodes.length < 3) nodes = pickFrom(street, 5);
-    if (nodes.length < 3) nodes = pickFrom(this.nav.N, 9);
     if (nodes.length < 3) {
       // لو المسارات مش كفاية، خُد نقط من الشبكة قريبة من اللاعب
       for (const n of this.nav.N) {
