@@ -811,7 +811,7 @@ export class GameRuntime {
     const title = (this.cfg && this.cfg.name) ? this.cfg.name : 'لعبة';
     const waves = this.waveTotal ? `<p class="sub">${arNum(this.waveTotal)} موجات — اصمد لآخرها</p>` : '<p class="sub">اصمد لآخر الأعداء</p>';
     box.innerHTML = `<h1>${title}</h1>${waves}
-      <p class="best">أعلى نتيجة ${arNum(this.best)}</p>
+      <p class="best">${this.best > 0 ? 'أعلى نتيجة: ' + this.best : 'لسه مفيش نتيجة'}</p>
       <button class="go" type="button">ابدأ اللعب</button>`;
     this.host.appendChild(box);
     if (this.hud) this.hud.classList.add('g-wait');
