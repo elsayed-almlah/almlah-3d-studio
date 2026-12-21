@@ -806,36 +806,25 @@ export class GameRuntime {
     const pool = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k] && k !== this.weaponKey);
     if (!pool.length) return;
     const p = this.player.position;
-    // نقط الشارع بس: لازم يكون فيه حاجز (حيطة/مبنى) على ناحيتين على الأقل
-    const street = this.nav.N.filter(n => this.isStreetNode(n));
-    const pickFrom = (list, minGap) => {
-      const out = [];
-      for (const n of list) {
-        if (Math.hypot(n.x - p.x, n.z - p.z) < 6) continue;
-        if (out.some(o => Math.hypot(o.x - n.x, o.z - n.z) < minGap)) continue;
-        out.push(n);
-      }
-      return out;
-    };
-    // الأفضل: نقط شارع واقعة على مسار اللاعب ناحية الأعداء (جوه منطقة اللعب فعلاً)
-    const onPath = [];
+    // مسار اللاعب لأبعد عدو — نختار ٣ نقط عليه (٣٠٪ / ٥٥٪ / ٨٠٪) عشان الأسلحة تبقى في الطريق
+    let best = null;
     for (const e of (this.enemies || [])) {
       const path = this.findPath(p.x, p.z, e.root.position.x, e.root.position.z);
-      if (!path) continue;
-      for (const n of path) if (this.isStreetNode(n)) onPath.push(n);
+      if (path && path.length > 3 && (!best || path.length > best.length)) best = path;
     }
-    let nodes = pickFrom(onPath, 6);
-    if (nodes.length < 3) nodes = pickFrom(onPath, 3.5);
-    if (nodes.length < 3) nodes = pickFrom(street, 6);
-    if (nodes.length < 3) nodes = pickFrom(street, 3.5);
-    if (nodes.length < 3) {
-      // لو المسارات مش كفاية، خُد نقط من الشبكة قريبة من اللاعب
-      for (const n of this.nav.N) {
-        if (nodes.length >= 3) break;
+    const nodes = [];
+    if (best) {
+      for (const f of [.32, .56, .8]) {
+        const n = best[Math.min(best.length - 1, Math.floor(best.length * f))];
+        if (!nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 3)) nodes.push(n);
+      }
+    }
+    if (!nodes.length && this.nav && this.nav.N.length) {
+      const sorted = this.nav.N.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
+      for (const n of sorted) {
         const d = Math.hypot(n.x - p.x, n.z - p.z);
-        if (d < 6 || d > 24) continue;
-        if (nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 6)) continue;
-        nodes.push(n);
+        if (d > 8 && d < 24 && !nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 6)) nodes.push(n);
+        if (nodes.length >= 3) break;
       }
     }
     if (!nodes.length) return;
