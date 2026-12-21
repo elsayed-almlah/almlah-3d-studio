@@ -1085,6 +1085,14 @@ export class GameRuntime {
     }
   }
 
+  solidProps() {
+    if (this._solidSrc !== this.props) {
+      this._solidSrc = this.props;
+      this._solid = (this.props || []).filter(o => o && o.isObject3D && !o.isSprite);
+    }
+    return this._solid || [];
+  }
+
   farSpawn() {
     const p = this.player.position;
     const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 4;
@@ -1291,10 +1299,7 @@ export class GameRuntime {
     try {
       if (this.props && this.props.length) {
         if (!this._camRay) this._camRay = new THREE.Raycaster();
-        if (this._camSrc !== this.props) {
-          this._camSrc = this.props;
-          this._camProps = this.props.filter(o => o && o.isObject3D && o.parent);
-        }
+        this._camProps = this.solidProps();
         const from = new THREE.Vector3(p.position.x, p.position.y + 1.7, p.position.z);
         const dv = camTarget.clone().sub(from);
         const dl = dv.length();
@@ -1820,7 +1825,7 @@ export class GameRuntime {
       const ray = new THREE.Raycaster(origin, d2, .1, w.range);
       const targets = this.enemies.filter(e => !e.dead).map(e => e.root);
       const hits = ray.intersectObjects(targets, true);
-      const pHits = ray.intersectObjects(this.props || [], true);
+      const pHits = ray.intersectObjects(this.solidProps(), true);
       let end = origin.clone().add(d2.clone().multiplyScalar(w.range));
       let hit = null;
       let blockedByProp = false;
