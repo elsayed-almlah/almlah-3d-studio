@@ -627,6 +627,7 @@ export class GameRuntime {
 
     // أهداف
     const rules = cfg.rules || {};
+    this.useGhostModel = false; // مجسم ماجي للشبح: شغّله بعد ضبط المقاس والهالة
     this.weaponList = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k]);
     this.weaponKey = WEAPONS[rules.weapon] ? rules.weapon : 'pistol';
     this.weapon = WEAPONS[this.weaponKey];
@@ -748,7 +749,7 @@ export class GameRuntime {
           }
         }
       });
-    } else if (t.model === 'ghost' && this.ghostModel) {
+    } else if (t.model === 'ghost' && this.ghostModel && this.useGhostModel) {
       // شبح بإنسان بالطو (مش جندي مدرّع) بخامة دخانية شفافة
       const gbody = skeletonClone(this.ghostModel.scene);
       root = new THREE.Group();
