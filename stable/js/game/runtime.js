@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
-import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture, streetTex, mistTex } from './models.js';
+import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture, streetTex, mistTex, buildWeaponMesh } from './models.js';
 import { assets } from './store.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter } from '../chars.js';
@@ -15,6 +15,8 @@ export const WEAPONS = {
   pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .004, auto: false, range: 90 },
   rifle: { name: 'رشاش', dmg: 19, ammo: 30, rate: .12, reload: 1.6, spread: .006, auto: true, range: 110 },
   shotgun: { name: 'خرطوش', dmg: 16, ammo: 6, rate: .8, reload: 2.1, spread: .045, auto: false, range: 45, pellets: 7 },
+  smg: { name: 'رشاش سريع', dmg: 12, ammo: 45, rate: .07, reload: 1.7, spread: .014, auto: true, range: 70 },
+  sniper: { name: 'قناصة', dmg: 95, ammo: 5, rate: 1.05, reload: 2.6, spread: .0015, auto: false, range: 220 },
   sword: { name: 'سيف', dmg: 70, ammo: 0, rate: .55, reload: 0, spread: 0, auto: true, range: 2.8, melee: true }
 };
 
@@ -24,6 +26,9 @@ export const ENEMY_TYPES = {
   ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 8, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
   monster: { name: 'مقاتل ثقيل', hp: 380, speed: 2.1, dmg: 12, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'soldier', proj: 'rock', projDmg: 9, projRange: 20, projSpeed: 15, projRate: 3.2 },
   sniper: { name: 'قناص', hp: 120, speed: 2.2, dmg: 6, range: 2.0, rate: 1.8, sight: 60, radius: .5, tint: '#3d4c66', model: 'soldier', proj: 'bullet', projDmg: 15, projRange: 70, projSpeed: 70, projRate: 3.4, keep: 2.5 },
+  rusher: { name: 'مهاجم سريع', hp: 70, speed: 4.3, dmg: 9, range: 1.9, rate: 1.0, sight: 46, radius: .5, tint: '#8a3b2f', model: 'soldier' },
+  shield: { name: 'حامل درع', hp: 260, speed: 1.45, dmg: 15, range: 2.2, rate: 1.5, sight: 34, radius: .62, tint: '#2f3d52', model: 'soldier', shield: true },
+  thrower: { name: 'رامي قنابل', hp: 140, speed: 1.9, dmg: 6, range: 2.0, rate: 2.0, sight: 34, radius: .55, tint: '#5b5a2f', model: 'soldier', proj: 'grenade', projDmg: 26, projRange: 26, projSpeed: 11, projRate: 4.6, keep: 11 },
   dragon: { name: 'قائد مسلّح', hp: 480, speed: 3.1, dmg: 14, range: 3.2, rate: 2.1, sight: 40, radius: .75, tint: '#6b4a2f', model: 'soldier', proj: 'fire', projDmg: 11, projRange: 28, projSpeed: 18, projRate: 2.6 }
 };
 
@@ -309,8 +314,7 @@ export class GameRuntime {
       }
       this.playPlayer('Idle');
       // سلاح في إيد الشخصية
-      const gun = new THREE.Mesh(new THREE.BoxGeometry(.055, .07, .34),
-        new THREE.MeshStandardMaterial({ color: '#1b1b1b', metalness: .7, roughness: .35 }));
+      const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
       const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorig:RightHandIndex1');
       if (hand) {
         gun.position.set(0, .04, .09);
@@ -326,8 +330,7 @@ export class GameRuntime {
         new THREE.MeshStandardMaterial({ color: '#3d6ea8', roughness: .6 }));
       body.position.y = .95; body.castShadow = true;
       player.add(body);
-      const gun = new THREE.Mesh(new THREE.BoxGeometry(.1, .12, .5),
-        new THREE.MeshStandardMaterial({ color: '#111' }));
+      const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
       gun.position.set(.3, 1.05, .3); player.add(gun); this.gunMesh = gun;
     }
 
@@ -354,7 +357,10 @@ export class GameRuntime {
 
     // أهداف
     const rules = cfg.rules || {};
-    this.weapon = WEAPONS[rules.weapon] || WEAPONS.pistol;
+    this.weaponList = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k]);
+    this.weaponKey = WEAPONS[rules.weapon] ? rules.weapon : 'pistol';
+    this.weapon = WEAPONS[this.weaponKey];
+    if (this.el.weap) this.el.weap.textContent = this.weapon.name;
     this.state.ammo = this.weapon.ammo;
     this.state.health = rules.health || 100;
     this.maxHealth = rules.health || 100;
@@ -516,6 +522,16 @@ export class GameRuntime {
       const first = enemy.acts.Walk || enemy.acts.Idle;
       if (first) { first.reset().play(); enemy.curAct = first; }
     }
+    if (t.shield) {
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.55, .14),
+        new THREE.MeshStandardMaterial({ color: '#6d7480', metalness: .85, roughness: .38 }));
+      sh.position.set(0, 1.05, .62);
+      sh.castShadow = !coarse;
+      root.add(sh);
+      enemy.shieldMesh = sh;
+      enemy.shieldUp = true;
+      enemy.shieldT = 0;
+    }
     root.userData.enemyRef = enemy;
     this.enemies.push(enemy);
     return enemy;
@@ -537,7 +553,7 @@ export class GameRuntime {
       <div class="g-center"></div>
       <div class="g-touch">
         <div class="g-stick"><i></i></div>
-        <div class="g-btns"><button class="g-fire" type="button">🔫</button><button class="g-reload" type="button">↻</button></div>
+        <div class="g-btns"><button class="g-weap" type="button">مسدس</button><button class="g-fire" type="button">🔫</button><button class="g-reload" type="button">↻</button></div>
       </div>`;
     this.host.appendChild(hud);
     this.hud = hud;
@@ -555,6 +571,7 @@ export class GameRuntime {
       knob: hud.querySelector('.g-stick i'),
       fire: hud.querySelector('.g-fire'),
       reload: hud.querySelector('.g-reload'),
+      weap: hud.querySelector('.g-weap'),
       pause: hud.querySelector('.g-pause'),
       fs: hud.querySelector('.g-fs')
     };
@@ -659,6 +676,7 @@ export class GameRuntime {
     this.el.fire.addEventListener('pointerup', () => { this.firing = false; });
     this.el.fire.addEventListener('pointercancel', () => { this.firing = false; });
     this.el.reload.addEventListener('click', () => this.reload());
+    this.el.weap.addEventListener('click', e => { e.preventDefault(); this.sfx.ensure(); this.cycleWeapon(); });
     this.el.pause.addEventListener('click', e => { e.preventDefault(); this.togglePause(); });
     this.el.fs.addEventListener('click', e => { e.preventDefault(); this.toggleFullscreen(); });
   }
@@ -1025,6 +1043,12 @@ export class GameRuntime {
       const d = Math.hypot(dx, dz) || .001;
       const dirX = dx / d, dirZ = dz / d;
 
+      // الدرع بيتفتح لما يقرب أو بعد ٩ ثواني
+      if (e.shieldUp) {
+        e.shieldT += dt;
+        if (d < 6 || e.shieldT > 9) { e.shieldUp = false; if (e.shieldMesh) e.shieldMesh.visible = false; }
+      }
+
       // استشعار: العدو بيصحى لما اللاعب يقرب أو لما يتضرب
       if (e.hurtT > 0) e.hurtT -= dt;
       if (!e.aggro && (d < e.sight || e.hurtT > 0)) {
@@ -1199,8 +1223,8 @@ export class GameRuntime {
   fireProj(e) {
     const p = this.player.position;
     const kind = e.proj;
-    const color = kind === 'fire' ? '#ff7a1a' : kind === 'rock' ? '#8d6e4f' : '#ffe9a8';
-    const size = kind === 'fire' ? .32 : kind === 'rock' ? .3 : .1;
+    const color = kind === 'fire' ? '#ff7a1a' : kind === 'rock' ? '#8d6e4f' : kind === 'grenade' ? '#3b3b3b' : '#ffe9a8';
+    const size = kind === 'fire' ? .32 : kind === 'rock' ? .3 : kind === 'grenade' ? .16 : .1;
     const m = new THREE.Mesh(new THREE.SphereGeometry(size, 10, 8),
       new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: kind === 'bullet' ? 1.6 : 2.4, roughness: .45 }));
     const from = e.root.position.clone().setY(e.floating ? 1.3 : 1.35);
@@ -1209,7 +1233,8 @@ export class GameRuntime {
     if (kind === 'fire') m.add(new THREE.PointLight('#ff7a1a', 3.2, 9));
     const dir = new THREE.Vector3(p.x, 1.05, p.z).sub(from).normalize();
     dir.x += rnd(-.045, .045); dir.z += rnd(-.045, .045); dir.normalize();
-    this.projs.push({ mesh: m, dir, speed: e.projSpeed, dmg: e.projDmg, life: 4, kind });
+    if (kind === 'grenade') { dir.y = .62; dir.normalize(); }
+    this.projs.push({ mesh: m, dir, speed: e.projSpeed, dmg: e.projDmg, life: 5, kind, grav: kind === 'grenade' ? 15 : 0 });
     this.sfx.burst(kind === 'fire' ? .3 : .08, kind === 'fire' ? .14 : .1,
       kind === 'fire' ? 900 : 2200, 1.2, 'bandpass', kind === 'fire' ? 300 : 800);
   }
@@ -1219,6 +1244,7 @@ export class GameRuntime {
     for (let i = this.projs.length - 1; i >= 0; i--) {
       const pr = this.projs[i];
       pr.life -= dt;
+      if (pr.grav) pr.dir.y -= pr.grav * dt;
       pr.mesh.position.addScaledVector(pr.dir, pr.speed * dt);
       const pos = pr.mesh.position;
       let dead = pr.life <= 0 || pos.y < .02;
@@ -1236,6 +1262,15 @@ export class GameRuntime {
         dead = true;
       }
       if (dead) {
+        if (pr.kind === 'grenade') {
+          const gd = Math.hypot(pos.x - p.x, pos.z - p.z);
+          const fl = new THREE.PointLight('#ff8a2a', 5, 8, 2);
+          fl.position.copy(pos); this.scene.add(fl);
+          setTimeout(() => this.scene.remove(fl), 160);
+          for (let k = 0; k < 8; k++) this.spark(pos.clone().add(new THREE.Vector3(rnd(-.5, .5), rnd(0, .6), rnd(-.5, .5))));
+          this.sfx.burst(.3, .18, 400, 1.2, 'lowpass', 180);
+          if (gd < 3.6) this.damagePlayer(pr.dmg * (1 - gd / 3.6));
+        }
         this.scene.remove(pr.mesh);
         pr.mesh.geometry && pr.mesh.geometry.dispose();
         pr.mesh.material && pr.mesh.material.dispose();
@@ -1318,7 +1353,35 @@ export class GameRuntime {
     }
   }
 
+  cycleWeapon() {
+    if (!this.weaponList || this.weaponList.length < 2) return;
+    let i = this.weaponList.indexOf(this.weaponKey);
+    i = (i + 1) % this.weaponList.length;
+    this.weaponKey = this.weaponList[i];
+    this.weapon = WEAPONS[this.weaponKey];
+    this.state.ammo = this.weapon.ammo;
+    this.reloading = false;
+    this.reloadT = 0;
+    if (this.el.weap) this.el.weap.textContent = this.weapon.name;
+    this.setWeaponMesh(this.weaponKey);
+    this.sfx.impact();
+  }
+
+  setWeaponMesh(type) {
+    const old = this.gunMesh;
+    if (!old || !old.parent) return;
+    const parent = old.parent;
+    const g = buildWeaponMesh(type || 'pistol');
+    g.position.copy(old.position);
+    g.rotation.copy(old.rotation);
+    g.scale.copy(old.scale);
+    parent.remove(old);
+    parent.add(g);
+    this.gunMesh = g;
+  }
+
   hitEnemy(e, dmg) {
+    if (e.shieldUp) dmg *= .22;
     e.hp -= dmg;
     e.hurtT = 4;
     if (!e.aggro) e.aggro = true;

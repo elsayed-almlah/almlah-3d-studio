@@ -49,6 +49,7 @@ header .brand { min-width: 0; }
 .g-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(243, 217, 122, .75); transition: transform .05s; }
 .g-btns { position: absolute; right: 18px; bottom: 80px; display: flex; flex-direction: column; gap: 12px; align-items: center; pointer-events: auto; }
 .g-fire { width: 82px; height: 82px; border-radius: 50%; font-size: 1.7rem; background: radial-gradient(circle at 40% 35%, #f3d97a, #b8860b); color: #201a05; border: 2px solid #ffe9a8; }
+.g-weap { min-width: 62px; height: 40px; padding: 0 10px; border-radius: 20px; font-size: .8rem; font-weight: 700; background: #10131a; color: #f3d97a; border: 1px solid rgba(243,217,122,.55); }
 .g-reload { width: 56px; height: 56px; border-radius: 50%; font-size: 1.1rem; background: #1a1a1a; color: #f3d97a; }
 .g-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(4, 4, 8, .82); color: #fff; text-align: center; pointer-events: auto; z-index: 20; }
 .g-end h2 { font-size: 1.8rem; margin: 0; }

@@ -448,3 +448,56 @@ export function skyTexture(top, bottom) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+
+// مجسم السلاح في إيد اللاعب — كل سلاح له شكل مختلف
+export function buildWeaponMesh(type) {
+  const g = new THREE.Group();
+  const dark = new THREE.MeshStandardMaterial({ color: '#1b1b1b', metalness: .75, roughness: .32 });
+  const metal = new THREE.MeshStandardMaterial({ color: '#3a3f45', metalness: .92, roughness: .26 });
+  const wood = new THREE.MeshStandardMaterial({ color: '#5a3a22', metalness: .08, roughness: .88 });
+  const box = (w, h, d, mat, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.castShadow = false;
+    g.add(m);
+    return m;
+  };
+  const tube = (r, len, mat, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
+    m.rotation.x = Math.PI / 2;
+    m.position.set(x, y, z);
+    g.add(m);
+    return m;
+  };
+  if (type === 'rifle') {
+    box(.06, .075, .52, dark, 0, 0, .04);
+    tube(.016, .28, metal, 0, .012, .42);
+    box(.05, .15, .08, dark, 0, -.1, .02);
+    box(.055, .09, .17, wood, 0, -.01, -.28);
+  } else if (type === 'smg') {
+    box(.062, .08, .34, dark, 0, 0, 0);
+    tube(.014, .13, metal, 0, .012, .24);
+    box(.045, .21, .07, metal, 0, -.13, .03);
+    box(.05, .06, .14, dark, 0, 0, -.2);
+  } else if (type === 'shotgun') {
+    box(.065, .08, .64, wood, 0, 0, .06);
+    tube(.021, .52, metal, 0, .045, .34);
+    box(.05, .09, .2, wood, 0, -.02, -.28);
+    box(.055, .07, .1, dark, 0, -.01, -.02);
+  } else if (type === 'sniper') {
+    box(.055, .07, .6, dark, 0, 0, .06);
+    tube(.013, .5, metal, 0, .012, .46);
+    const sc = new THREE.Mesh(new THREE.CylinderGeometry(.036, .036, .24, 12), metal);
+    sc.rotation.x = Math.PI / 2; sc.position.set(0, .085, .04); g.add(sc);
+    box(.05, .14, .08, dark, 0, -.1, 0);
+    box(.055, .09, .18, wood, 0, -.01, -.3);
+  } else if (type === 'sword') {
+    box(.03, .09, .8, metal, 0, .02, .3);
+    box(.05, .05, .18, wood, 0, -.02, -.16);
+    box(.14, .04, .05, metal, 0, .02, -.05);
+  } else {
+    box(.055, .07, .24, dark, 0, 0, 0);
+    box(.05, .13, .06, dark, 0, -.085, -.02);
+  }
+  return g;
+}

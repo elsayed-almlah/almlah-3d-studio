@@ -106,9 +106,9 @@ export const TEMPLATES = {
     ],
     enemies: [
       { type: 'soldier', pos: [0, 13] },
-      { type: 'soldier', pos: [0.6, 7] },
-      { type: 'soldier', pos: [-6, 1.2] },
-      { type: 'zombie', pos: [-11, 1.6] },
+      { type: 'rusher', pos: [0.6, 7] },
+      { type: 'shield', pos: [-6, 1.2] },
+      { type: 'thrower', pos: [-11, 1.6] },
       { type: 'sniper', pos: [-18, 1] }
     ],
     nav: [
