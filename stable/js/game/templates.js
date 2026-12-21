@@ -75,7 +75,7 @@ export const TEMPLATES = {
   },
   city: {
     name: 'مدينة — أزقة',
-    env: { ground: 'asphalt', light: 'golden', fog: .18, size: 80 },
+    env: { ground: 'stone', light: 'golden', fog: .16, size: 80 },
     props: [
       { type: 'wall', pos: [-10, 12], rot: 90, scale: 1.4 },
       { type: 'wall', pos: [-10, 2], rot: 90, scale: 1.4 },
@@ -91,7 +91,11 @@ export const TEMPLATES = {
       { type: 'barrel', pos: [-2, -6], rot: 0, scale: 1 },
       { type: 'barrel', pos: [13, 4], rot: 0, scale: 1 },
       { type: 'pillar', pos: [-14, 18], rot: 0, scale: 1 },
-      { type: 'pillar', pos: [14, 18], rot: 0, scale: 1 }
+      { type: 'pillar', pos: [14, 18], rot: 0, scale: 1 },
+      { type: 'wall', pos: [-4, -6], rot: 0, scale: 1 },
+      { type: 'crate', pos: [5, 2], rot: 35, scale: 1 },
+      { type: 'crate', pos: [6.2, 1.2], rot: 10, scale: 1 },
+      { type: 'barrel', pos: [-8, 8], rot: 0, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [-7, -2] }, { type: 'soldier', pos: [8, -4] },
