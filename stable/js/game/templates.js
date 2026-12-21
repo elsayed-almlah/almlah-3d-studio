@@ -76,7 +76,7 @@ export const TEMPLATES = {
       { type: 'wall', pos: [26, 6.5], rot: 90, scale: 5.4 },
       { type: 'wall', pos: [26, 19.5], rot: 90, scale: 5.4 },
       // مسار ترابي محدد بحواف حجر من البوابة للضريح
-      { type: 'path', pos: [0, 0], rot: 0, scale: 1 },
+      { type: 'path', pos: [0, 0], rot: 0, scale: 1, noBlock: true },
       { type: 'curb', pos: [-2.2, 22], rot: 0, scale: 1.6 },
       { type: 'curb', pos: [2.2, 22], rot: 0, scale: 1.6 },
       { type: 'curb', pos: [-2.2, 17], rot: 0, scale: 1.6 },

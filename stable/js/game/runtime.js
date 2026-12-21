@@ -444,7 +444,7 @@ export class GameRuntime {
         pl.position.set(0, 2.7, 1.1);
         obj.add(pl);
       }
-      obj.userData.blocks = !p.noBlock;
+      obj.userData.blocks = !p.noBlock && p.type !== 'path';
       scene.add(obj);
       (this.props || (this.props = [])).push(obj);
     }
