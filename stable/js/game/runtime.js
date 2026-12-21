@@ -2056,8 +2056,8 @@ export class GameRuntime {
     this.el.timer.textContent = this.timeLimit > 0 ? `⏱ ${mm}:${String(ss).padStart(2, '0')}` : '';
     let txt = '';
     if (this.objective === 'kill_all') {
-      const totalAll = Math.max(this.state.total || 0, this.enemies.length);
-      txt = `الأعداء: ${s.kills} من ${totalAll}`;
+      const alive = this.enemies.filter(e => !e.dead).length;
+      txt = `قتلت: ${s.kills} · باقي: ${alive}`;
       if (this.waveTotal) txt += `\nالموجة ${this.wave} من ${this.waveTotal}`;
     }
     else if (this.objective === 'survive') txt = `اصمد: ${Math.ceil(s.time)} ث`;
