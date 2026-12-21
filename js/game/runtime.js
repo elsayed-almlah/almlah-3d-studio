@@ -1893,7 +1893,7 @@ export class GameRuntime {
         }
         if (best) { hit = best; end = best.root.position.clone().setY(1); }
       }
-      if (hit) this.hitEnemy(hit, w.dmg);
+      if (hit) this.hitEnemy(hit, w.dmg, end);
       this.addTracer(origin.clone(), end);
     }
     if (this.state.ammo === 0) this.reload();
@@ -1938,8 +1938,21 @@ export class GameRuntime {
     this.gunMesh = g;
   }
 
-  hitEnemy(e, dmg) {
-    if (e.shieldUp) dmg *= .22;
+  hitEnemy(e, dmg, point) {
+    // الدرع بيحمي من قدام بس: الرجلين واللف حوله بيخلوه يتأذى كامل
+    if (e.shieldUp) {
+      let blocked = true;
+      if (point && e.root) {
+        const ly = point.y - e.root.position.y;
+        if (ly < .75) blocked = false;                      // ضربة في الرجلين
+        else {
+          const toShooter = this.player.position.clone().sub(e.root.position);
+          const fwd = new THREE.Vector3(-Math.sin(e.root.rotation.y), 0, -Math.cos(e.root.rotation.y));
+          if (toShooter.lengthSq() > .001 && toShooter.normalize().dot(fwd) < .5) blocked = false;  // من الجنب/ورا
+        }
+      }
+      if (blocked) dmg *= .22;
+    }
     e.hp -= dmg;
     e.hurtT = 4;
     if (!e.aggro) e.aggro = true;

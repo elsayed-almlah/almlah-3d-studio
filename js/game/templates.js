@@ -134,8 +134,8 @@ export const TEMPLATES = {
       waveTable: {
         1: { soldier: 2, rusher: 1 },
         2: { soldier: 2, rusher: 2, thrower: 1 },
-        3: { soldier: 2, rusher: 2, thrower: 1, sniper: 1 },
-        4: { soldier: 3, rusher: 2, thrower: 1, sniper: 1 }
+        3: { soldier: 2, rusher: 2, thrower: 1, sniper: 1, shield: 1 },
+        4: { soldier: 3, rusher: 2, thrower: 1, sniper: 1, shield: 1 }
       }
     }
   },
