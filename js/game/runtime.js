@@ -711,8 +711,8 @@ export class GameRuntime {
           if (t.tint) {
             o.material = o.material.clone();
             const base = new THREE.Color(t.tint);
-            // العدو يبقى غامق عسكري عشان يبان عدو فورًا (مش لحم)
-            if (o.material.color) o.material.color = o.material.color.clone().multiplyScalar(.42).lerp(base, .35).lerp(new THREE.Color('#26301f'), .55);
+            // العدو يبقى زيّ عسكري غامق (مش لحم) — بنلوّن التكستشر نفسه
+            if (o.material.color) o.material.color = new THREE.Color('#39442b').lerp(base, .18);
             o.material.roughness = .92;
             o.material.metalness = .08;
             // قناع/وش العدو يلمع أحمر خفيف
