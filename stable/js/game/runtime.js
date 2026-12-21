@@ -912,6 +912,8 @@ export class GameRuntime {
       return bi;
     };
     const start = nearest(fromX, fromZ), goal = nearest(toX, toZ);
+    // لو العدو بعيد عن عقدته: يروح لعقدته الأول بدل ما يقطع الحيطان
+    if (Math.hypot(N[start].x - fromX, N[start].z - fromZ) > 1.5) return N[start];
     if (start === goal) return N[goal];
     const prev = new Array(N.length).fill(-1);
     const q = [start]; prev[start] = start;
