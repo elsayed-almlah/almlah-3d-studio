@@ -330,7 +330,7 @@ export class GameRuntime {
         }
         const sg = new THREE.BufferGeometry();
         sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#cfd8ea', size: R * .016, sizeAttenuation: true, transparent: true, opacity: .8, fog: false, depthWrite: false }));
+        const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#cfd8ea', size: R * .008, sizeAttenuation: true, transparent: true, opacity: .7, fog: false, depthWrite: false }));
         stars.renderOrder = -9; stars.frustumCulled = false;
         scene.add(stars);
         // قمر باهت بعيد
