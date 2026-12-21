@@ -329,6 +329,12 @@ export class GameRuntime {
       gun.scale.setScalar(2.0);
       const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand') || body.getObjectByName('RightHand') || body.getObjectByName('mixamorigRightHandIndex1');
       if (hand) {
+        // عظام الموديل بمقاس سنتيمتر (scale صغير) — لازم نعوّض مقاس السلاح
+        player.updateMatrixWorld(true);
+        const ws = new THREE.Vector3();
+        hand.getWorldScale(ws);
+        const k = .95 / (ws.x || 1);
+        gun.scale.setScalar(k);
         gun.position.set(0, .06, .12);
         gun.rotation.set(Math.PI / 2, 0, 0);
         hand.add(gun);
