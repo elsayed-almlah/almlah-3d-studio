@@ -187,6 +187,7 @@ export class GameRuntime {
     this.prLevels = [basePR, Math.min(basePR, .75), Math.min(basePR, .5)];
     this.prLevel = 0;
     this.perf = { fps: 0, calls: 0, tris: 0, pr: basePR, level: 0 };
+    this._tmpV = new THREE.Vector3();
     this._ft = [];
     this._slowT = 0;
     this._fastT = 0;
@@ -329,15 +330,12 @@ export class GameRuntime {
       gun.scale.setScalar(2.0);
       const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand') || body.getObjectByName('RightHand') || body.getObjectByName('mixamorigRightHandIndex1');
       if (hand) {
-        // عظام الموديل بمقاس سنتيمتر (scale صغير) — لازم نعوّض مقاس السلاح
-        player.updateMatrixWorld(true);
-        const ws = new THREE.Vector3();
-        hand.getWorldScale(ws);
-        const k = .95 / (ws.x || 1);
-        gun.scale.setScalar(k);
-        gun.position.set(0, .06, .12);
-        gun.rotation.set(Math.PI / 2, 0, 0);
-        hand.add(gun);
+        // السلاح بيتعلّق بمجموعة اللاعب وبيتظبط كل فريم على مكان الإيد (عشان يفضل أفقي ومظبوط)
+        this.gunHand = hand;
+        gun.scale.setScalar(.62);
+        gun.rotation.set(0, Math.PI, 0);
+        gun.position.set(.26, 1.05, .1);
+        player.add(gun);
         this.gunInHand = true;
       } else {
         gun.position.set(.34, 1.25, .45);
@@ -1001,6 +999,12 @@ export class GameRuntime {
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
     const rx = -fz, rz = fx;
     const vx = (fx * fwd + rx * side), vz = (fz * fwd + rz * side);
+    if (this.gunInHand && this.gunHand && this.gunMesh) {
+      this.gunHand.updateWorldMatrix(true, false);
+      const m = this.gunHand.matrixWorld.elements;
+      this.player.worldToLocal(this._tmpV.set(m[12], m[13], m[14]));
+      this.gunMesh.position.copy(this._tmpV).add(new THREE.Vector3(0, .05, 0));
+    }
     const speed = this.speed * (k.has('shift') ? 1.5 : 1);
     const p = this.player;
     p.position.x += vx * speed * dt;
