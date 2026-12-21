@@ -725,10 +725,13 @@ export class GameRuntime {
     } else if (t.model === 'ghost' && this.ghostModel) {
       // شبح بإنسان بالطو (مش جندي مدرّع) بخامة دخانية شفافة
       const gbody = skeletonClone(this.ghostModel.scene);
-      gbody.scale.setScalar(scale * .95);
       root = new THREE.Group();
       root.add(gbody);
-      const gbb0 = new THREE.Box3().setFromObject(gbody);
+      // نضبط طول الشبح على طول اللاعب مهما كان مقياس المجسم الأصلي
+      let gbb0 = new THREE.Box3().setFromObject(gbody);
+      const gh0 = gbb0.max.y - gbb0.min.y;
+      if (gh0 > 0) gbody.scale.multiplyScalar((1.85 * Math.max(.6, Math.min(1.6, scale))) / gh0);
+      gbb0 = new THREE.Box3().setFromObject(gbody);
       gbody.position.y -= gbb0.min.y;
       root.userData.body = gbody;
       root.userData.clips = this.ghostModel.animations || [];
