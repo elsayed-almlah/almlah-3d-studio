@@ -95,13 +95,12 @@ export const TEMPLATES = {
 };
 
 export function emptyGame() {
-  return {
+  const a = TEMPLATES.action;
+  return JSON.parse(JSON.stringify({
     name: 'لعبة جديدة',
-    env: { ground: 'sand', light: 'day', fog: .15, size: 70 },
-    props: [], enemies: [{ type: 'soldier', pos: [0, -12] }],
-    player: { pos: [0, 20] }, goal: [30, -30],
-    rules: { objective: 'kill_all', time: 120, health: 100, weapon: 'pistol', speed: 5.5 }
-  };
+    env: a.env, props: a.props, enemies: a.enemies,
+    player: a.player, goal: [30, -30], rules: a.rules
+  }));
 }
 
 export function cloneTemplate(key) {

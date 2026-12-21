@@ -17,11 +17,11 @@ export const WEAPONS = {
 };
 
 export const ENEMY_TYPES = {
-  soldier: { name: 'جندي', hp: 100, speed: 2.5, dmg: 9, range: 1.9, tint: null, model: 'soldier' },
-  zombie: { name: 'زومبي', hp: 160, speed: 1.5, dmg: 13, range: 1.8, tint: '#5f7d4a', model: 'soldier' },
-  ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 15, range: 2.1, model: 'ghost' },
-  monster: { name: 'وحش', hp: 320, speed: 2.1, dmg: 22, range: 2.6, model: 'monster' },
-  dragon: { name: 'تنين', hp: 420, speed: 3.1, dmg: 26, range: 3.2, model: 'dragon' }
+  soldier: { name: 'جندي', hp: 100, speed: 2.6, dmg: 9, range: 1.9, rate: 1.05, sight: 34, radius: .5, tint: null, model: 'soldier' },
+  zombie: { name: 'زومبي', hp: 160, speed: 1.6, dmg: 13, range: 1.8, rate: 1.35, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
+  ghost: { name: 'شبح', hp: 80, speed: 2.9, dmg: 15, range: 2.1, rate: 1.0, sight: 30, radius: .55, model: 'ghost' },
+  monster: { name: 'وحش', hp: 320, speed: 2.1, dmg: 22, range: 2.6, rate: 1.45, sight: 28, radius: .95, model: 'monster' },
+  dragon: { name: 'تنين', hp: 420, speed: 3.1, dmg: 26, range: 3.2, rate: 1.6, sight: 40, radius: 1.1, model: 'dragon' }
 };
 
 const GROUNDS = {
@@ -49,9 +49,9 @@ export function loadSoldier() {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-// ---------- مؤثرات صوتية بسيطة بدون ملفات ----------
+// ---------- أصوات حقيقية مولّدة في المتصفح (بدون ملفات ولا اشتراك) ----------
 class Sfx {
-  constructor() { this.ctx = null; }
+  constructor() { this.ctx = null; this.nbuf = null; this.amb = null; this.stepAcc = 0; }
   ensure() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -59,6 +59,29 @@ class Sfx {
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
     return this.ctx;
+  }
+  noiseBuf() {
+    const c = this.ensure(); if (!c) return null;
+    if (!this.nbuf) {
+      const n = Math.floor(c.sampleRate * 1.5);
+      const b = c.createBuffer(1, n, c.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n * .35);
+      this.nbuf = b;
+    }
+    return this.nbuf;
+  }
+  burst(dur = .12, vol = .2, freq = 1400, q = 1, type = 'lowpass', slideTo = 0) {
+    const c = this.ensure(), buf = this.noiseBuf(); if (!c || !buf) return;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = c.createGain();
+    const t0 = c.currentTime;
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    if (slideTo) f.frequency.exponentialRampToValueAtTime(Math.max(60, slideTo), t0 + dur);
+    src.connect(f).connect(g).connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + .03);
   }
   tone(freq, dur, type = 'sine', vol = .15, slide = 0) {
     const c = this.ensure(); if (!c) return;
@@ -70,12 +93,31 @@ class Sfx {
     o.connect(g).connect(c.destination);
     o.start(); o.stop(c.currentTime + dur);
   }
-  shot() { this.tone(180, .09, 'square', .12, -120); this.tone(900, .05, 'sawtooth', .05, -700); }
-  hit() { this.tone(520, .06, 'triangle', .1, -260); }
-  hurt() { this.tone(140, .22, 'sawtooth', .16, -80); }
-  die() { this.tone(300, .3, 'triangle', .12, -220); }
+  shot(kind) {
+    if (kind === 'shotgun') { this.burst(.18, .3, 1300, .9, 'lowpass', 220); this.tone(90, .2, 'sine', .16, -40); }
+    else if (kind === 'rifle') { this.burst(.1, .24, 2000, .8, 'lowpass', 340); this.tone(120, .1, 'square', .1, -70); }
+    else { this.burst(.08, .2, 1800, .9, 'lowpass', 400); this.tone(150, .09, 'square', .09, -80); }
+  }
+  hit() { this.burst(.06, .14, 2400, 1.6, 'bandpass'); this.tone(620, .05, 'triangle', .07, -320); }
+  impact() { this.burst(.07, .1, 900, 2.2, 'bandpass'); }
+  hurt() { this.burst(.2, .16, 700, .8, 'lowpass', 180); this.tone(120, .22, 'sawtooth', .1, -60); }
+  die() { this.tone(320, .34, 'triangle', .11, -240); this.burst(.26, .1, 600, .7, 'lowpass', 150); }
+  step() { this.burst(.055, .045, 420, 1.6, 'bandpass'); }
+  reload() { this.burst(.035, .1, 2400, 2.4, 'bandpass'); setTimeout(() => this.burst(.045, .11, 1600, 2.2, 'bandpass'), 140); }
+  growl() { this.tone(72, .5, 'sawtooth', .07, 26); this.burst(.42, .07, 320, 1.1, 'lowpass', 120); }
+  pickup() { this.tone(760, .1, 'sine', .1, 320); this.tone(1140, .12, 'sine', .07, 200); }
   win() { [523, 659, 784].forEach((f, i) => setTimeout(() => this.tone(f, .3, 'sine', .12), i * 130)); }
   lose() { [330, 262, 196].forEach((f, i) => setTimeout(() => this.tone(f, .35, 'sine', .13), i * 170)); }
+  startAmbience(dark) {
+    const c = this.ensure(), buf = this.noiseBuf(); if (!c || !buf || this.amb) return;
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = dark ? 320 : 620; f.Q.value = .6;
+    const g = c.createGain(); g.gain.value = dark ? .028 : .018;
+    src.connect(f).connect(g).connect(c.destination);
+    try { src.start(); } catch (e) { }
+    this.amb = { src, g };
+  }
+  stopAmbience() { if (this.amb) { try { this.amb.src.stop(); } catch (e) { } this.amb = null; } }
 }
 
 export class GameRuntime {
@@ -331,7 +373,9 @@ export class GameRuntime {
     this.scene.add(root);
     const enemy = {
       root, type: def.type, hp: t.hp * (def.hpMul || 1), maxHp: t.hp * (def.hpMul || 1),
-      speed: t.speed, dmg: t.dmg, range: t.range, dead: false, cool: rnd(.3, 1.2),
+      speed: t.speed, dmg: t.dmg, range: t.range, rate: t.rate || 1.2, sight: t.sight || 30,
+      radius: t.radius || .55, dead: false, cool: rnd(.3, 1.2), wind: 0, aggro: false,
+      hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
       mixer: null, acts: {}, floating: t.model === 'ghost' || t.model === 'dragon'
     };
     if (this.soldier && t.model === 'soldier') {
@@ -507,6 +551,7 @@ export class GameRuntime {
     if (this.started) return;
     this.started = true;
     this.state.phase = 'playing';
+    try { this.sfx.startAmbience(this.cfg.env && this.cfg.env.light === 'night'); } catch (e) { }
     this.clock.start();
     const loop = () => {
       if (this.disposed) return;
@@ -527,7 +572,7 @@ export class GameRuntime {
       this.state.ammo = this.weapon.ammo;
       this.reloading = false;
       this.el.center.textContent = '';
-      this.sfx.tone(420, .08, 'square', .07);
+      this.sfx.reload();
     }, this.weapon.reload * 1000);
   }
 
@@ -567,20 +612,7 @@ export class GameRuntime {
     p.position.z = clamp(p.position.z, -lim, lim);
 
     // تصادم مع المجسمات
-    for (const o of this.props || []) {
-      if (!o.userData.blocks) continue;
-      if (!o.userData.rad) {
-        const b = new THREE.Box3().setFromObject(o);
-        const s = b.getSize(new THREE.Vector3());
-        o.userData.rad = Math.max(.35, Math.min(3, Math.max(s.x, s.z) * .45));
-      }
-      const dx = p.position.x - o.position.x, dz = p.position.z - o.position.z;
-      const d = Math.hypot(dx, dz), min = o.userData.rad + this.playerRadius;
-      if (d < min && d > .001) {
-        p.position.x = o.position.x + (dx / d) * min;
-        p.position.z = o.position.z + (dz / d) * min;
-      }
-    }
+    this.pushOutOfProps(p, this.playerRadius);
 
     // اتجاه الجسم
     if (len > .05) {
@@ -589,6 +621,10 @@ export class GameRuntime {
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
       p.rotation.y += d * Math.min(1, dt * 12);
+    }
+    if (len > .05 && !this.paused) {
+      this.sfx.stepAcc += dt * (k.has('shift') ? 1.5 : 1);
+      if (this.sfx.stepAcc > .42) { this.sfx.stepAcc = 0; this.sfx.step(); }
     }
     if (this.playerMixer) {
       const moving = len > .05;
@@ -611,7 +647,7 @@ export class GameRuntime {
         pk.mesh.position.y = .45 + Math.sin(performance.now() / 400) * .08;
         if (p.position.distanceTo(pk.mesh.position) < 1.4) {
           pk.got = true; pk.mesh.visible = false;
-          this.sfx.tone(880, .12, 'sine', .1, 300);
+          this.sfx.pickup();
           const left = this.pickups.filter(x => !x.got).length;
           if (left === 0) this.finish(true);
         }
@@ -623,8 +659,46 @@ export class GameRuntime {
     }
   }
 
+  propRadius(o) {
+    if (!o.userData.rad) {
+      const b = new THREE.Box3().setFromObject(o);
+      const sz = b.getSize(new THREE.Vector3());
+      o.userData.rad = Math.max(.35, Math.min(3, Math.max(sz.x, sz.z) * .45));
+    }
+    return o.userData.rad;
+  }
+
+  pushOutOfProps(obj, radius) {
+    for (const o of this.props || []) {
+      if (!o.userData.blocks) continue;
+      const min = this.propRadius(o) + radius;
+      const dx = obj.position.x - o.position.x, dz = obj.position.z - o.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d < min && d > .001) {
+        obj.position.x = o.position.x + (dx / d) * min;
+        obj.position.z = o.position.z + (dz / d) * min;
+      }
+    }
+  }
+
+  // هل فيه حاجز بين نقطتين؟ (خط نظر العدو)
+  losBlocked(ax, az, bx, bz) {
+    const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
+    if (len2 < .01) return false;
+    for (const o of this.props || []) {
+      if (!o.userData.blocks) continue;
+      const r = this.propRadius(o) * .85;
+      const t = ((o.position.x - ax) * dx + (o.position.z - az) * dz) / len2;
+      if (t < .08 || t > .96) continue;
+      const px = ax + dx * t, pz = az + dz * t;
+      if (Math.hypot(o.position.x - px, o.position.z - pz) < r) return true;
+    }
+    return false;
+  }
+
   updateEnemies(dt, t) {
     const p = this.player.position;
+    const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 2;
     for (const e of this.enemies) {
       if (e.dead) {
         if (e.root.parent) {
@@ -635,44 +709,112 @@ export class GameRuntime {
         }
         continue;
       }
-      const dx = p.x - e.root.position.x, dz = p.z - e.root.position.z;
+      const ex = e.root.position.x, ez = e.root.position.z;
+      const dx = p.x - ex, dz = p.z - ez;
       const d = Math.hypot(dx, dz) || .001;
-      const yaw = Math.atan2(dx, dz) + Math.PI;
-      e.root.rotation.y = yaw;
-      e.cool -= dt;
-      if (d > e.range) {
+      const dirX = dx / d, dirZ = dz / d;
+
+      // استشعار: العدو بيصحى لما اللاعب يقرب أو لما يتضرب
+      if (e.hurtT > 0) e.hurtT -= dt;
+      if (!e.aggro && (d < e.sight || e.hurtT > 0)) {
+        e.aggro = true;
+        if (d < 26) this.sfx.growl();
+      }
+      if (!e.aggro) {
+        if (e.mixer) e.mixer.update(dt * .6);
+        if (e.floating) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
+        continue;
+      }
+
+      const blocked = this.losBlocked(ex, ez, p.x, p.z);
+      const keep = e.range * .9;
+      let mx = 0, mz = 0;
+      if (blocked) {
+        // مفيش خط نظر: يلف حوالين الحاجز (مشي جانبي + تقدّم)
+        mx = -dirZ * e.strafe + dirX * .55;
+        mz = dirX * e.strafe + dirZ * .55;
+      } else if (d > keep) {
+        mx = dirX; mz = dirZ;
+      } else if (d < keep * .7) {
+        mx = -dirX * .8; mz = -dirZ * .8;
+      }
+      // دوران حوالين اللاعب وهو قريب (مش بيقف مكانه)
+      if (d < e.range * 2.4) { mx += -dirZ * e.strafe * .9; mz += dirX * e.strafe * .9; }
+      e.strafeT -= dt;
+      if (e.strafeT <= 0) { e.strafe *= -1; e.strafeT = rnd(1.2, 3.2); }
+
+      // تفادي الحواجز: لو خطوة قدامه داخلة في حاجز، يميل بعيد عنه
+      const look = 1.4 + e.radius;
+      const ax2 = ex + mx * look, az2 = ez + mz * look;
+      for (const o of this.props || []) {
+        if (!o.userData.blocks) continue;
+        const rr = this.propRadius(o) + e.radius + .35;
+        const ox = ax2 - o.position.x, oz = az2 - o.position.z;
+        const od = Math.hypot(ox, oz);
+        if (od < rr) {
+          const w = (rr - od) / rr;
+          mx += (ox / (od || 1)) * 1.8 * w;
+          mz += (oz / (od || 1)) * 1.8 * w;
+        }
+      }
+
+      const ml = Math.hypot(mx, mz);
+      e.moving = ml > .08;
+      if (e.moving) {
+        mx /= ml; mz /= ml;
         const sp = e.speed * dt;
-        e.root.position.x += (dx / d) * sp;
-        e.root.position.z += (dz / d) * sp;
-        e.moving = true;
-        if (e.mixer) {
-          if (e.acts.Run) { e.acts.Walk && e.acts.Walk.stop(); if (!e.acts.Run.isRunning()) e.acts.Run.play(); }
-        }
+        e.root.position.x += mx * sp;
+        e.root.position.z += mz * sp;
+        this.pushOutOfProps(e.root, e.radius);
+        e.root.position.x = clamp(e.root.position.x, -lim, lim);
+        e.root.position.z = clamp(e.root.position.z, -lim, lim);
+        const face = Math.atan2(mx, mz) + Math.PI;
+        let fd = face - e.root.rotation.y;
+        while (fd > Math.PI) fd -= Math.PI * 2;
+        while (fd < -Math.PI) fd += Math.PI * 2;
+        e.root.rotation.y += fd * Math.min(1, dt * 8);
       } else {
-        e.moving = false;
-        if (e.mixer && e.acts.Run) e.acts.Run.stop();
-        if (e.cool <= 0) {
-          e.cool = 1.15;
-          this.damagePlayer(e.dmg);
-          e.attackT = .25;
+        const face = Math.atan2(dx, dz) + Math.PI;
+        let fd = face - e.root.rotation.y;
+        while (fd > Math.PI) fd -= Math.PI * 2;
+        while (fd < -Math.PI) fd += Math.PI * 2;
+        e.root.rotation.y += fd * Math.min(1, dt * 6);
+      }
+
+      // هجوم بتلويح (فرصة للاعب يشوف الضربة جاية)
+      e.cool -= dt;
+      if (e.wind > 0) {
+        e.wind -= dt;
+        e.root.position.y = Math.sin((1 - Math.max(0, e.wind) / .3) * Math.PI) * .16;
+        if (e.wind <= 0) {
+          e.root.position.y = 0;
+          if (d <= e.range + .45 && !this.losBlocked(e.root.position.x, e.root.position.z, p.x, p.z)) this.damagePlayer(e.dmg);
+          e.cool = e.rate;
         }
+      } else if (d <= e.range && e.cool <= 0 && !blocked) {
+        e.wind = .3;
+        if (e.growlT <= 0) { this.sfx.growl(); e.growlT = 2.6; }
       }
-      if (e.attackT > 0) {
-        e.attackT -= dt;
-        e.root.position.y = Math.sin((1 - e.attackT / .25) * Math.PI) * .12;
-      } else if (e.floating) {
-        e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7) * .18;
+      e.growlT -= dt;
+
+      if (e.floating && e.wind <= 0) e.root.position.y = (e.type === 'dragon' ? 1.4 : .9) + Math.sin(t * 1.7 + e.strafe) * .16;
+      if (e.mixer) {
+        const wantRun = e.moving;
+        if (e.acts.Run) {
+          if (wantRun && !e.acts.Run.isRunning()) { e.acts.Walk && e.acts.Walk.stop(); e.acts.Run.play(); }
+          if (!wantRun && e.acts.Run.isRunning()) { e.acts.Run.stop(); if (e.acts.Walk) e.acts.Walk.play(); }
+        } else if (e.acts.Walk && wantRun && !e.acts.Walk.isRunning()) e.acts.Walk.play();
+        e.mixer.update(dt * (e.moving ? 1 : .5));
       }
-      if (e.mixer) e.mixer.update(dt);
       if (e.root.userData.wings) animateCreature(e.root, t, e.moving);
       // إبعاد الأعداء عن بعض
       for (const o of this.enemies) {
         if (o === e || o.dead) continue;
         const ox = e.root.position.x - o.root.position.x, oz = e.root.position.z - o.root.position.z;
         const od = Math.hypot(ox, oz);
-        if (od < 1.1 && od > .001) {
-          e.root.position.x += (ox / od) * .02;
-          e.root.position.z += (oz / od) * .02;
+        if (od < 1.2 && od > .001) {
+          e.root.position.x += (ox / od) * dt * 1.6;
+          e.root.position.z += (oz / od) * dt * 1.6;
         }
       }
     }
@@ -686,7 +828,7 @@ export class GameRuntime {
     if (w.melee) { this.melee(); return; }
     if (this.state.ammo <= 0) { this.reload(); return; }
     this.state.ammo--;
-    this.sfx.shot();
+    this.sfx.shot(this.weapon === WEAPONS.shotgun ? 'shotgun' : this.weapon === WEAPONS.rifle ? 'rifle' : 'pistol');
     this.el.flash.style.opacity = .25;
     setTimeout(() => { if (this.el) this.el.flash.style.opacity = 0; }, 60);
 
@@ -706,15 +848,23 @@ export class GameRuntime {
       const ray = new THREE.Raycaster(origin, d2, .1, w.range);
       const targets = this.enemies.filter(e => !e.dead).map(e => e.root);
       const hits = ray.intersectObjects(targets, true);
+      const pHits = ray.intersectObjects(this.props || [], true);
       let end = origin.clone().add(d2.clone().multiplyScalar(w.range));
       let hit = null;
-      if (hits.length) {
+      let blockedByProp = false;
+      if (pHits.length && (!hits.length || pHits[0].distance < hits[0].distance)) {
+        blockedByProp = true;
+        end = pHits[0].point.clone();
+        this.sfx.impact();
+        this.spark(end);
+      }
+      if (!blockedByProp && hits.length) {
         end = hits[0].point.clone();
         let o = hits[0].object, ref = null;
         while (o && !ref) { ref = o.userData && o.userData.enemyRef; o = o.parent; }
         hit = ref || null;
       }
-      if (!hit) {
+      if (!hit && !blockedByProp) {
         // مساعدة تصويب: أقرب عدو جوه زاوية صغيرة من اتجاه الطلقة
         let best = null, bestDot = Math.cos(THREE.MathUtils.degToRad(4.5));
         for (const en of this.enemies) {
@@ -734,7 +884,7 @@ export class GameRuntime {
   }
 
   melee() {
-    this.sfx.tone(220, .12, 'sawtooth', .1, -80);
+    this.sfx.burst(.12, .12, 900, 1.4, 'bandpass'); this.sfx.tone(220, .12, 'sawtooth', .08, -80);
     const p = this.player.position;
     const f = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     for (const e of this.enemies) {
@@ -747,6 +897,8 @@ export class GameRuntime {
 
   hitEnemy(e, dmg) {
     e.hp -= dmg;
+    e.hurtT = 4;
+    if (!e.aggro) e.aggro = true;
     this.sfx.hit();
     const flash = e.root;
     flash.traverse(o => { if (o.isMesh && o.material && o.material.emissive) { o.material.emissiveIntensity = 1.6; setTimeout(() => { if (o.material) o.material.emissiveIntensity = 0; }, 90); } });
@@ -757,6 +909,14 @@ export class GameRuntime {
       this.sfx.die();
       if (this.objective === 'kill_all' && this.state.kills >= this.enemies.length) this.finish(true);
     }
+  }
+
+  spark(pos) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.06, 6, 6),
+      new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .95 }));
+    m.position.copy(pos);
+    this.scene.add(m);
+    this.tracers.push({ line: m, life: .12, spark: true });
   }
 
   addTracer(a, b) {
@@ -770,8 +930,14 @@ export class GameRuntime {
     for (let i = this.tracers.length - 1; i >= 0; i--) {
       const t = this.tracers[i];
       t.life -= dt;
-      t.line.material.opacity = Math.max(0, t.life / .09);
-      if (t.life <= 0) { this.scene.remove(t.line); t.line.geometry.dispose(); t.line.material.dispose(); this.tracers.splice(i, 1); }
+      if (t.spark) t.line.scale.setScalar(1 + (0.12 - t.life) * 14);
+      t.line.material.opacity = Math.max(0, t.life / (t.spark ? .12 : .09));
+      if (t.life <= 0) {
+        this.scene.remove(t.line);
+        t.line.geometry && t.line.geometry.dispose();
+        t.line.material && t.line.material.dispose();
+        this.tracers.splice(i, 1);
+      }
     }
   }
 
@@ -836,6 +1002,7 @@ export class GameRuntime {
 
   dispose() {
     this.disposed = true;
+    try { this.sfx.stopAmbience(); } catch (e) { }
     cancelAnimationFrame(this.raf);
     if (document.pointerLockElement) document.exitPointerLock();
     removeEventListener('keydown', this._kd);
