@@ -170,6 +170,7 @@ export class GameRuntime {
   async load() {
     const cfg = this.cfg;
     const coarse = matchMedia('(pointer:coarse)').matches || /[?&]touch=1/.test(location.search);
+    this.coarse = coarse;
     const host = this.host;
     host.innerHTML = '';
 
@@ -526,7 +527,7 @@ export class GameRuntime {
       const sh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.55, .14),
         new THREE.MeshStandardMaterial({ color: '#6d7480', metalness: .85, roughness: .38 }));
       sh.position.set(0, 1.05, .62);
-      sh.castShadow = !coarse;
+      sh.castShadow = !this.coarse;
       root.add(sh);
       enemy.shieldMesh = sh;
       enemy.shieldUp = true;
