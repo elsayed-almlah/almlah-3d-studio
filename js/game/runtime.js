@@ -1802,7 +1802,7 @@ export class GameRuntime {
     this.el.healthBar.style.width = (hp / this.maxHealth * 100) + '%';
     this.el.healthTxt.textContent = hp;
     this.el.ammo.textContent = this.weapon.melee ? this.weapon.name : `${s.ammo} / ${this.weapon.ammo}`;
-    if (this.el.score) this.el.score.textContent = `النقط: ${s.score} · أعلى: ${Math.max(this.best, s.score)}`;
+    if (this.el.score) this.el.score.textContent = `النقط: ${s.score} · القياسي: ${Math.max(this.best, s.score)}`;
     const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
     this.el.timer.textContent = this.timeLimit > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : '';
     let txt = '';
