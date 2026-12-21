@@ -1643,7 +1643,7 @@ export class GameRuntime {
     // بعد جمع الحاجات: باب الضريح هو المخرج
     if (this.objective === 'collect' && this.exitReady && this.goalPos) {
       if (this.goalRing) this.goalRing.rotation.z += dt * 1.4;
-      if (p.position.distanceTo(this.goalPos) < 2.8) this.finish(true);
+      if (p.position.distanceTo(this.goalPos) < 1.8) this.finish(true);
     }
   }
 
