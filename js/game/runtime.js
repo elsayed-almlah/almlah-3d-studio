@@ -310,7 +310,7 @@ export class GameRuntime {
     scene.add(camera);
     this.camera = camera;
     this.yaw = 0; this.pitch = .06;
-    this.camDist = 3.6;
+    this.camDist = 5.6;
 
     // أعداء
     const enemyDefs = cfg.enemies || [];
@@ -746,12 +746,15 @@ export class GameRuntime {
       this.playerMixer.update(dt * (moving ? 1 : 1));
     }
 
-    // الكاميرا
+    // الكاميرا — فوق الكتف وبعيدة: اللاعب في الربع التحتاني والنشان في الفاضي قدامه
     const dist = this.camDist, cy = Math.cos(this.pitch);
-    const cx = p.position.x + Math.sin(this.yaw) * dist * cy;
-    const cz = p.position.z + Math.cos(this.yaw) * dist * cy;
-    this.camera.position.set(cx, p.position.y + 1.55 + Math.sin(this.pitch) * dist, cz);
-    this.camera.lookAt(p.position.x, p.position.y + 1.3, p.position.z);
+    const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
+    const sh = .85;
+    const cx = p.position.x + Math.sin(this.yaw) * dist * cy + rx * sh;
+    const cz = p.position.z + Math.cos(this.yaw) * dist * cy + rz * sh;
+    this.camera.position.set(cx, p.position.y + 3.9 + Math.sin(this.pitch) * dist, cz);
+    const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
+    this.camera.lookAt(p.position.x + fx * 9 + rx * sh, p.position.y + .6 + Math.sin(this.pitch) * dist * .9, p.position.z + fz * 9 + rz * sh);
 
     // الأهداف
     if (this.objective === 'collect') {
