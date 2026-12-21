@@ -451,6 +451,15 @@ export class GameEditor {
       vol.oninput = () => { sfxSettings.vol = (+vol.value) / 100; saveSfx(); sync(); };
       this.syncSfx = sync;
     }
+
+    // سطر إسناد الموديلات المجانية
+    if (playBtn && !document.getElementById('gCredit')) {
+      const cr = document.createElement('div');
+      cr.id = 'gCredit';
+      cr.className = 'g-credit';
+      cr.textContent = 'موديلات مجانية: Khronos glTF Sample Models (CC BY 4.0) — مجسم الجندي والكائن';
+      playBtn.parentNode.insertBefore(cr, playBtn.nextSibling.nextSibling);
+    }
     $('#gStop').onclick = () => this.stop();
     $('#gSave').onclick = () => this.save();
     $('#gOpen').onclick = () => this.open();

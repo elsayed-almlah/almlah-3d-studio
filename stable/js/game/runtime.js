@@ -395,6 +395,19 @@ export class GameRuntime {
           }
         }
       });
+    } else if (t.model === 'ghost' && this.soldier) {
+      // شبح واقعي: مجسم الجندي نفسه بخامة شفافة مزرقة
+      root = skeletonClone(this.soldier.scene);
+      root.scale.setScalar(scale * .95);
+      root.traverse(o => {
+        if (o.isMesh) {
+          o.castShadow = false;
+          o.material = new THREE.MeshStandardMaterial({
+            color: '#9fd8ff', emissive: '#2b6fa8', emissiveIntensity: .55,
+            transparent: true, opacity: .42, roughness: .8, metalness: 0, depthWrite: false
+          });
+        }
+      });
     } else if (t.model === 'ghost') {
       root = buildGhost();
     } else if (this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
