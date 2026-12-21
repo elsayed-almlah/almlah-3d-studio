@@ -73,6 +73,35 @@ export const TEMPLATES = {
     player: { pos: [0, 24] },
     rules: { objective: 'kill_all', time: 180, health: 100, weapon: 'rifle', speed: 6 }
   },
+  city: {
+    name: 'مدينة — أزقة',
+    env: { ground: 'asphalt', light: 'dusk', fog: .22, size: 80 },
+    props: [
+      { type: 'wall', pos: [-10, 12], rot: 90, scale: 1.4 },
+      { type: 'wall', pos: [-10, 2], rot: 90, scale: 1.4 },
+      { type: 'wall', pos: [10, 10], rot: 90, scale: 1.4 },
+      { type: 'wall', pos: [10, -2], rot: 90, scale: 1.4 },
+      { type: 'wall', pos: [0, -12], rot: 0, scale: 1.8 },
+      { type: 'wall', pos: [-18, -8], rot: 0, scale: 1.2 },
+      { type: 'wall', pos: [18, -10], rot: 0, scale: 1.2 },
+      { type: 'car', pos: [-4, 6], rot: 100, scale: 1 },
+      { type: 'car', pos: [6, -6], rot: 15, scale: 1 },
+      { type: 'crate', pos: [-6, -2], rot: 20, scale: 1 },
+      { type: 'crate', pos: [3, 14], rot: -15, scale: 1 },
+      { type: 'barrel', pos: [-2, -6], rot: 0, scale: 1 },
+      { type: 'barrel', pos: [13, 4], rot: 0, scale: 1 },
+      { type: 'pillar', pos: [-14, 18], rot: 0, scale: 1 },
+      { type: 'pillar', pos: [14, 18], rot: 0, scale: 1 }
+    ],
+    enemies: [
+      { type: 'soldier', pos: [-7, -2] }, { type: 'soldier', pos: [8, -4] },
+      { type: 'soldier', pos: [-14, -12] }, { type: 'soldier', pos: [14, -14] },
+      { type: 'zombie', pos: [0, -8] },
+      { type: 'monster', pos: [0, -20], scale: 1.1 }
+    ],
+    player: { pos: [0, 24] },
+    rules: { objective: 'kill_all', time: 200, health: 110, weapon: 'rifle', speed: 6 }
+  },
   mythic: {
     name: 'أسطوري — وحوش خارقة',
     env: { ground: 'sand', light: 'dusk', fog: .35, size: 90 },
