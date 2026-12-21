@@ -75,7 +75,7 @@ export const TEMPLATES = {
   },
   city: {
     name: 'مدينة — أزقة',
-    env: { ground: 'asphalt', light: 'dusk', fog: .22, size: 80 },
+    env: { ground: 'asphalt', light: 'golden', fog: .18, size: 80 },
     props: [
       { type: 'wall', pos: [-10, 12], rot: 90, scale: 1.4 },
       { type: 'wall', pos: [-10, 2], rot: 90, scale: 1.4 },
