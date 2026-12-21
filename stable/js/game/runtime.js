@@ -383,9 +383,15 @@ export class GameRuntime {
     }
     let root;
     if (t.model === 'soldier' && this.soldier) {
-      root = skeletonClone(this.soldier.scene);
-      root.scale.setScalar(scale);
-      root.traverse(o => {
+      const body0 = skeletonClone(this.soldier.scene);
+      body0.scale.setScalar(scale);
+      root = new THREE.Group();
+      root.add(body0);
+      // الجسم لازم يقف على الأرض بالظبط (مش طاير)
+      const bb0 = new THREE.Box3().setFromObject(body0);
+      body0.position.y -= bb0.min.y;
+      root.userData.body = body0;
+      body0.traverse(o => {
         if (o.isMesh) {
           o.castShadow = true;
           if (t.tint) {
@@ -397,9 +403,14 @@ export class GameRuntime {
       });
     } else if (t.model === 'ghost' && this.soldier) {
       // شبح واقعي: مجسم الجندي نفسه بخامة شفافة مزرقة
-      root = skeletonClone(this.soldier.scene);
-      root.scale.setScalar(scale * .95);
-      root.traverse(o => {
+      const gbody = skeletonClone(this.soldier.scene);
+      gbody.scale.setScalar(scale * .95);
+      root = new THREE.Group();
+      root.add(gbody);
+      const gbb = new THREE.Box3().setFromObject(gbody);
+      gbody.position.y -= gbb.min.y;
+      root.userData.body = gbody;
+      gbody.traverse(o => {
         if (o.isMesh) {
           o.castShadow = false;
           o.material = new THREE.MeshStandardMaterial({
@@ -453,7 +464,12 @@ export class GameRuntime {
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
       mixer: null, acts: {}, floating: t.model === 'ghost'
     };
-    if (root.userData.creatureBody && this.creatureModel && this.creatureModel.animations) {
+    if (root.userData.body && this.soldier) {
+      enemy.mixer = new THREE.AnimationMixer(root.userData.body);
+      for (const clip of this.soldier.animations) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
+      const idle = enemy.acts.Idle || enemy.acts.Walk;
+      if (idle) { idle.reset().play(); enemy.curAct = idle; }
+    } else if (root.userData.creatureBody && this.creatureModel && this.creatureModel.animations) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.creatureBody);
       const byName = {};
       for (const clip of this.creatureModel.animations) byName[clip.name.toLowerCase()] = clip;
@@ -464,11 +480,6 @@ export class GameRuntime {
       if (runClip) enemy.acts.Run = enemy.mixer.clipAction(runClip);
       const first = enemy.acts.Walk || enemy.acts.Idle;
       if (first) { first.reset().play(); enemy.curAct = first; }
-    } else if (this.soldier && t.model === 'soldier') {
-      enemy.mixer = new THREE.AnimationMixer(root);
-      for (const clip of this.soldier.animations) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
-      const idle = enemy.acts.Idle || enemy.acts.Walk;
-      if (idle) { idle.reset().play(); enemy.curAct = idle; }
     }
     root.userData.enemyRef = enemy;
     this.enemies.push(enemy);
