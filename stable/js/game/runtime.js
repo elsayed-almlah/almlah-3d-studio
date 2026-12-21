@@ -34,7 +34,7 @@ export const ENEMY_TYPES = {
   rusher: { name: 'مهاجم سريع', hp: 70, speed: 4.3, dmg: 7, range: 1.9, rate: 1.0, sight: 46, radius: .5, tint: '#5e241d', model: 'soldier' },
   shield: { name: 'حامل درع', hp: 260, speed: 1.45, dmg: 12, range: 2.2, rate: 1.5, sight: 34, radius: .62, tint: '#2f3d52', model: 'soldier', shield: true },
   thrower: { name: 'رامي قنابل', hp: 140, speed: 1.9, dmg: 5, range: 2.0, rate: 2.0, sight: 34, radius: .55, tint: '#5b5a2f', model: 'soldier', proj: 'grenade', projDmg: 18, projRange: 26, projSpeed: 11, projRate: 4.6, keep: 5 },
-  dragon: { name: 'تنين', hp: 300, speed: 3.1, dmg: 11, range: 3.2, rate: 2.1, sight: 40, radius: .8, tint: '#6b4a2f', model: 'dragon', proj: 'fire', projDmg: 6, projRange: 28, projSpeed: 18, projRate: 3.4 }
+  dragon: { name: 'تنين', hp: 360, speed: 3.1, dmg: 11, range: 3.2, rate: 2.1, sight: 40, radius: .8, tint: '#6b4a2f', model: 'dragon', proj: 'fire', projDmg: 6, projRange: 28, projSpeed: 18, projRate: 3.4 }
 };
 
 
@@ -1230,12 +1230,12 @@ export class GameRuntime {
     this.drainSpawnQueue();
     if (this.objective === 'survive') {
       this._survAcc = (this._survAcc || 0) + dt;
-      if (this._survAcc >= 8) {
+      if (this._survAcc >= 5) {
         this._survAcc = 0;
         const types = this.waveComposition(1);
         const pick = types[Math.floor(Math.random() * types.length)];
         const spent = Math.max(0, this.timeLimit - this.state.time);
-        this.spawnEnemy({ type: pick, pos: this.farSpawn(), hpMul: 1 + spent / 100 });
+        this.spawnEnemy({ type: pick, pos: this.farSpawn(), hpMul: 1 + spent / 55 });
       }
     }
     if (this.objective === 'kill_all' && this.enemies.length && this.enemies.every(e => e.dead) && this.state.phase === 'playing') {

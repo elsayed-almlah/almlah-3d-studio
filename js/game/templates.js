@@ -128,9 +128,8 @@ export const TEMPLATES = {
       { type: 'crate', pos: [-12, 2.5], rot: -12, scale: 1 }
     ],
     enemies: [
-      { type: 'soldier', pos: [0, 6] },
-      { type: 'rusher', pos: [-6, 1.2] },
-      { type: 'thrower', pos: [-13, 1.4] }
+      { type: 'soldier', pos: [0, 4] },
+      { type: 'rusher', pos: [-10, 1.3] }
     ],
     nav: [
       [0, 22], [0, 18], [0, 14], [0, 10], [0, 6], [0, 3],
@@ -165,7 +164,7 @@ export const TEMPLATES = {
       { type: 'ghost', pos: [-6, -13] }, { type: 'ghost', pos: [6, -13] }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
-    rules: { objective: 'kill_all', time: 260, health: 200, weapon: 'rifle', speed: 6, waves: 3 }
+    rules: { objective: 'kill_all', time: 260, health: 200, weapon: 'rifle', speed: 6, waves: 4 }
   }
 };
 
