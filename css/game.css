@@ -105,7 +105,7 @@ header .brand { min-width: 0; }
 .g-hud.g-wait .g-top, .g-hud.g-wait .g-touch, .g-hud.g-wait .g-ammo, .g-hud.g-wait .g-score, .g-hud.g-wait .g-cross { display: none !important; }
 
 /* شاشة اعمل لعبة جديدة */
-#gNew { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(4,4,8,.92); backdrop-filter: blur(4px); overflow: auto; padding: 14px; }
+#gNew { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: #06060a; backdrop-filter: blur(4px); overflow: auto; padding: 14px; }
 .gnew-in { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
 .gnew-in h2 { margin: 0; font-size: 1.5rem; color: #ffdf8a; }
 .gnew-in .sub { margin: 0 0 6px; font-size: .9rem; color: #cbbfa8; }

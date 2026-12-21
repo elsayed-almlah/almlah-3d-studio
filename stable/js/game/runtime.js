@@ -247,6 +247,13 @@ export class GameRuntime {
     grid.position.y = .01;
     scene.add(grid);
 
+    // نور ريم مخصص للأعداء (طبقة ١) — يبيّن الكتف والسلاح من غير ما ينوّر المشهد
+    const eRim = new THREE.DirectionalLight('#a9c4ff', 1.15);
+    eRim.layers.set(1);
+    scene.add(eRim);
+    scene.add(eRim.target);
+    this.enemyRim = eRim;
+
     // المشهد من الإعدادات
     const propDefs = (cfg.props || []);
     const libIds = [...new Set(propDefs.filter(p => p.lib).map(p => p.lib))];
@@ -484,10 +491,17 @@ export class GameRuntime {
       body0.traverse(o => {
         if (o.isMesh) {
           o.castShadow = true;
+          o.layers.enable(1);
           if (t.tint) {
             o.material = o.material.clone();
-            o.material.color = new THREE.Color(t.tint);
-            o.material.roughness = .95;
+            const base = new THREE.Color(t.tint);
+            o.material.color = base.clone().lerp(new THREE.Color('#ffffff'), .18);
+            o.material.roughness = .82;
+            o.material.metalness = .06;
+            if (o.material.emissive) {
+              o.material.emissive = base.clone();
+              o.material.emissiveIntensity = .14;
+            }
           }
         }
       });
@@ -1040,6 +1054,11 @@ export class GameRuntime {
   }
 
   update(dt) {
+    if (this.enemyRim && this.camera) {
+      this.enemyRim.position.set(this.camera.position.x, this.camera.position.y + 3.2, this.camera.position.z);
+      this.enemyRim.target.position.set(this.player.position.x, 1.1, this.player.position.z);
+      this.enemyRim.target.updateMatrixWorld();
+    }
     if (this.state.phase !== 'playing') return;
     const t = performance.now() / 1000;
     this.updatePlayer(dt);
