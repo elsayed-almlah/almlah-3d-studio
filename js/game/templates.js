@@ -91,6 +91,8 @@ export const TEMPLATES = {
       // فرع مقفول على تحت
       { type: 'building', pos: [-14, -8], rot: 0, s: [1, 1, .8] },
       { type: 'building', pos: [-8, -8], rot: 0, s: [1, 1, .8] },
+      // سدّ نهاية الزق من ورا اللاعب عشان الأعداء ميلفّوش حول المباني
+      { type: 'building', pos: [0, 26.5], rot: 90, s: [1, 1, 1.7] },
       // لمبات على الحيط
       { type: 'alleyLamp', pos: [-1.72, 12], rot: 90, scale: 1 },
       { type: 'alleyLamp', pos: [-1.72, 5], rot: 90, scale: 1 },
