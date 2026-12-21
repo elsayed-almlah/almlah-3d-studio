@@ -276,6 +276,8 @@ export class GameRuntime {
       }
     }
 
+    this.buildNav();
+
     // اللاعب
     const player = new THREE.Group();
     scene.add(player);
@@ -886,6 +888,44 @@ export class GameRuntime {
     return false;
   }
 
+  // شبكة عُقد على محاور الممرات والركنات — العدو بيمشي عليها لحد ما يشوف اللاعب
+  buildNav() {
+    const pts = (this.cfg && this.cfg.nav) || [];
+    if (pts.length < 2) { this.nav = null; return; }
+    const N = pts.map(q => ({ x: q[0], z: q[1] }));
+    const adj = N.map(() => []);
+    for (let i = 0; i < N.length; i++) {
+      for (let j = i + 1; j < N.length; j++) {
+        const d = Math.hypot(N[i].x - N[j].x, N[i].z - N[j].z);
+        if (d <= 10 && !this.losBlocked(N[i].x, N[i].z, N[j].x, N[j].z)) { adj[i].push(j); adj[j].push(i); }
+      }
+    }
+    this.nav = { N, adj };
+  }
+
+  navStep(fromX, fromZ, toX, toZ) {
+    if (!this.nav) return null;
+    const { N, adj } = this.nav;
+    const nearest = (x, z) => {
+      let bi = 0, bd = 1e9;
+      for (let i = 0; i < N.length; i++) { const d = Math.hypot(N[i].x - x, N[i].z - z); if (d < bd) { bd = d; bi = i; } }
+      return bi;
+    };
+    const start = nearest(fromX, fromZ), goal = nearest(toX, toZ);
+    if (start === goal) return N[goal];
+    const prev = new Array(N.length).fill(-1);
+    const q = [start]; prev[start] = start;
+    while (q.length) {
+      const c = q.shift();
+      if (c === goal) break;
+      for (const n of adj[c]) if (prev[n] === -1) { prev[n] = c; q.push(n); }
+    }
+    if (prev[goal] === -1) return null;
+    let cur = goal;
+    while (prev[cur] !== start && cur !== start) cur = prev[cur];
+    return N[cur];
+  }
+
   updateEnemies(dt, t) {
     const p = this.player.position;
     const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 2;
@@ -939,9 +979,15 @@ export class GameRuntime {
       const keep = e.keep || e.range * .9;
       let mx = 0, mz = 0;
       if (blocked) {
-        // مفيش خط نظر: يلف حوالين الحاجز (مشي جانبي + تقدّم)
-        mx = -dirZ * e.strafe + dirX * .55;
-        mz = dirX * e.strafe + dirZ * .55;
+        // مفيش خط نظر: يمشي على عُقد الممرات لحد ما يشوف اللاعب
+        const step = this.navStep(ex, ez, p.x, p.z);
+        if (step) {
+          const sx = step.x - ex, sz = step.z - ez, sd = Math.hypot(sx, sz) || 1;
+          mx = sx / sd; mz = sz / sd;
+        } else {
+          mx = -dirZ * e.strafe + dirX * .55;
+          mz = dirX * e.strafe + dirZ * .55;
+        }
       } else if (d > keep) {
         mx = dirX; mz = dirZ;
       } else if (d < keep * .7) {

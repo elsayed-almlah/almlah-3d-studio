@@ -108,6 +108,11 @@ export const TEMPLATES = {
       { type: 'zombie', pos: [-11, 1.6] },
       { type: 'sniper', pos: [-18, 1] }
     ],
+    nav: [
+      [0, 22], [0, 18], [0, 14], [0, 10], [0, 6], [0, 3],
+      [-1, 1], [-4, 1], [-8, 1], [-12, 1], [-16, 1], [-19, 1],
+      [-11, -2], [-11, -5], [-11, -7.5]
+    ],
     player: { pos: [0, 22] },
     rules: { objective: 'kill_all', time: 200, health: 110, weapon: 'rifle', speed: 6 }
   },
@@ -136,7 +141,7 @@ export function emptyGame() {
   const a = TEMPLATES.action;
   return JSON.parse(JSON.stringify({
     name: 'لعبة جديدة',
-    env: a.env, props: a.props, enemies: a.enemies,
+    env: a.env, props: a.props, enemies: a.enemies, nav: a.nav || null,
     player: a.player, goal: [30, -30], rules: a.rules
   }));
 }
@@ -144,7 +149,7 @@ export function emptyGame() {
 export function cloneTemplate(key) {
   const t = TEMPLATES[key] || TEMPLATES.action;
   return JSON.parse(JSON.stringify({
-    name: t.name, env: t.env, props: t.props, enemies: t.enemies,
+    name: t.name, env: t.env, props: t.props, enemies: t.enemies, nav: t.nav || null,
     player: t.player, rules: t.rules, goal: [30, -30]
   }));
 }
