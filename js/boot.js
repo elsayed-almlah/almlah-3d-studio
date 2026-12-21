@@ -42,6 +42,7 @@ window.__openGameTab = async cfg => {
   await setTab('game');
   if (!editor) { await (editorReady || Promise.resolve()); }
   if (cfg && editor) await editor.loadCfg(cfg);
+  else if (editor) editor.showNewGame();
 };
 
 // إرسال المجسم/المشهد الحالي لمكتبة الألعاب
