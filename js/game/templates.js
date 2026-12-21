@@ -137,7 +137,7 @@ export const TEMPLATES = {
       [-11, -2], [-11, -5], [-11, -7.5]
     ],
     player: { pos: [0, 22], outfit: '#8a7255' },
-    rules: { objective: 'kill_all', time: 300, health: 160, weapon: 'rifle', speed: 6, waves: 4 }
+    rules: { objective: 'kill_all', time: 300, health: 200, weapon: 'rifle', speed: 6, waves: 3 }
   },
   mythic: {
     name: 'أسطوري — وحوش خارقة',
