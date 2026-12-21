@@ -833,23 +833,9 @@ export class GameRuntime {
       }
     }
     if (!nodes.length) return;
-    const chosen = [];
-    if (nodes.length < 3) {
-      for (const n of onPath) {
-        if (nodes.length >= 3) break;
-        if (nodes.some(o => o.x === n.x && o.z === n.z)) continue;
-        nodes.push(n);
-      }
-    }
     const n = Math.min(3, pool.length);
-    for (let i = 0; i < n; i++) {
-      let node = null;
-      for (let tries = 0; tries < 50; tries++) {
-        const c = nodes[Math.floor(Math.random() * nodes.length)];
-        if (chosen.every(o => Math.hypot(o.x - c.x, o.z - c.z) > 12)) { node = c; break; }
-      }
-      if (!node) continue;
-      chosen.push(node);
+    for (let i = 0; i < n && i < nodes.length; i++) {
+      const node = nodes[i];
       const key = pool[i];
       const g = new THREE.Group();
       g.position.set(node.x, 0, node.z);
