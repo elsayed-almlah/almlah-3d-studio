@@ -1072,8 +1072,8 @@ export class GameRuntime {
         sun.castShadow = false;
       } else {
         const size = level === 1 ? 512 : 1024;
-        this.renderer.shadowMap.enabled = !this.coarse;
-        sun.castShadow = !this.coarse;
+        this.renderer.shadowMap.enabled = true;
+        sun.castShadow = true;
         if (sun.shadow.mapSize.x !== size) {
           sun.shadow.mapSize.set(size, size);
           if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }

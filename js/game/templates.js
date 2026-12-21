@@ -203,6 +203,7 @@ export function emptyGame() {
 export function cloneTemplate(key) {
   const t = TEMPLATES[key] || TEMPLATES.action;
   return JSON.parse(JSON.stringify({
+    _tpl: TEMPLATES[key] ? key : 'action',
     name: t.name, env: t.env, props: t.props, enemies: t.enemies, nav: t.nav || null,
     player: t.player, rules: t.rules, goal: [30, -30]
   }));

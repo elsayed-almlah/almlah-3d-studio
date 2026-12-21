@@ -610,6 +610,18 @@ export class GameEditor {
     };
   }
 
+  // اسم اللعبة اللي يظهر للاعب: الاسم الحقيقي، وإلا اسم نوع اللعبة
+  displayName() {
+    const raw = ((this.cfg && this.cfg.name) || '').trim();
+    const tplNames = Object.values(TEMPLATES).map(t => t.name);
+    const isPlaceholder = !raw || raw === 'لعبة جديدة' || tplNames.includes(raw);
+    if (!isPlaceholder) return raw;
+    if (raw.includes('—')) return raw.split('—')[0].trim();
+    const k = this.cfg && this.cfg._tpl;
+    if (k && TEMPLATES[k]) return TEMPLATES[k].name.split('—')[0].trim();
+    return 'لعبة';
+  }
+
   async play() {
     if (this.playing) return;
     // لو المشهد فاضي تقريباً، جهّز ساحة أكشن كاملة قبل اللعب
@@ -634,7 +646,8 @@ export class GameEditor {
     gl.className = 'game-loading';
     gl.innerHTML = '<div class="gl-in"><div class="gl-title"></div><div class="gl-sub">بنجهّز الساحة…</div>' +
       '<div class="gl-bar"><i></i></div><div class="gl-pct">0%</div></div>';
-    gl.querySelector('.gl-title').textContent = (this.cfg.name || 'اللعبة').trim();
+    const glTitle = this.displayName();
+    gl.querySelector('.gl-title').textContent = glTitle;
     document.body.appendChild(gl); // فوق كل حاجة — تغطي شاشة البداية لحد ما التحميل يخلص
     const glBar = gl.querySelector('.gl-bar i'), glPct = gl.querySelector('.gl-pct');
     const glT0 = performance.now();
@@ -647,7 +660,9 @@ export class GameEditor {
         setTimeout(() => { try { gl.remove(); } catch (e) { } }, 420);
       }, wait);
     };
-    const rt = new GameRuntime(stage, JSON.parse(JSON.stringify(this.cfg)), {
+    const cfgRun = JSON.parse(JSON.stringify(this.cfg));
+    cfgRun.name = glTitle;
+    const rt = new GameRuntime(stage, cfgRun, {
       onRestart: () => { this.stop(); this.play(); },
       onExit: () => this.stop(),
       onStep: p => {
