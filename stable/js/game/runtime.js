@@ -316,6 +316,32 @@ export class GameRuntime {
       skyDome.renderOrder = -10;
       skyDome.frustumCulled = false;
       scene.add(skyDome);
+      // عمق للسما: نجوم باهتة + قمر + غيمة أفق
+      const dark = (L.hemi || 1) < 1.0;
+      if (dark) {
+        const R = (env.size || 70) * 2.6;
+        const N = 260, pos = new Float32Array(N * 3);
+        for (let i = 0; i < N; i++) {
+          const th = Math.random() * Math.PI * 2, ph = Math.random() * .85 + .08;
+          const r = R;
+          pos[i * 3] = Math.cos(th) * Math.cos(ph) * r;
+          pos[i * 3 + 1] = Math.sin(ph) * r;
+          pos[i * 3 + 2] = Math.sin(th) * Math.cos(ph) * r;
+        }
+        const sg = new THREE.BufferGeometry();
+        sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#cfd8ea', size: R * .012, sizeAttenuation: true, transparent: true, opacity: .55, fog: false, depthWrite: false }));
+        stars.renderOrder = -9; stars.frustumCulled = false;
+        scene.add(stars);
+        // قمر باهت بعيد
+        const moon = new THREE.Mesh(new THREE.CircleGeometry(R * .045, 24), new THREE.MeshBasicMaterial({ color: '#e8eefb', transparent: true, opacity: .5, fog: false, depthWrite: false }));
+        moon.position.set(-R * .55, R * .52, -R * .62);
+        moon.lookAt(0, 0, 0); moon.renderOrder = -8;
+        scene.add(moon);
+        const halo = new THREE.Mesh(new THREE.CircleGeometry(R * .1, 24), new THREE.MeshBasicMaterial({ color: '#9fb4d8', transparent: true, opacity: .12, fog: false, depthWrite: false }));
+        halo.position.copy(moon.position); halo.lookAt(0, 0, 0); halo.renderOrder = -8;
+        scene.add(halo);
+      }
     }
     const fogAmt = env.fog == null ? .15 : env.fog;
     const isCityScene = env.ground === 'street';
@@ -604,7 +630,7 @@ export class GameRuntime {
     this.weaponList = ['pistol', 'rifle', 'smg', 'shotgun', 'sniper'].filter(k => WEAPONS[k]);
     this.weaponKey = WEAPONS[rules.weapon] ? rules.weapon : 'pistol';
     this.weapon = WEAPONS[this.weaponKey];
-    if (this.el && this.el.weap) this.el.weap.textContent = this.weapon.name;
+    if (this.el && this.el.weap) this.el.weap.textContent = 'السلاح: ' + this.weapon.name;
     this.state.ammo = this.weapon.ammo;
     this.waveTotal = rules.waves ? Math.max(2, Math.min(10, Math.round(rules.waves))) : 0;
     this.wave = 1;
@@ -897,7 +923,7 @@ export class GameRuntime {
       <div class="g-center"></div>
       <div class="g-touch">
         <div class="g-stick"><i></i></div>
-        <div class="g-btns"><button class="g-weap" type="button">مسدس</button><button class="g-fire" type="button">🔫</button><button class="g-reload" type="button">↻</button></div>
+        <div class="g-btns"><button class="g-weap" type="button">مسدس</button><button class="g-fire" type="button" aria-label="اضرب"><svg viewBox="0 0 32 22" width="34" height="24" aria-hidden="true"><path d="M2 5h20v5h4v4h-9l-2 6h-5l1.6-6H8v3H3z" fill="currentColor"/><circle cx="24.5" cy="7.5" r="1.6" fill="#f3d97a"/></svg></button><button class="g-reload" type="button">↻</button></div>
       </div>`;
     this.host.appendChild(hud);
     this.hud = hud;
@@ -921,7 +947,7 @@ export class GameRuntime {
       pause: hud.querySelector('.g-pause'),
       fs: hud.querySelector('.g-fs')
     };
-    if (this.el.weap && this.weapon) this.el.weap.textContent = this.weapon.name;
+    if (this.el.weap && this.weapon) this.el.weap.textContent = 'السلاح: ' + this.weapon.name;
     if (this.el.perf && /[?&]fps/.test(location.search)) this.el.perf.hidden = false;
     // ٣ دوسات على زاوية الهود بتظهر العدّاد
     const topEl = hud.querySelector('.g-top');
