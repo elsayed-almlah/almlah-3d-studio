@@ -874,12 +874,12 @@ export class GameRuntime {
   }
 
   // هل فيه حاجز بين نقطتين؟ (خط نظر العدو)
-  losBlocked(ax, az, bx, bz) {
+  losBlocked(ax, az, bx, bz, fat) {
     const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
     if (len2 < .01) return false;
     for (const o of this.props || []) {
       if (!o.userData.blocks) continue;
-      const r = this.propRadius(o) * .85;
+      const r = this.propRadius(o) * (fat == null ? .85 : fat);
       const t = ((o.position.x - ax) * dx + (o.position.z - az) * dz) / len2;
       if (t < .08 || t > .96) continue;
       const px = ax + dx * t, pz = az + dz * t;
@@ -897,7 +897,7 @@ export class GameRuntime {
     for (let i = 0; i < N.length; i++) {
       for (let j = i + 1; j < N.length; j++) {
         const d = Math.hypot(N[i].x - N[j].x, N[i].z - N[j].z);
-        if (d <= 10 && !this.losBlocked(N[i].x, N[i].z, N[j].x, N[j].z)) { adj[i].push(j); adj[j].push(i); }
+        if (d <= 10 && !this.losBlocked(N[i].x, N[i].z, N[j].x, N[j].z, .35)) { adj[i].push(j); adj[j].push(i); }
       }
     }
     this.nav = { N, adj };
