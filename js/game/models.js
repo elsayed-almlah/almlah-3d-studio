@@ -16,6 +16,93 @@ const mesh = (geo, material, x = 0, y = 0, z = 0) => {
 const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const C = (rt, rb, h, s = 14) => new THREE.CylinderGeometry(rt, rb, h, s);
 
+
+// ---------- خامات مولّدة بالكود (خشب/معدن/أسمنت) بتفاصيل واقعية ----------
+const texCache = new Map();
+function canvasTex(key, w, h, draw, repeat = [1, 1]) {
+  if (texCache.has(key)) return texCache.get(key);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  draw(x, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat[0], repeat[1]);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  texCache.set(key, t);
+  return t;
+}
+const noise = (x, w, h, n, alpha, dark) => {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * alpha;
+    x.fillStyle = dark ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`;
+    x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 1 + Math.random() * 3);
+  }
+};
+export function woodTex() {
+  return canvasTex('wood', 256, 256, (x, w, h) => {
+    x.fillStyle = '#8a5a2b'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5; i++) {
+      const px = (i / 5) * w;
+      x.fillStyle = i % 2 ? '#7d5024' : '#8f6030';
+      x.fillRect(px, 0, w / 5 - 2, h);
+      x.fillStyle = 'rgba(60,35,12,.55)';
+      x.fillRect(px + w / 5 - 2, 0, 2, h);
+    }
+    for (let i = 0; i < 90; i++) {
+      x.strokeStyle = `rgba(${60 + Math.random() * 40},${35 + Math.random() * 25},15,${.06 + Math.random() * .16})`;
+      x.lineWidth = .6 + Math.random() * 1.4;
+      const y0 = Math.random() * h;
+      x.beginPath(); x.moveTo(0, y0);
+      for (let k = 0; k <= w; k += 16) x.lineTo(k, y0 + Math.sin(k * .05 + i) * 2.5);
+      x.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const kx = Math.random() * w, ky = Math.random() * h;
+      x.fillStyle = 'rgba(55,32,12,.6)';
+      x.beginPath(); x.ellipse(kx, ky, 5, 3, 0, 0, 7); x.fill();
+    }
+    noise(x, w, h, 900, .05, true);
+  });
+}
+export function rustTex() {
+  return canvasTex('rust', 256, 256, (x, w, h) => {
+    x.fillStyle = '#8f2f22'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 60; i++) {
+      const g = x.createRadialGradient(Math.random() * w, Math.random() * h, 1, Math.random() * w, Math.random() * h, 20 + Math.random() * 40);
+      g.addColorStop(0, 'rgba(120,60,25,.5)'); g.addColorStop(1, 'rgba(120,60,25,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    }
+    noise(x, w, h, 1600, .07, true);
+    noise(x, w, h, 500, .05, false);
+  });
+}
+export function concreteTex() {
+  return canvasTex('concrete', 256, 256, (x, w, h) => {
+    x.fillStyle = '#9c968a'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2000; i++) {
+      x.fillStyle = `rgba(${120 + Math.random() * 60},${115 + Math.random() * 55},${105 + Math.random() * 50},.35)`;
+      x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+    x.strokeStyle = 'rgba(70,66,58,.45)'; x.lineWidth = 2;
+    for (let r = 0; r < 4; r++) {
+      const y = (r / 4) * h;
+      x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke();
+      const off = r % 2 ? w / 4 : 0;
+      for (let cxp = 0; cxp <= w; cxp += w / 2) {
+        x.beginPath(); x.moveTo(cxp + off, y); x.lineTo(cxp + off, y + h / 4); x.stroke();
+      }
+    }
+    noise(x, w, h, 800, .05, true);
+  });
+}
+const matTex = (key, texFn, opts = {}) => {
+  const k = 'tx:' + key;
+  if (!cache.has(k)) cache.set(k, new THREE.MeshStandardMaterial({ map: texFn(), roughness: .92, metalness: .04, ...opts }));
+  return cache.get(k);
+};
+
 export const PROP_NAMES = {
   box: 'صندوق', crate: 'صندوق خشب', wall: 'حائط', pillar: 'عمود', barrel: 'برميل',
   tree: 'شجرة', rock: 'صخرة', car: 'عربية', lamp: 'عمود نور', grave: 'شاهد قبر'
@@ -26,27 +113,40 @@ export function buildProp(type) {
   g.userData.propType = type;
   switch (type) {
     case 'crate': {
-      const body = mesh(B(1.2, 1.2, 1.2), mat('#8a5a2b', { roughness: .95 }), 0, .6, 0);
-      g.add(body);
-      const edge = mat('#5d3a17', { roughness: .95 });
-      for (const [x, z] of [[-.55, -.55], [.55, -.55], [-.55, .55], [.55, .55]])
-        g.add(mesh(B(.12, 1.22, .12), edge, x, .6, z));
+      g.add(mesh(B(1.2, 1.2, 1.2), matTex('wood', woodTex, { roughness: .88 }), 0, .6, 0));
+      const edge = mat('#4a2f13', { roughness: .9 });
+      for (const [x, z] of [[-.56, -.56], [.56, -.56], [-.56, .56], [.56, .56]])
+        g.add(mesh(B(.1, 1.24, .1), edge, x, .6, z));
+      // شرايط معدنية أفقية
+      for (const y of [.18, 1.02]) {
+        g.add(mesh(B(1.26, .07, 1.26), mat('#3a3a3a', { metalness: .7, roughness: .5 }), 0, y, 0));
+      }
+      // لوح مكتوب عليه
+      const label = mat('#c9b98a', { roughness: .9 });
+      g.add(mesh(B(.42, .3, .02), label, 0, .62, .61));
       break;
     }
     case 'wall': {
-      g.add(mesh(B(4, 2.6, .35), mat('#9c968a', { roughness: .95 }), 0, 1.3, 0));
-      g.add(mesh(B(4.2, .18, .45), mat('#7d786d'), 0, 2.65, 0));
+      const cw = matTex('concrete', concreteTex, { roughness: .95 });
+      g.add(mesh(B(4, 2.6, .35), cw, 0, 1.3, 0));
+      g.add(mesh(B(4.2, .18, .45), mat('#7d786d', { roughness: .95 }), 0, 2.65, 0));
+      // فواصل صبّ
+      for (const y of [.9, 1.8]) g.add(mesh(B(4.02, .05, .37), mat('#6f6a60'), 0, y, 0));
       break;
     }
     case 'pillar': {
-      g.add(mesh(C(.34, .42, 4, 12), mat('#b3ada0', { roughness: .9 }), 0, 2, 0));
-      g.add(mesh(B(1, .2, 1), mat('#8e887c'), 0, .1, 0));
+      g.add(mesh(C(.34, .42, 4, 18), matTex('concrete', concreteTex, { roughness: .9 }), 0, 2, 0));
+      g.add(mesh(B(1, .2, 1), mat('#8e887c', { roughness: .95 }), 0, .1, 0));
+      g.add(mesh(B(.9, .16, .9), mat('#8e887c', { roughness: .95 }), 0, 3.95, 0));
       break;
     }
     case 'barrel': {
-      g.add(mesh(C(.5, .5, 1.1, 16), mat('#8f2f22', { roughness: .7, metalness: .3 }), 0, .55, 0));
-      g.add(mesh(C(.52, .52, .1, 16), mat('#3b3b3b', { metalness: .6 }), 0, .95, 0));
-      g.add(mesh(C(.52, .52, .1, 16), mat('#3b3b3b', { metalness: .6 }), 0, .18, 0));
+      g.add(mesh(C(.5, .5, 1.1, 20), matTex('rust', rustTex, { roughness: .72, metalness: .35 }), 0, .55, 0));
+      const band = mat('#33322f', { metalness: .7, roughness: .45 });
+      g.add(mesh(C(.53, .53, .09, 20), band, 0, .95, 0));
+      g.add(mesh(C(.53, .53, .09, 20), band, 0, .18, 0));
+      g.add(mesh(C(.52, .52, .07, 20), band, 0, .56, 0));
+      g.add(mesh(C(.42, .42, .03, 20), mat('#2a2926', { metalness: .5, roughness: .6 }), 0, 1.1, 0));
       break;
     }
     case 'tree': {
