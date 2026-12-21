@@ -327,14 +327,17 @@ export class GameRuntime {
       // سلاح في إيد الشخصية
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
       gun.scale.setScalar(1.45);
-      const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorig:RightHandIndex1');
+      const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand') || body.getObjectByName('RightHand') || body.getObjectByName('mixamorigRightHandIndex1');
       if (hand) {
-        gun.position.set(0, .04, .09);
+        gun.position.set(0, .06, .12);
         gun.rotation.set(Math.PI / 2, 0, 0);
         hand.add(gun);
+        this.gunInHand = true;
       } else {
-        gun.position.set(.28, 1.12, .32);
+        gun.position.set(.34, 1.25, .45);
+        gun.rotation.set(0, 0, 0);
         player.add(gun);
+        this.gunInHand = false;
       }
       this.gunMesh = gun;
     } else {
