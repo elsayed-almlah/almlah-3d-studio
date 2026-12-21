@@ -804,7 +804,17 @@ export class GameRuntime {
       if (nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 7)) continue;
       nodes.push(n);
     }
-    if (nodes.length < 3) return;
+    if (nodes.length < 3) {
+      // لو المسارات مش كفاية، خُد نقط من الشبكة قريبة من اللاعب
+      for (const n of this.nav.N) {
+        if (nodes.length >= 3) break;
+        const d = Math.hypot(n.x - p.x, n.z - p.z);
+        if (d < 6 || d > 24) continue;
+        if (nodes.some(o => Math.hypot(o.x - n.x, o.z - n.z) < 6)) continue;
+        nodes.push(n);
+      }
+    }
+    if (!nodes.length) return;
     const chosen = [];
     const n = Math.min(3, pool.length);
     for (let i = 0; i < n; i++) {
