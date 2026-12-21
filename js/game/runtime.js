@@ -376,6 +376,11 @@ export class GameRuntime {
   async spawnEnemy(def) {
     const t = ENEMY_TYPES[def.type] || ENEMY_TYPES.soldier;
     const scale = def.scale || 1;
+    // تحميل التنين الحقيقي عند الحاجة فقط (مش في كل لعبة)
+    if ((t.model === 'dragon' || t.model === 'monster') && !this.dragonModel && !this.dragonTried) {
+      this.dragonTried = true;
+      try { this.dragonModel = await loadDragon(); } catch (e) { this.dragonModel = null; }
+    }
     let root;
     if (t.model === 'soldier' && this.soldier) {
       root = skeletonClone(this.soldier.scene);
