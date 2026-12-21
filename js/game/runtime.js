@@ -462,7 +462,7 @@ export class GameRuntime {
 
     // قالب أعداء واقعي (HumanForge) بلبس عسكري غامق
     try {
-      this.enemyHF = await makeHF('m2', { garment: '#2b3327' });
+      this.enemyHF = null; // مؤقتًا (نفس سبب اللاعب)
       const b = this.enemyHF.obj;
       const bb = new THREE.Box3().setFromObject(b);
       this.enemyHFHeight = Math.max(.1, bb.max.y - bb.min.y);
@@ -473,8 +473,7 @@ export class GameRuntime {
       try { this.creatureModel = await loadCreature(); } catch (e) { this.creatureModel = null; }
     }
     // اللاعب: إنسان واقعي من مكتبة الورشة (HumanForge) — وسيلة احتياطية الجندي القديم
-    let hfPlayer = null;
-    try { hfPlayer = await makeHF((cfg.player && cfg.player.model) || 'm1'); } catch (e) { hfPlayer = null; }
+    let hfPlayer = null; // مؤقتًا: مجسمات HumanForge أنيميشنها مش بيتربط في المحرك
 
     if (hfPlayer) {
       const body = hfPlayer.obj;
@@ -526,10 +525,10 @@ export class GameRuntime {
         if (!o.isMesh || !o.material) return;
         const shade = m => {
           const c = m.clone();
-          if (c.color) c.color = (pv++ % 2) ? outfitDark.clone() : outfitBase.clone();
-          c.roughness = .95;
-          c.metalness = .03;
-          if (c.emissive) c.emissive = new THREE.Color('#000000');
+          // نحافظ على تكستشرات المجسم الأصلي ونعمل تدرّج لوني خفيف بس
+          if (c.color) { c.color = c.color.clone().multiplyScalar(.86).lerp(outfitBase, .22); }
+          c.roughness = .88;
+          c.metalness = .12;
           return c;
         };
         o.material = Array.isArray(o.material) ? o.material.map(shade) : shade(o.material);
@@ -712,13 +711,10 @@ export class GameRuntime {
           if (t.tint) {
             o.material = o.material.clone();
             const base = new THREE.Color(t.tint);
-            o.material.color = base.clone().lerp(new THREE.Color('#ffffff'), .07);
-            o.material.roughness = .93;
-            o.material.metalness = .03;
-            if (o.material.emissive) {
-              o.material.emissive = base.clone();
-              o.material.emissiveIntensity = .06;
-            }
+            // نحافظ على تكستشر الجندي ونلوّنه بلون عسكري خفيف عشان يبان نوعه
+            if (o.material.color) o.material.color = o.material.color.clone().lerp(base, .45);
+            o.material.roughness = .9;
+            o.material.metalness = .1;
           }
         }
       });
