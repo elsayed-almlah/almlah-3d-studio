@@ -31,7 +31,10 @@ async function buildGameLink(cfg) {
     b64 = btoa(unescape(encodeURIComponent(json)));
   }
   const enc = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return location.pathname.replace(/[^/]*$/, '') + 'index.html?g=' + enc;
+  // اللينك دايمًا على النسخة الثابتة في جذر الموقع (مش مجلد نسخة مرقّمة)
+  const dir = location.pathname.replace(/[^/]*$/, '');
+  const root = dir.replace(/v\d+\/$/, '');
+  return location.origin + root + 'index.html?g=' + enc;
 }
 
 const GROUNDS = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' };
