@@ -39,7 +39,7 @@ const LIGHTS = {
   day: { sky: '#9ec5e8', fog: '#9ec5e8', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
   dusk: { sky: '#3b2a44', fog: '#3b2a44', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
   golden: { sky: '#8a7392', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
-  alley: { sky: '#0a1220', fog: '#0b1524', hemi: .38, sun: .5, sunColor: '#a9c0e4' },
+  alley: { sky: '#0a1220', fog: '#0b1524', hemi: .5, sun: .65, sunColor: '#a9c0e4' },
   night: { sky: '#05060c', fog: '#070a14', hemi: .22, sun: .35, sunColor: '#8fb3ff' }
 };
 
@@ -251,7 +251,7 @@ export class GameRuntime {
       else obj.scale.setScalar(p.scale || 1);
       if (obj.userData.lamp && (this.lampCount || 0) < 5) {
         this.lampCount = (this.lampCount || 0) + 1;
-        const pl = new THREE.PointLight('#ffcf82', 2.4, 14, 2);
+        const pl = new THREE.PointLight('#ffcf82', 3.2, 16, 2);
         pl.position.set(0, 2.8, 1.1);
         obj.add(pl);
       }

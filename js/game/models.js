@@ -160,12 +160,12 @@ export function streetTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const x = c.getContext('2d');
-  x.fillStyle = '#4c4d4f'; x.fillRect(0, 0, 512, 512);
+  x.fillStyle = '#63656a'; x.fillRect(0, 0, 512, 512);
   // بلاط مكسور
   const cell = 64;
   for (let gy = 0; gy < 512; gy += cell) {
     for (let gx = 0; gx < 512; gx += cell) {
-      const g = 62 + Math.random() * 26;
+      const g = 92 + Math.random() * 34;
       x.fillStyle = `rgb(${g},${g + 1},${g + 3})`;
       x.fillRect(gx + 1, gy + 1, cell - 2, cell - 2);
       if (Math.random() < .18) { x.strokeStyle = 'rgba(25,25,28,.7)'; x.lineWidth = 2; x.beginPath(); x.moveTo(gx + 8, gy + 8); x.lineTo(gx + cell - 10, gy + cell - 12); x.stroke(); }
@@ -183,7 +183,7 @@ export function streetTex() {
   for (let i = 0; i < 9; i++) {
     const px = Math.random() * 512, py = Math.random() * 512, r = 18 + Math.random() * 34;
     const gr = x.createRadialGradient(px, py, 2, px, py, r);
-    gr.addColorStop(0, 'rgba(120,140,160,.55)');
+    gr.addColorStop(0, 'rgba(175,205,235,.75)');
     gr.addColorStop(.7, 'rgba(60,72,86,.35)');
     gr.addColorStop(1, 'rgba(40,44,50,0)');
     x.fillStyle = gr; x.beginPath(); x.ellipse(px, py, r, r * .6, Math.random(), 0, 7); x.fill();
@@ -294,6 +294,7 @@ export function buildProp(type) {
     }
     case 'alleyLamp': {
       const metal = mat('#2c2e30', { metalness: .7, roughness: .45 });
+      g.add(mesh(B(.34, .42, .06), metal, 0, 3.0, .02));
       g.add(mesh(B(.12, .12, .5), metal, 0, 3.1, .25));
       g.add(mesh(C(.26, .16, .3, 12), metal, 0, 2.95, .5));
       const bulb = new THREE.MeshStandardMaterial({ color: '#fff0c0', emissive: '#ffcf70', emissiveIntensity: 2.2 });
