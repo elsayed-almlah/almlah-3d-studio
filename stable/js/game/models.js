@@ -390,6 +390,41 @@ export function buildProp(type) {
       g.add(mesh(new THREE.ConeGeometry(.85, 1.5, 10), leaf, 0, 5.1, 0));
       break;
     }
+    case 'ruinColumn': {
+      const st = matTex('concrete', concreteTex, { roughness: .97 });
+      const dark = mat('#6b665c', { roughness: 1 });
+      g.add(mesh(B(1.1, .3, 1.1), dark, 0, .15, 0));
+      g.add(mesh(C(.34, .40, 2.6, 12), st, 0, 1.6, 0));
+      // راس مكسور
+      g.add(mesh(B(.62, .28, .62), st, .04, 3.02, 0));
+      g.add(mesh(B(.34, .22, .5), st, -.08, 3.2, .06));
+      g.add(mesh(B(.3, .18, .26), st, .12, 3.35, -.08));
+      // شقوق
+      g.add(mesh(B(.05, 1.1, .05), mat('#3b382f', { roughness: 1 }), .3, 1.5, .18));
+      break;
+    }
+    case 'ruinArch': {
+      const st = matTex('concrete', concreteTex, { roughness: .97 });
+      g.add(mesh(C(.4, .46, 3.4, 12), st, -1.5, 1.7, 0));
+      g.add(mesh(C(.4, .46, 2.4, 12), st, 1.5, 1.2, 0));
+      g.add(mesh(B(.9, .3, .9), st, -1.5, .15, 0));
+      g.add(mesh(B(.9, .3, .9), st, 1.5, .15, 0));
+      g.add(mesh(B(3.9, .45, .8), st, 0, 3.6, 0));
+      g.add(mesh(B(1.1, .3, .8), st, 1.1, 3.95, .1));
+      break;
+    }
+    case 'ruinSteps': {
+      const st = matTex('concrete', concreteTex, { roughness: .98 });
+      g.add(mesh(B(7, .5, 5), st, 0, .25, 0));
+      g.add(mesh(B(5.6, .5, 3.8), st, 0, .75, 0));
+      g.add(mesh(B(4.2, .5, 2.6), st, 0, 1.25, 0));
+      g.add(mesh(B(2.8, .9, 1.4), st, 0, 1.95, 0));
+      // حجر مايل ومكسور
+      const blk = mat('#7d776a', { roughness: 1 });
+      const b1 = mesh(B(.9, .7, .9), blk, 2.6, .55, 2.6); b1.rotation.z = .5; g.add(b1);
+      const b2 = mesh(B(1.2, .5, .8), blk, -2.9, .4, 2.2); b2.rotation.y = .6; g.add(b2);
+      break;
+    }
     case 'rock': {
       const geo = new THREE.IcosahedronGeometry(.9, 0);
       const p = geo.attributes.position;

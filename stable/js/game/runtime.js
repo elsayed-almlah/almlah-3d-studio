@@ -58,12 +58,18 @@ function groundTexture(kind) {
   g.fillStyle = base; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 3200; i++) {
     const x = Math.random() * 256, y = Math.random() * 256, r = Math.random() * 2.2 + .35;
-    g.globalAlpha = Math.random() * .16;
+    g.globalAlpha = Math.random() * .30;
     g.fillStyle = Math.random() > .5 ? '#ffffff' : '#000000';
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
   // خطوط/شقوق خفيفة
-  g.globalAlpha = .1; g.strokeStyle = '#000'; g.lineWidth = 1;
+  // بقع أغمق/أفتح كبيرة
+  for (let i = 0; i < 40; i++) {
+    g.globalAlpha = .07 + Math.random() * .07;
+    g.fillStyle = Math.random() > .5 ? '#ffffff' : '#000000';
+    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 26, 0, 7); g.fill();
+  }
+  g.globalAlpha = .16; g.strokeStyle = '#000'; g.lineWidth = 1.4;
   for (let i = 0; i < 26; i++) {
     g.beginPath();
     let x = Math.random() * 256, y = Math.random() * 256;
@@ -274,7 +280,7 @@ export class GameRuntime {
     const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0 });
     {
       const tx = gInfo.tex ? streetTex() : groundTexture(env.ground);
-      tx.repeat.set(size * (gInfo.tex ? 2 : 3), size * (gInfo.tex ? 2 : 3));
+      tx.repeat.set(size * (gInfo.tex ? 2 : 1.4), size * (gInfo.tex ? 2 : 1.4));
       gMat.map = tx;
     }
     const ground = new THREE.Mesh(
@@ -288,26 +294,50 @@ export class GameRuntime {
     grid.position.y = .01;
     scene.add(grid);
 
-    // أفق متكسر: تلال/جبال بعيدة أو مبانٍ، مغرّقة في الضباب فمفيش خط مستقيم
+    // أفق متكسر: ٣ طبقات جبال/مبانٍ بخط قمة غير منتظم، كل طبقة أفتح وأغبش من اللي قدامها
     {
-      const horizon = new THREE.Group();
-      const hzBase = new THREE.Color(L.horizon || L.sky).lerp(new THREE.Color(L.fog), .55).multiplyScalar(.8);
-      const hillMat = new THREE.MeshBasicMaterial({ color: hzBase, fog: true });
       const isCity = (env.ground === 'street') || env.light === 'alley';
-      const n = isCity ? 34 : 30;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + (Math.random() - .5) * .12;
-        const r = size * (1.02 + Math.random() * .28);
-        const h = isCity ? rnd(size * .18, size * .55) : rnd(size * .12, size * .34);
-        const w = rnd(size * .16, size * .38);
-        let m;
-        if (isCity) m = new THREE.Mesh(new THREE.BoxGeometry(w * .9, h, w * .9), hillMat);
-        else m = new THREE.Mesh(new THREE.ConeGeometry(w, h, 5 + Math.floor(Math.random() * 3)), hillMat);
-        m.position.set(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r);
-        m.rotation.y = Math.random() * Math.PI;
-        horizon.add(m);
-      }
-      scene.add(horizon);
+      const fogC = new THREE.Color(L.fog);
+      const layers = [
+        { r: size * .92, base: size * .06, amp: size * .20, dark: .55, segs: 120 },
+        { r: size * 1.18, base: size * .10, amp: size * .30, dark: .30, segs: 110 },
+        { r: size * 1.45, base: size * .14, amp: size * .42, dark: .12, segs: 100 }
+      ];
+      layers.forEach((ly, li) => {
+        const hs = [];
+        for (let i = 0; i < ly.segs; i++) {
+          const a = (i / ly.segs) * Math.PI * 2;
+          let h;
+          if (isCity) {
+            const q = Math.sin(a * 9.3 + li * 2.1) * .5 + Math.sin(a * 4.7 + li) * .5 + Math.sin(a * 17.1) * .25;
+            h = ly.base + ly.amp * (.35 + .65 * Math.max(0, q));
+          } else {
+            h = ly.base + ly.amp * (.30 + .34 * Math.sin(a * 2.7 + li * 1.9)
+              + .26 * Math.sin(a * 6.3 + li * 1.1)
+              + .16 * Math.sin(a * 11.7 + li * 2.3)
+              + .09 * Math.sin(a * 23.1 + li));
+            h = Math.max(ly.base * .5, h);
+          }
+          hs.push(h);
+        }
+        const pos = [];
+        for (let i = 0; i < ly.segs; i++) {
+          const a0 = (i / ly.segs) * Math.PI * 2, a1 = ((i + 1) / ly.segs) * Math.PI * 2;
+          const x0 = Math.cos(a0) * ly.r, z0 = Math.sin(a0) * ly.r;
+          const x1 = Math.cos(a1) * ly.r, z1 = Math.sin(a1) * ly.r;
+          const y0 = hs[i], y1 = hs[(i + 1) % ly.segs];
+          pos.push(x0, -6, z0, x1, -6, z1, x1, y1, z1);
+          pos.push(x0, -6, z0, x1, y1, z1, x0, y0, z0);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.computeVertexNormals();
+        const col = fogC.clone().multiplyScalar(1 - ly.dark * .55).lerp(new THREE.Color(L.horizon || L.sky), .18);
+        const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, fog: true });
+        const m = new THREE.Mesh(g, mat);
+        m.renderOrder = -1 - li;
+        scene.add(m);
+      });
     }
 
     // حصى وصخور صغيرة على الأرض عشان الأرض مش لون واحد

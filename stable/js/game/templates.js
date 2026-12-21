@@ -145,22 +145,27 @@ export const TEMPLATES = {
   },
   mythic: {
     name: 'أسطوري — وحوش خارقة',
-    env: { ground: 'sand', light: 'dusk', fog: .35, size: 90 },
+    env: { ground: 'sand', light: 'dusk', fog: .3, size: 90 },
     props: [
-      { type: 'pillar', pos: [-10, -4], rot: 0, scale: 1.3 },
-      { type: 'pillar', pos: [10, -4], rot: 0, scale: 1.3 },
+      { type: 'ruinSteps', pos: [0, -26], rot: 0, scale: 1.6 },
+      { type: 'ruinArch', pos: [-11, -12], rot: 25, scale: 1.3 },
+      { type: 'ruinArch', pos: [11, -12], rot: -25, scale: 1.3 },
+      { type: 'ruinColumn', pos: [-7, -2], rot: 0, scale: 1.1 },
+      { type: 'ruinColumn', pos: [7, -2], rot: 0, scale: 1.1 },
+      { type: 'ruinColumn', pos: [-15, 6], rot: 0, scale: .9 },
+      { type: 'ruinColumn', pos: [15, 6], rot: 0, scale: .9 },
+      { type: 'ruinSteps', pos: [-20, 2], rot: 60, scale: .9 },
       { type: 'rock', pos: [-18, 8], rot: 0, scale: 1.6 },
       { type: 'rock', pos: [18, 8], rot: 0, scale: 1.4 },
-      { type: 'rock', pos: [-28, -4], rot: 0, scale: 2 },
       { type: 'rock', pos: [26, -10], rot: 0, scale: 1.8 },
       { type: 'rock', pos: [-4.5, 21], rot: 0, scale: .9 },
       { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 }
     ],
     enemies: [
-      { type: 'dragon', pos: [0, -26], scale: 1.2 },
-      { type: 'monster', pos: [-16, -14], scale: 1.1 },
-      { type: 'monster', pos: [16, -14], scale: 1.1 },
-      { type: 'ghost', pos: [-6, -20] }, { type: 'ghost', pos: [6, -20] }
+      { type: 'dragon', pos: [0, -17], scale: 1.35 },
+      { type: 'monster', pos: [-12, -6], scale: 1.1 },
+      { type: 'monster', pos: [12, -6], scale: 1.1 },
+      { type: 'ghost', pos: [-6, -13] }, { type: 'ghost', pos: [6, -13] }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
     rules: { objective: 'kill_all', time: 260, health: 150, weapon: 'rifle', speed: 6, waves: 3 }
