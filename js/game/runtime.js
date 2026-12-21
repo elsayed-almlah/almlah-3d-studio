@@ -416,7 +416,7 @@ export class GameRuntime {
       });
       const box = new THREE.Box3().setFromObject(body);
       const sz = box.getSize(new THREE.Vector3());
-      const target = (t.model === 'dragon' ? 3.4 : 2.6) * scale;
+      const target = (t.model === 'dragon' ? 2.9 : 2.3) * scale;
       const k = target / Math.max(sz.x, sz.y, sz.z);
       body.scale.setScalar(k);
       const box2 = new THREE.Box3().setFromObject(body);
@@ -438,7 +438,7 @@ export class GameRuntime {
       radius: t.radius || .55, dead: false, cool: rnd(.3, 1.2), wind: 0, aggro: false,
       proj: t.proj || null, projDmg: t.projDmg || 6, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null,
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
-      mixer: null, acts: {}, floating: t.model === 'ghost' || t.model === 'dragon'
+      mixer: null, acts: {}, floating: t.model === 'ghost'
     };
     if (root.userData.creatureBody && this.creatureModel && this.creatureModel.animations) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.creatureBody);
