@@ -194,7 +194,8 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [-6, 6] },
       { type: 'soldier', pos: [-14, -6] }, { type: 'soldier', pos: [14, -6] }
     ],
-    player: { pos: [0, 24], outfit: '#7b7a52' },
+    // نقطة البداية بعيدة عن السدّ الخلفي — الكاميرا كانت بتدخل جوه الحيطة
+    player: { pos: [0, 17], outfit: '#7b7a52' },
     rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 4, enemyDmgMul: 1.8 }
   },
   city: {
