@@ -415,7 +415,7 @@ export function buildProp(type) {
       const ramp = mesh(B(3.0, .28, 4.5), deck, 0, 1.1, -5.45);
       ramp.rotation.x = -Math.atan2(2.4, 4.0);
       g.add(ramp);
-      const rail = mat('#3d4248', { metalness: .3, roughness: .7 });
+      const rail = mat('#2f3338', { metalness: .08, roughness: .92 });
       for (const [px, pz, w, d] of [[0, 3.45, 7, .08], [3.45, 0, .08, 7], [-3.45, 0, .08, 7]]) {
         g.add(mesh(B(w, .07, d), rail, px, 3.35, pz));
         g.add(mesh(B(w, .06, d), rail, px, 2.85, pz));
@@ -470,22 +470,47 @@ export function buildProp(type) {
       break;
     }
     case 'skyline': {
-      // أفق مدينة: كتل مبانٍ بسيطة على الحواف — تقفل الخط المسطّح من غير تفاصيل
-      const b1 = mat('#4d5560', { roughness: 1 });
-      const b2 = mat('#414852', { roughness: 1 });
-      const win = new THREE.MeshBasicMaterial({ color: '#c9a35a', transparent: true, opacity: .16, fog: true });
+      // أفق مدينة: سيلويت متنوّع بلون الضباب — الأشكال هي اللي بتقرا مدينة
       const rr = (a, b) => a + Math.random() * (b - a);
+      const far = (k) => new THREE.MeshStandardMaterial({ color: new THREE.Color('#9aa1ab').lerp(new THREE.Color('#b9bec6'), k), roughness: 1, metalness: 0 });
+      const spire = new THREE.MeshStandardMaterial({ color: '#aeb4bd', roughness: 1 });
       for (let side = 0; side < 4; side++) {
         const a = side * Math.PI / 2;
         const dirx = Math.sin(a), dirz = Math.cos(a);
-        for (let i = 0; i < 6; i++) {
-          const off = -34 + i * 13 + rr(-2, 2);
-          const dist = 29 + rr(0, 7);
-          const w = 7 + rr(0, 6), d = 7 + rr(0, 6), h = 12 + rr(0, 18);
-          const px = dirx * dist + Math.cos(a) * off;
-          const pz = dirz * dist - Math.sin(a) * off;
-          g.add(mesh(B(w, h, d), i % 2 ? b1 : b2, px, h / 2, pz));
-          if (h > 13) g.add(mesh(B(w * .88, h * .45, .12), win, px, h * .62, pz + dirz * (d / 2 + .08)));
+        const cosA = Math.cos(a), sinA = Math.sin(a);
+        for (let i = 0; i < 7; i++) {
+          const off = -36 + i * 11 + rr(-2, 2);
+          const dist = 28 + rr(0, 9);
+          const px = dirx * dist + cosA * off;
+          const pz = dirz * dist - sinA * off;
+          const shade = far(Math.min(1, (dist - 26) / 12));
+          const kind = (i + side) % 5;
+          if (kind === 0) {
+            // برج طويل رفيع + قمة
+            const w = 5 + rr(0, 2), h = 24 + rr(0, 12);
+            g.add(mesh(B(w, h, w), shade, px, h / 2, pz));
+            g.add(mesh(new THREE.ConeGeometry(w * .5, 4, 4), spire, px, h + 2, pz));
+          } else if (kind === 1) {
+            // مبنى عريض قصير
+            const w = 16 + rr(0, 8), d = 10 + rr(0, 4), h = 9 + rr(0, 5);
+            g.add(mesh(B(w, h, d), shade, px, h / 2, pz));
+          } else if (kind === 2) {
+            // قبة
+            const w = 11 + rr(0, 4), h = 10 + rr(0, 4);
+            g.add(mesh(B(w, h, w), shade, px, h / 2, pz));
+            g.add(mesh(new THREE.SphereGeometry(w * .46, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), shade, px, h, pz));
+          } else if (kind === 3) {
+            // سطح مائل
+            const w = 12 + rr(0, 5), h = 12 + rr(0, 6);
+            g.add(mesh(B(w, h, w), shade, px, h / 2, pz));
+            const roof = mesh(B(w * 1.1, .6, w * 1.1), shade, px, h + 1.6, pz);
+            roof.rotation.x = .42; g.add(roof);
+          } else {
+            // مدرّج: كتلتين فوق بعض
+            const w = 13 + rr(0, 4), h = 8 + rr(0, 4);
+            g.add(mesh(B(w, h, w), shade, px, h / 2, pz));
+            g.add(mesh(B(w * .55, h * 1.3, w * .55), shade, px, h + h * .65, pz));
+          }
         }
       }
       break;
