@@ -26,7 +26,7 @@ const USE_GHOST_MODEL = false; // مجسم mage اتراجع: شكله مش إن
 
 export const WEAPONS = {
   pistol: { name: 'مسدس', dmg: 34, ammo: 12, rate: .32, reload: 1.1, spread: .004, auto: false, range: 90 },
-  rifle: { name: 'رشاش', dmg: 19, ammo: 30, rate: .12, reload: 1.6, spread: .006, auto: true, range: 110 },
+  rifle: { name: 'رشاش', dmg: 26, ammo: 30, rate: .12, reload: 1.6, spread: .006, auto: true, range: 110 },
   shotgun: { name: 'خرطوش', dmg: 16, ammo: 6, rate: .8, reload: 2.1, spread: .045, auto: false, range: 45, pellets: 7 },
   smg: { name: 'رشاش سريع', dmg: 12, ammo: 45, rate: .07, reload: 1.7, spread: .014, auto: true, range: 70 },
   sniper: { name: 'قناصة', dmg: 95, ammo: 5, rate: 1.05, reload: 2.6, spread: .0015, auto: false, range: 220 },
