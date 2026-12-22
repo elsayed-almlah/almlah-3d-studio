@@ -2633,9 +2633,12 @@ export class GameRuntime {
       this.scene.add(m);
       this.props.push(m);
     };
+    // المجموعات أقرب للنص (٣٨٪ من الحد) + حوائط قصيرة في النص نفسه
     const anchors = [
-      [b.minX * .52, b.minZ * .52], [b.maxX * .52, b.minZ * .52],
-      [b.minX * .52, b.maxZ * .52], [b.maxX * .52, b.maxZ * .52]
+      [b.minX * .38, b.minZ * .38], [b.maxX * .38, b.minZ * .38],
+      [b.minX * .38, b.maxZ * .38], [b.maxX * .38, b.maxZ * .38],
+      [cx + (b.maxX - b.minX) * .18, cz - (b.maxZ - b.minZ) * .12],
+      [cx - (b.maxX - b.minX) * .18, cz + (b.maxZ - b.minZ) * .12]
     ];
     for (const [ax, az] of anchors) {
       // مجموعة: حيطة طويلة + حيطة قصيرة متعامدة عليها بفرجة
