@@ -1119,6 +1119,18 @@ export class GameRuntime {
         o.material.emissive = new THREE.Color('#33383e');
         o.material.emissiveIntensity = 1.05;
         o.material.userData.baseEmissive = 1.05;
+        // البنطلون أغمق من القميص بدرجتين — الجسم يقرا لبس مش كتلة واحدة
+        if (!o.material.userData.legShade) {
+          o.material.userData.legShade = true;
+          o.material.onBeforeCompile = (sh) => {
+            sh.vertexShader = sh.vertexShader
+              .replace('#include <common>', '#include <common>\nvarying float vWY;')
+              .replace('#include <project_vertex>', 'vWY = (modelMatrix * vec4(transformed, 1.0)).y;\n#include <project_vertex>');
+            sh.fragmentShader = sh.fragmentShader
+              .replace('#include <common>', '#include <common>\nvarying float vWY;')
+              .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.52, 1.0, smoothstep(0.55, 0.92, vWY));');
+          };
+        }
       });
       // علامة حمرا عريضة على الصدر تتقري من ٧ متر + سلاح في الإيد
       let chestB = null, armB = null, upB = null;
@@ -1143,12 +1155,22 @@ export class GameRuntime {
       if (armB) {
         const sc = scale || 1;
         const gun = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: '#3c4147', roughness: .55, metalness: .4, emissive: '#14181c', emissiveIntensity: .8 });
-        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.10, .13, .55), mat);
-        barrel.position.z = .16;
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(.08, .16, .10), mat);
-        grip.position.set(0, -.10, .02);
-        gun.add(barrel, grip);
+        // بندقية مقروءة: ماسورة ٤٨ سم + مخزن + كتف + ناشئ، ولون فاتح على الجسم الغامق
+        const mat = new THREE.MeshStandardMaterial({ color: '#b3bac2', roughness: .45, metalness: .25, emissive: '#6a717a', emissiveIntensity: .9 });
+        const dark = new THREE.MeshStandardMaterial({ color: '#7d858d', roughness: .6, metalness: .2, emissive: '#3d434a', emissiveIntensity: .8 });
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.11, .15, .48), mat);
+        barrel.position.z = .22;
+        const barrel2 = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, .26), mat);
+        barrel2.position.z = .56;
+        const stock = new THREE.Mesh(new THREE.BoxGeometry(.10, .17, .28), dark);
+        stock.position.set(0, -.01, -.16);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(.08, .20, .10), dark);
+        grip.position.set(0, -.14, -.02);
+        const mag = new THREE.Mesh(new THREE.BoxGeometry(.07, .22, .13), mat);
+        mag.position.set(0, -.17, .10);
+        const sight = new THREE.Mesh(new THREE.BoxGeometry(.05, .07, .06), dark);
+        sight.position.set(0, .11, .10);
+        gun.add(barrel, barrel2, stock, grip, mag, sight);
         gun.traverse(o => { if (o.isMesh) o.layers.enable(1); });
         root.add(gun);
         root.userData.gun = gun;
