@@ -2092,6 +2092,12 @@ export class GameRuntime {
       const moving = len > .05;
       this.playPlayer(moving ? (k.has('shift') ? 'Run' : 'Walk') : 'Idle');
       this.playerMixer.update(dt * (moving ? 1 : 1));
+      // الإيد على السلاح: الكليب المسلّح في الريب ده مش بيرفع الإيد، فبنرفعها بإيدينا
+      if (this.gunInHand && this.playerBody) {
+        if (!this._armB) this._armB = { u: this.playerBody.getObjectByName('UpperArmR'), l: this.playerBody.getObjectByName('LowerArmR') };
+        const u = this._armB.u, l = this._armB.l;
+        if (u && l) { u.rotation.x -= .95; u.rotation.z -= .20; l.rotation.x -= 1.15; }
+      }
     }
 
     // الكاميرا — فوق الكتف وبعيدة: اللاعب في الربع التحتاني والنشان في الفاضي قدامه
