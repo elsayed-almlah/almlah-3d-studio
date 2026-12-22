@@ -3265,6 +3265,19 @@ export class GameRuntime {
           e.root.position.x = clamp(e.root.position.x, eb.minX, eb.maxX);
           e.root.position.z = clamp(e.root.position.z, eb.minZ, eb.maxZ);
         }
+        // كشف الزنق الحقيقي: نقيس الحركة كل ١.٥ ثانية، مش كل فريم (الاهتزاز بيخدع الفريم)
+        {
+          e.stuckCheck = (e.stuckCheck || 0) + dt;
+          if (e.stuckCheck > 1.5) {
+            const moved = Math.hypot(e.root.position.x - (e.chkX === undefined ? 1e9 : e.chkX), e.root.position.z - (e.chkZ === undefined ? 1e9 : e.chkZ));
+            if (moved < 1.2 && e.aggro && d > 6) {
+              const tdx = p.x - e.root.position.x, tdz = p.z - e.root.position.z, td = Math.hypot(tdx, tdz) || 1;
+              e.root.position.x += (tdx / td) * 3;
+              e.root.position.z += (tdz / td) * 3;
+            }
+            e.chkX = e.root.position.x; e.chkZ = e.root.position.z; e.stuckCheck = 0;
+          }
+        }
         e.lastMoved = Math.hypot(e.root.position.x - px0, e.root.position.z - pz0);
         // لو اتزنق تمامًا (مش بيتحرك ولا سنتيمتر) — يبطل المسار ويجرب الاتجاه المباشر
         if (e.lastMoved < .012 && e.aggro && d > keep * 1.1) {
