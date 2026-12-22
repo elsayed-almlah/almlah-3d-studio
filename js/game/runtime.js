@@ -641,6 +641,16 @@ export class GameRuntime {
       body.traverse(o => {
         if (!o.isMesh || !o.material) return;
         const shade = m => {
+          // الفيزور بيفضل مضيء — أقوى علامة بتخلي الشخصية تتقرأ كجندي مش كتلة
+          if (/visor/i.test(m.name || '')) {
+            const v = m.clone();
+            v.color = new THREE.Color('#0b2833');
+            v.emissive = new THREE.Color('#35d3ff');
+            v.emissiveIntensity = 1.7;
+            v.metalness = .25;
+            v.roughness = .3;
+            return v;
+          }
           const c = m.clone();
           // نحافظ على تكستشرات المجسم الأصلي ونعمل تدرّج لوني خفيف بس
           if (c.color) { c.color = c.color.clone().multiplyScalar(.86).lerp(outfitBase, .22); }
@@ -675,7 +685,7 @@ export class GameRuntime {
       if (hand) {
         // السلاح بيتعلّق بمجموعة اللاعب وبيتظبط كل فريم على مكان الإيد (عشان يفضل أفقي ومظبوط)
         this.gunHand = hand;
-        gun.scale.setScalar(.62);
+        gun.scale.setScalar(1.0);
         gun.rotation.set(0, Math.PI, 0);
         gun.position.set(.26, 1.05, .1);
         player.add(gun);
@@ -721,7 +731,7 @@ export class GameRuntime {
     scene.add(camera);
     this.camera = camera;
     this.yaw = 0; this.pitch = -.06;
-    this.camDist = 6.0;
+    this.camDist = 6.6;
 
     // أعداء
     const enemyDefs = cfg.enemies || [];
@@ -1689,10 +1699,14 @@ export class GameRuntime {
     }
 
     // الكاميرا — فوق الكتف وبعيدة: اللاعب في الربع التحتاني والنشان في الفاضي قدامه
-    const dist = this.camDist, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), sh = .3;
+    // كاميرا فوق الكتف: إزاحة جانبية بنسبة من عرض الشاشة عشان اللاعب يقع تحت-شمال
+    // والنشان يبقى في فراغ، على أي مقاس شاشة (موبايل طولي / أفقي / ديسكتوب)
+    const dist = this.camDist, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const hfTan = Math.tan((this.camera.fov * Math.PI / 180) * .5) * Math.max(.55, this.camera.aspect);
+    const sh = clamp(.42 * dist * hfTan, .34, 1.15);
     const camX = p.position.x + Math.sin(this.yaw) * dist * cp + rx * sh;
     const camZ = p.position.z + Math.cos(this.yaw) * dist * cp + rz * sh;
-    const camY = p.position.y + 2.6 + sp * dist;
+    const camY = p.position.y + 2.95 + sp * dist;
     const camTarget = new THREE.Vector3(camX, camY, camZ);
     try {
       if (this.props && this.props.length) {
