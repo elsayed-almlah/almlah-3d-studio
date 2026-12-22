@@ -2127,7 +2127,16 @@ export class GameRuntime {
     // جدول موجات خاص بالقالب لو موجود
     const ownTable = this.cfg && this.cfg.rules && this.cfg.rules.waveTable;
     if (ownTable) {
-      const base = ownTable[Math.min(w, Object.keys(ownTable).length)] || ownTable[Object.keys(ownTable).length];
+      const keys = Object.keys(ownTable).map(Number).sort((a, b) => a - b);
+      const lastW = keys[keys.length - 1];
+      let base = ownTable[Math.min(w, lastW)] || ownTable[lastW];
+      // الموجات اللي بعد آخر موجة في جدول القالب: تنويع من أنواع القالب نفسه
+      // بدل ما الموجة ٤ و٥ يبقوا نسخة مكررة من الموجة ٣
+      if (w > lastW) {
+        const uniq = [...new Set((this.waveBase || []).map(b => b.type))];
+        base = {};
+        uniq.forEach((t, i) => { base[t] = (i === 0 ? 2 : 1); });
+      }
       const out = [];
       for (const [type, n] of Object.entries(base)) for (let i = 0; i < n; i++) out.push(type);
       for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = out[i]; out[i] = out[j]; out[j] = t; }
