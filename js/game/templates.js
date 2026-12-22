@@ -300,7 +300,7 @@ export const TEMPLATES = {
       { type: 'coverLowStone', pos: [0, 6.5], rot: 12, scale: .9 },
       // حجرين قريبين من الكاميرا: المقدمة تبقى فيها حاجة تقرا المسافة
       { type: 'rock', pos: [-2.9, 17], rot: 8, scale: 1.2 },
-      { type: 'rock', pos: [3.6, 14.5], rot: -20, scale: 1.0 },
+      { type: 'rock', pos: [7.2, 16.5], rot: -20, scale: 1.0 },
       { type: 'rock', pos: [1.2, 19.5], rot: 30, scale: .8 }
     ],
     enemies: [
@@ -308,7 +308,7 @@ export const TEMPLATES = {
       { type: 'ghost', pos: [8, -12] },
       { type: 'monster', pos: [-13, -18], scale: 1.1 },
       // وحش واقف في كادر شاشة البداية — اللعبة اسمها وحوش، لازم الوحش يبان قبل ما تقرا
-      { type: 'monster', pos: [.5, 9], scale: 1.7 }
+      { type: 'monster', pos: [4.2, 10], scale: 1.7 }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
     rules: { objective: 'kill_all', time: 300, health: 420, weapon: 'rifle', speed: 6, waves: 3, enemyDmgMul: .9, enemyHpMul: 1.35, enemySpeedMul: .95, waveTable: { 1: { ghost: 2, monster: 1 }, 2: { ghost: 2, monster: 2 }, 3: { ghost: 2, monster: 1, dragon: 1 }, 4: { ghost: 3, monster: 2, dragon: 1 }, 5: { dragon: 1, monster: 2 } } }
