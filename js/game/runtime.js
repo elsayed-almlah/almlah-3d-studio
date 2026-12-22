@@ -468,11 +468,15 @@ export class GameRuntime {
     // أرضية
     const gInfo = GROUNDS[env.ground] || GROUNDS.sand;
     const size = env.size || 70;
-    // القوالب الليلية: الأرض كانت شبه سودة والأجسام منوّرة — حد أدنى للضوء على الأرض بس
-    const gEmis = env.light === 'day' ? 0 : .22;
+    // ضوء تعبئة للأرض بس (إضاءة ذاتية على مادة الأرض — مش بتلمس الشخصيات ولا الأجسام).
+    // الشمس بزاوية منخفضة مش بتلقط على أرض أفقية، فالأرض كانت رمادية في سما حمرا.
+    // اللون دافي مأخوذ من لون الأفق نفسه عشان لون الأرض يقرب من السما بدل ما يبقى رمادي.
+    const gEmis = env.light === 'day' ? 0 : 1;
+    const gEmisCol = env.light === 'day' ? new THREE.Color('#000000')
+      : new THREE.Color(skyHorC).multiplyScalar(.34).add(new THREE.Color(gInfo.color).multiplyScalar(.10));
     const gMat = new THREE.MeshStandardMaterial({
       color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0,
-      emissive: new THREE.Color(gInfo.color).multiplyScalar(gEmis)
+      emissive: gEmisCol
     });
     {
       const tx = gInfo.tex ? streetTex() : groundTexture(env.ground);
