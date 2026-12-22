@@ -1104,7 +1104,8 @@ export class GameRuntime {
     this.weapon = WEAPONS[this.weaponKey];
     if (this.el && this.el.weap) this.el.weap.textContent = 'السلاح: ' + this.weapon.name;
     this.state.ammo = this.weapon.ammo;
-    this.waveTotal = rules.waves ? Math.max(2, Math.min(10, Math.round(rules.waves))) : 0;
+    // لعبة كاملة محتاجة محتوى: ٣ موجات بتخلص في ثواني — أقل حاجة ٥ موجات
+    this.waveTotal = rules.waves ? Math.max(5, Math.min(10, Math.round(rules.waves))) : 0;
     this.wave = 1;
     this.waveBase = (cfg.enemies || []).map(e => ({ type: e.type }));
     this.state.health = rules.health || 100;
@@ -2155,9 +2156,12 @@ export class GameRuntime {
     this.spawnQueue = (this.spawnQueue || []).concat(defs);
     // علبتين صحة في أطراف الميدان مع كل موجة جديدة
     try {
-      const sz = (this.cfg.env && this.cfg.env.size) || 60;
-      const a1 = Math.random() * Math.PI * 2;
-      this.spawnHealthPack(Math.cos(a1) * sz * .5, Math.sin(a1) * sz * .5, 110);
+      // علبة صحة كل موجتين (١، ٣، ٥) مش كل موجة
+      if (this.wave % 2 === 1) {
+        const sz = (this.cfg.env && this.cfg.env.size) || 60;
+        const a1 = Math.random() * Math.PI * 2;
+        this.spawnHealthPack(Math.cos(a1) * sz * .5, Math.sin(a1) * sz * .5, 110);
+      }
     } catch (e) { }
     this.drainSpawnQueue();
     setTimeout(() => { if (this.el.center.textContent.indexOf('الموجة') === 0) this.el.center.textContent = ''; }, 2000);
