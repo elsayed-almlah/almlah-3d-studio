@@ -1112,13 +1112,13 @@ export class GameRuntime {
         // العدو لابس هدوم غامقة (مش جسم عريان): نضرب لون الجلد في غامق ونميله لزيتي/كحلي
         if (o.material.color) {
           o.material.color = o.material.color.clone().multiplyScalar(.62)
-            .lerp(tintE2 || new THREE.Color('#2b2e33'), .78);
+            .lerp(tintE2 || new THREE.Color('#1e2126'), .82);
         }
         o.material.roughness = .95;
         o.material.metalness = .04;
-        o.material.emissive = new THREE.Color('#43474d');
-        o.material.emissiveIntensity = 1.25;
-        o.material.userData.baseEmissive = 1.25;
+        o.material.emissive = new THREE.Color('#3a3f45');
+        o.material.emissiveIntensity = 1.15;
+        o.material.userData.baseEmissive = 1.15;
       });
       // خوذة غامقة وشريط أحمر على الراس عشان يبان «عدو» من بعيد
       let headB = null;
@@ -1173,6 +1173,7 @@ export class GameRuntime {
         root.add(gun);
         root.userData.gun = gun;
         root.userData.gunBone = armB;
+        root.userData.bodyRef = body0;
         root.userData.gunLen = .26 * sc;
       }
       root.userData.body = body0;
@@ -2343,7 +2344,11 @@ export class GameRuntime {
           const dirv = new THREE.Vector3(0, -1, 0).applyQuaternion(this._tmpQ).multiplyScalar(ud.gunLen);
           const handPos = this._tmpV.clone().add(dirv);
           ud.gun.position.copy(e.root.worldToLocal(handPos));
-          ud.gun.quaternion.copy(this._tmpQ2.clone().invert().multiply(this._tmpQ));
+          // السلاح بيتوجه مع اتجاه الجسم (مش مع عظمة الساعد) — الماسورة لقدام
+          const qBody = new THREE.Quaternion();
+          if (ud.bodyRef) ud.bodyRef.getWorldQuaternion(qBody); else qBody.identity();
+          const qTilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+          ud.gun.quaternion.copy(this._tmpQ2.clone().invert().multiply(qBody).multiply(qTilt));
         }
       } catch (err) {}
       if (e.dead) {
