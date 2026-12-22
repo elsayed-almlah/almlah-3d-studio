@@ -2692,7 +2692,7 @@ export class GameRuntime {
 
       // اللاعب فوق منصة والعدو تحت: يتجه لمدخل المنحدر بدل ما يلف تحت
       const pg = this.groundHeightAt(p.x, p.z);
-      if (pg > 1.2 && (e.gy || 0) < pg - 1.2 && !e.floating) {
+      if (pg > 1.2 && (e.gy || 0) < pg - .5 && !e.floating) {
         const rp = this.rampPoint(p.x, p.z);
         if (rp) {
           const dxr = rp.x - e.root.position.x, dzr = rp.z - e.root.position.z, dr = Math.hypot(dxr, dzr) || 1;
