@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture, streetTex, mistTex, buildWeaponMesh } from './models.js';
 import { assets } from './store.js';
 import { makeAsset } from '../engine/registry.js';
@@ -573,6 +574,8 @@ export class GameRuntime {
 
     // منصات اللاعب يقدر يطلعها (ارتفاع)
     this.walks = (this.props || []).filter(o => o.userData && o.userData.walk);
+    // دمج المجسمات الثابتة: مجسم واحد لكل خامة بدل مئات النداءات
+    try { this.mergeStaticProps(); } catch (e) { console.warn('merge skipped', e); }
 
     // بخار على الأرض
     if (env.mist) {
@@ -2340,6 +2343,43 @@ export class GameRuntime {
       }
     }
     return h;
+  }
+
+
+  // دمج كل مجسمات المشهد الثابتة في مجسم واحد لكل خامة.
+  // بنحسب بيانات التصادم والارتفاع الأول وبعدين نفكك المجسمات — المجموعات نفسها بتفضل
+  // موجودة في this.props فالتصادم وارتفاع الساتر وخط النظر بيفضلوا شغالين.
+  mergeStaticProps() {
+    const byMat = new Map();
+    // اللي ممكن يتكسر أو يتشال في اللعب (صناديق/براميل/أكياس) مبيتدمجش
+    const skip = new Set(['crate', 'barrel', 'sandbags', 'box']);
+    for (const p of this.props || []) {
+      try { this.propBox(p); this.propTopOf(p); this.propRadius(p); } catch (e) { }
+      if (skip.has(p.userData && p.userData.propType)) continue;
+      p.updateWorldMatrix(true, true);
+      const rm = [];
+      p.traverse(o => {
+        if (!o.isMesh || !o.geometry || o.isInstancedMesh || Array.isArray(o.material)) return;
+        const geo = o.geometry.clone();
+        geo.applyMatrix4(o.matrixWorld);
+        if (!byMat.has(o.material)) byMat.set(o.material, []);
+        byMat.get(o.material).push(geo);
+        rm.push(o);
+      });
+      for (const o of rm) { if (o.parent) o.parent.remove(o); }
+    }
+    let added = 0;
+    for (const [material, geos] of byMat) {
+      let merged = geos[0];
+      if (geos.length > 1) { try { merged = mergeGeometries(geos, false); } catch (e) { merged = null; } }
+      if (!merged) continue;
+      const mm = new THREE.Mesh(merged, material);
+      mm.castShadow = true; mm.receiveShadow = true;
+      mm.userData.noBlock = true;
+      this.scene.add(mm);
+      added++;
+    }
+    this._staticMerged = added;
   }
 
   propRadius(o) {
