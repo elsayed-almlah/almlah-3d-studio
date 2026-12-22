@@ -33,6 +33,48 @@ export const WEAPONS = {
   sword: { name: 'سيف', dmg: 70, ammo: 0, rate: .55, reload: 0, spread: 0, auto: true, range: 2.8, melee: true }
 };
 
+// جداول الموجات: في المحرك مش في اللينك.
+// اللينك القديم فيه نسخة متشفّرة من الجدول، فأي تعديل كان بيحتاج لينك جديد —
+// وسيد طالب اللينك يفضل ثابت. الجدول هنا بياخد الأولوية، فاللينك يبقى معرّف لعبة بس.
+// الترتيب بعلّم: موجة ١ نوع واحد → ٢ يدخل السريع → ٣ يدخل اللي بيرمي → ٤ خليط → ٥ زعيم.
+export const WAVE_TABLES = {
+  mythic: {
+    1: { monster: 2 },
+    2: { monster: 2, ghost: 1 },
+    3: { monster: 1, ghost: 1, dragon: 1 },
+    4: { monster: 2, ghost: 1, dragon: 1 },
+    5: { dragon: 1, monster: 1 }
+  },
+  horror: {
+    1: { zombie: 2 },
+    2: { zombie: 2, ghost: 1 },
+    3: { zombie: 1, ghost: 2 },
+    4: { zombie: 2, ghost: 2 },
+    5: { ghost: 2, zombie: 1 }
+  },
+  city: {
+    1: { soldier: 3 },
+    2: { soldier: 2, rusher: 1 },
+    3: { soldier: 2, rusher: 1, thrower: 1 },
+    4: { soldier: 2, rusher: 1, thrower: 1 },
+    5: { soldier: 1, rusher: 1, shield: 1 }
+  },
+  action: {
+    1: { soldier: 3 },
+    2: { soldier: 2, rusher: 1 },
+    3: { soldier: 2, rusher: 1, thrower: 1 },
+    4: { soldier: 2, rusher: 1, sniper: 1 },
+    5: { soldier: 1, shield: 1, rusher: 1 }
+  },
+  shooter: {
+    1: { soldier: 3 },
+    2: { soldier: 2, rusher: 1 },
+    3: { soldier: 2, thrower: 1, rusher: 1 },
+    4: { soldier: 2, thrower: 1, sniper: 1 },
+    5: { soldier: 1, shield: 1, thrower: 1 }
+  }
+};
+
 export const ENEMY_TYPES = {
   soldier: { name: 'جندي', hp: 130, speed: 2.6, dmg: 4, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier', proj: 'bullet', projDmg: 4, projRange: 24, projSpeed: 34, projRate: 2.4 },
   zombie: { name: 'زومبي', hp: 200, speed: 1.95, dmg: 6, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#5f7d4a', model: 'soldier' },
@@ -2124,8 +2166,9 @@ export class GameRuntime {
 
   // خلطة الأعداء لكل موجة — كل ما الموجة تعلّى الأنواع بتتنوّع والأرقام بتزيد
   waveComposition(w) {
-    // جدول موجات خاص بالقالب لو موجود
-    const ownTable = this.cfg && this.cfg.rules && this.cfg.rules.waveTable;
+    // جدول المحرك (مفتاحه القالب) بياخد الأولوية على أي جدول مدفون في اللينك
+    const tplKey = this.cfg && this.cfg._tpl;
+    const ownTable = (tplKey && WAVE_TABLES[tplKey]) || (this.cfg && this.cfg.rules && this.cfg.rules.waveTable);
     if (ownTable) {
       const keys = Object.keys(ownTable).map(Number).sort((a, b) => a - b);
       const lastW = keys[keys.length - 1];
@@ -2196,7 +2239,10 @@ export class GameRuntime {
       // زعيم الموجة الأخيرة: صحته مش مسقوفة، وبيغضب لما ينزل نصها
       if (this.wave === this.waveTotal && defs.length) {
         const ownTypes = (this.waveBase || []).map(b => b.type);
-        const bossType = ownTypes.includes('dragon') ? 'dragon' : (ownTypes.includes('monster') ? 'dragon' : (ownTypes[0] || defs[0].type));
+        const bossType = ownTypes.includes('dragon') ? 'dragon'
+          : ownTypes.includes('monster') ? 'dragon'
+            : ownTypes.includes('ghost') ? 'monster'
+              : 'shield';
         defs[0] = { ...defs[0], type: bossType, hpCap: 760, hpMul: 1.8, boss: true };
       }
     }
