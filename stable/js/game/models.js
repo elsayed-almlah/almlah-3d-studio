@@ -165,6 +165,10 @@ const matTex = (key, texFn, opts = {}) => {
   return cache.get(k);
 };
 
+// خشب حقيقي للصناديق: المابات بتيجي من المحرك (assets/tex/s_oak_wood_planks_*)
+let oakMaps = null;
+export function setOakMaps(m) { oakMaps = m; }
+
 export const PROP_NAMES = {
   box: 'صندوق', crate: 'صندوق خشب', wall: 'حائط', pillar: 'عمود', barrel: 'برميل',
   tree: 'شجرة', rock: 'صخرة', car: 'عربية', lamp: 'عمود نور', grave: 'شاهد قبر',
@@ -466,7 +470,11 @@ export function buildProp(type) {
       break;
     }
     case 'crate': {
-      g.add(mesh(B(1.2, 1.2, 1.2), matTex('wood', woodTex, { roughness: .88 }), 0, .6, 0));
+      // صندوق الخشب: تكستشر خشب حقيقي (ألواح) بدل اللون المسطح
+      const crateMat = oakMaps
+        ? new THREE.MeshStandardMaterial({ map: oakMaps.d, normalMap: oakMaps.n, roughness: .92, metalness: 0, color: '#b98d5c' })
+        : matTex('wood', woodTex, { roughness: .88 });
+      g.add(mesh(B(1.2, 1.2, 1.2), crateMat, 0, .6, 0));
       const edge = mat('#4a2f13', { roughness: .9 });
       for (const [x, z] of [[-.56, -.56], [.56, -.56], [-.56, .56], [.56, .56]])
         g.add(mesh(B(.1, 1.24, .1), edge, x, .6, z));
