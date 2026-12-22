@@ -570,11 +570,11 @@ export class GameRuntime {
       // مشهد الغروب: قمر منخفض دافي — السما كانت مسطحة فاضية
       if (/dusk/i.test(env.light || '')) {
         const R = (env.size || 70) * 2.6;
-        const dm = new THREE.Mesh(new THREE.CircleGeometry(R * .055, 28),
+        const dm = new THREE.Mesh(new THREE.CircleGeometry(R * .028, 28),
           new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: .55, fog: false, depthWrite: false }));
-        dm.position.set(-R * .48, R * .30, -R * .72);
+        dm.position.set(-R * .42, R * .40, -R * .80);
         dm.lookAt(0, 0, 0); dm.renderOrder = -8; scene.add(dm);
-        const dh = new THREE.Mesh(new THREE.CircleGeometry(R * .105, 28),
+        const dh = new THREE.Mesh(new THREE.CircleGeometry(R * .052, 28),
           new THREE.MeshBasicMaterial({ color: '#ffcf94', transparent: true, opacity: .10, fog: false, depthWrite: false }));
         dh.position.copy(dm.position); dh.lookAt(0, 0, 0); dh.renderOrder = -8; scene.add(dh);
       }
