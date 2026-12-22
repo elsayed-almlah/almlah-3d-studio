@@ -4122,11 +4122,12 @@ export class GameRuntime {
     else if (this.objective === 'survive') winBody = 'صمدت لآخر الوقت.';
     else if (this.objective === 'reach') winBody = 'وصلت للمخرج.';
     else winBody = 'خلصت المهمة كلها.';
-    box.innerHTML = `<h2>${win ? winHead : 'خسرت'}</h2>
+    // لوح ورا النص بس — المشهد مايتغمّقش كله
+    box.innerHTML = `<div class="g-end-card"><h2>${win ? winHead : 'خسرت'}</h2>
       <p>${win ? winBody : 'الأعداء لحقوك. حاول تاني.'}</p>
       <p class="score">${win ? timeLine + ' · ' : ''}النقط: ${arNum(Math.round(sc))}</p>
       <p class="score best-line">${bestLine}</p>
-      <div class="row"><button class="again" type="button">العب تاني</button><button class="exit" type="button">خروج</button></div>`;
+      <div class="row"><button class="again" type="button">العب تاني</button><button class="exit" type="button">خروج</button></div></div>`;
     this.host.appendChild(box);
     box.querySelector('.again').onclick = () => { this.hooks.onRestart && this.hooks.onRestart(); };
     box.querySelector('.exit').onclick = () => { this.hooks.onExit && this.hooks.onExit(); };
