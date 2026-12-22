@@ -182,8 +182,9 @@ function buildSign(word, bg, fg, armSide) {
 
 export function facadeTex() {
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 512;
+  c.width = 512; c.height = 1024;
   const x = c.getContext('2d');
+  x.scale(2, 2);
   x.fillStyle = '#574c3f'; x.fillRect(0, 0, 256, 512);
   // تفاوت في اللون
   for (let i = 0; i < 900; i++) {
@@ -216,10 +217,6 @@ export function facadeTex() {
   // رشومات وبقع
   x.fillStyle = 'rgba(30,30,34,.35)';
   for (let i = 0; i < 14; i++) { x.beginPath(); x.ellipse(Math.random() * 256, Math.random() * 512, 8 + Math.random() * 24, 6 + Math.random() * 20, 0, 0, 7); x.fill(); }
-  x.strokeStyle = 'rgba(180,70,120,.55)'; x.lineWidth = 6;
-  x.beginPath(); x.moveTo(40, 330); x.quadraticCurveTo(90, 300, 130, 340); x.quadraticCurveTo(170, 370, 210, 330); x.stroke();
-  x.strokeStyle = 'rgba(90,180,200,.45)'; x.lineWidth = 5;
-  x.beginPath(); x.moveTo(60, 350); x.lineTo(150, 380); x.stroke();
   // يافطات عربي على الحيطة
   const signs = [['بقالة', '#c9b458', 30, 200, 96, 34], ['ورشة', '#7fb0d8', 132, 232, 88, 30], ['قهوة', '#e08a4a', 40, 96, 80, 30], ['مخبز', '#d9d2c4', 140, 148, 92, 32]];
   for (const [word, col, sx, sy, sw, sh] of signs) {
