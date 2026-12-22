@@ -311,7 +311,7 @@ export const TEMPLATES = {
       { type: 'monster', pos: [-6, -14], scale: 2.1 }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
-    rules: { objective: 'kill_all', time: 300, health: 420, weapon: 'rifle', speed: 6, waves: 3, enemyDmgMul: .9, enemyHpMul: 1.35, enemySpeedMul: .95, waveTable: { 1: { ghost: 2, monster: 1 }, 2: { ghost: 2, monster: 2 }, 3: { ghost: 2, monster: 1, dragon: 1 }, 4: { ghost: 3, monster: 2, dragon: 1 }, 5: { dragon: 1, monster: 2 } } }
+    rules: { objective: 'kill_all', time: 300, health: 420, weapon: 'rifle', speed: 6, waves: 5, enemyDmgMul: .9, enemyHpMul: 1.35, enemySpeedMul: .95, waveTable: { 1: { ghost: 2, monster: 1 }, 2: { ghost: 2, monster: 2 }, 3: { ghost: 2, monster: 1, dragon: 1 }, 4: { ghost: 3, monster: 2, dragon: 1 }, 5: { dragon: 1, monster: 2 } } }
   }
 };
 
@@ -320,7 +320,7 @@ export function emptyGame() {
   return JSON.parse(JSON.stringify({
     name: 'لعبة جديدة',
     env: a.env, props: a.props, enemies: a.enemies, nav: a.nav || null,
-    player: a.player, goal: [30, -30], rules: a.rules
+    player: a.player, goal: a.goal || [30, -30], rules: a.rules
   }));
 }
 
@@ -329,6 +329,6 @@ export function cloneTemplate(key) {
   return JSON.parse(JSON.stringify({
     _tpl: TEMPLATES[key] ? key : 'action',
     name: t.name, env: t.env, props: t.props, enemies: t.enemies, nav: t.nav || null,
-    player: t.player, rules: t.rules, goal: [30, -30]
+    player: t.player, rules: t.rules, goal: t.goal || [30, -30]
   }));
 }
