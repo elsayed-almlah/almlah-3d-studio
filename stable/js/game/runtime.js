@@ -1459,7 +1459,7 @@ export class GameRuntime {
       <div class="g-center"></div>
       <div class="g-touch">
         <div class="g-stick"><i></i></div>
-        <div class="g-btns"><button class="g-weap" type="button">مسدس</button><button class="g-fire" type="button" aria-label="اضرب"><svg viewBox="0 0 32 22" width="34" height="24" aria-hidden="true"><path d="M2 5h20v5h4v4h-9l-2 6h-5l1.6-6H8v3H3z" fill="currentColor"/><circle cx="24.5" cy="7.5" r="1.6" fill="#f3d97a"/></svg></button><button class="g-reload" type="button">↻</button></div>
+        <div class="g-btns"><button class="g-weap" type="button">مسدس</button><button class="g-fire" type="button" aria-label="اضرب"><svg viewBox="0 0 32 22" width="34" height="24" aria-hidden="true"><path d="M2 5h20v5h4v4h-9l-2 6h-5l1.6-6H8v3H3z" fill="currentColor"/><circle cx="24.5" cy="7.5" r="1.6" fill="#f3d97a"/></svg></button><button class="g-reload" type="button">↻</button><button class="g-crouch" type="button" aria-label="اقرفص">⤓</button></div>
       </div>`;
     this.host.appendChild(hud);
     this.hud = hud;
@@ -1471,6 +1471,7 @@ export class GameRuntime {
       timer: hud.querySelector('.g-timer'),
       ammo: hud.querySelector('.g-ammo'),
       score: hud.querySelector('.g-score'),
+      crouchBtn: hud.querySelector('.g-crouch'),
       flash: hud.querySelector('.g-flash'),
       center: hud.querySelector('.g-center'),
       hit: hud.querySelector('.g-hit'),
@@ -1534,6 +1535,8 @@ export class GameRuntime {
       if (down) keys.add(k); else keys.delete(k);
       if (down && k === 'r') this.reload();
       if (k === ' ') this.firing = down;
+      // قرفصاء: Ctrl أو C — بغيّر ارتفاع الكاميرا وسرعة الحركة مع بعض
+      if (k === 'control' || k === 'c') this.crouch = down;
     };
     this._kd = e => onKey(e, true);
     this._ku = e => onKey(e, false);
@@ -1608,6 +1611,14 @@ export class GameRuntime {
     this.el.fire.addEventListener('pointerup', () => { this.firing = false; });
     this.el.fire.addEventListener('pointercancel', () => { this.firing = false; });
     this.el.reload.addEventListener('click', () => this.reload());
+    if (this.el.crouchBtn) {
+      const cb = this.el.crouchBtn;
+      const set = v => { this.crouch = v; cb.classList.toggle('on', v); };
+      cb.addEventListener('pointerdown', e => { e.preventDefault(); set(true); });
+      cb.addEventListener('pointerup', e => { e.preventDefault(); set(false); });
+      cb.addEventListener('pointercancel', () => set(false));
+      cb.addEventListener('pointerleave', () => set(false));
+    }
     if (this.el.weap) this.el.weap.style.pointerEvents = 'none';
     this.el.pause.addEventListener('click', e => { e.preventDefault(); this.togglePause(); });
     this.el.fs.addEventListener('click', e => { e.preventDefault(); this.toggleFullscreen(); });
@@ -2080,7 +2091,7 @@ export class GameRuntime {
       const qInv = this.player.quaternion.clone().invert();
       this.gunMesh.quaternion.copy(qInv.multiply(qAim));
     }
-    const speed = this.speed * (k.has('shift') ? 1.5 : 1);
+    const speed = this.speed * (this.crouch ? .42 : (k.has('shift') ? 1.5 : 1));
     const p = this.player;
     p.position.x += vx * speed * dt;
     p.position.z += vz * speed * dt;
@@ -2109,6 +2120,12 @@ export class GameRuntime {
       this.sfx.stepAcc += dt * (k.has('shift') ? 1.5 : 1);
       if (this.sfx.stepAcc > .42) { this.sfx.stepAcc = 0; this.sfx.step(); }
     }
+    if (this.playerBody) {
+      const ty = this.crouch ? .84 : 1;
+      if (Math.abs(this.playerBody.scale.y - ty) > .01) {
+        this.playerBody.scale.y += (ty - this.playerBody.scale.y) * Math.min(1, dt * 10);
+      }
+    }
     if (this.playerMixer) {
       const moving = len > .05;
       this.playPlayer(moving ? (k.has('shift') ? 'Run' : 'Walk') : 'Idle');
@@ -2129,7 +2146,7 @@ export class GameRuntime {
     const sh = 0; // مفيش إزاحة جانبية: اللاعب في نص الشاشة أفقياً على كل المقاسات
     const camX = p.position.x + Math.sin(this.yaw) * dist * cp + rx * sh;
     const camZ = p.position.z + Math.cos(this.yaw) * dist * cp + rz * sh;
-    const camY = p.position.y + 2.95 + sp * dist;
+    const camY = p.position.y + (this.crouch ? 1.72 : 2.95) + sp * dist;
     const camTarget = new THREE.Vector3(camX, camY, camZ);
     try {
       if (this.props && this.props.length) {
@@ -2221,6 +2238,21 @@ export class GameRuntime {
     if (e.curAct) e.curAct.fadeOut(.15);
     next.reset().fadeIn(.15).play();
     e.curAct = next;
+  }
+
+  // مدخل المنحدر لأقرب منصة اللاعب واقف عليها
+  rampPoint(px, pz) {
+    for (const o of this.walks || []) {
+      const w = o.userData.walk;
+      if (!w.ramp) continue;
+      const dx = px - o.position.x, dz = pz - o.position.z;
+      const c = Math.cos(-o.rotation.y), sn = Math.sin(-o.rotation.y);
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+      if (Math.abs(lx) > w.hx || Math.abs(lz) > w.hz) continue;
+      const v = new THREE.Vector3(0, 0, w.ramp.z0 + .6).applyAxisAngle(new THREE.Vector3(0, 1, 0), o.rotation.y);
+      return { x: o.position.x + v.x, z: o.position.z + v.z };
+    }
+    return null;
   }
 
   groundHeightAt(x, z) {
@@ -2658,6 +2690,16 @@ export class GameRuntime {
         }
       }
 
+      // اللاعب فوق منصة والعدو تحت: يتجه لمدخل المنحدر بدل ما يلف تحت
+      const pg = this.groundHeightAt(p.x, p.z);
+      if (pg > 1.2 && (e.gy || 0) < pg - 1.2 && !e.floating) {
+        const rp = this.rampPoint(p.x, p.z);
+        if (rp) {
+          const dxr = rp.x - e.root.position.x, dzr = rp.z - e.root.position.z, dr = Math.hypot(dxr, dzr) || 1;
+          if (dr > .8) { mx = dxr / dr; mz = dzr / dr; }
+        }
+      }
+
       const ml = Math.hypot(mx, mz);
       e.moving = ml > .08;
       if (e.moving) {
@@ -2795,7 +2837,7 @@ export class GameRuntime {
           }
         }
       }
-      if (!dead && Math.hypot(pos.x - p.x, pos.z - p.z) < 1.0 && pos.y > .1 && pos.y < 2.4) {
+      if (!dead && Math.hypot(pos.x - p.x, pos.z - p.z) < 1.0 && pos.y > .1 && pos.y < (this.crouch ? 1.45 : 2.4)) {
         this.damagePlayer(pr.dmg);
         this.spark(pos.clone());
         dead = true;

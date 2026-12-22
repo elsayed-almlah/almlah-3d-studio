@@ -52,6 +52,8 @@ header .brand { min-width: 0; }
 .g-fire { width: 82px; height: 82px; border-radius: 50%; font-size: 1.7rem; background: radial-gradient(circle at 40% 35%, #f3d97a, #b8860b); color: #201a05; border: 2px solid #ffe9a8; }
 .g-weap { min-width: 62px; height: 40px; padding: 0 10px; border-radius: 20px; font-size: .8rem; font-weight: 700; background: #10131a; color: #f3d97a; border: 1px solid rgba(243,217,122,.55); }
 .g-reload { width: 56px; height: 56px; border-radius: 50%; font-size: 1.1rem; background: #1a1a1a; color: #f3d97a; }
+.g-crouch { width: 56px; height: 56px; border-radius: 50%; font-size: 1.2rem; background: #1a1a1a; color: #f3d97a; border: 1px solid rgba(243,217,122,.45); }
+.g-crouch.on { background: #3a3110; color: #ffe9a8; border-color: #f3d97a; }
 .g-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(4, 4, 8, .82); color: #fff; text-align: center; pointer-events: auto; z-index: 20; }
 .g-end h2 { font-size: 1.8rem; margin: 0; }
 .g-end.win h2 { color: #6ee7a0; }

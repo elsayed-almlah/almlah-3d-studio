@@ -114,9 +114,9 @@ export const TEMPLATES = {
       { type: 'pillar', pos: [-4.6, -14.6], rot: 0, scale: 1 },
       { type: 'pillar', pos: [4.6, -14.6], rot: 0, scale: 1 },
       // حواجز حجر واطية في المقبرة
-      { type: 'coverLow', pos: [-7, 6], rot: 0, scale: 1 },
-      { type: 'coverLow', pos: [7, 1], rot: 90, scale: 1 },
-      { type: 'coverLow', pos: [-6, -10], rot: 20, scale: 1 },
+      { type: 'coverLowStone', pos: [-7, 6], rot: 0, scale: 1 },
+      { type: 'coverLowStone', pos: [7, 1], rot: 90, scale: 1 },
+      { type: 'coverLowStone', pos: [-6, -10], rot: 20, scale: 1 },
       // صفوف مقابر
       { type: 'grave', pos: [-8, -10], rot: 8, scale: 1 },
       { type: 'grave', pos: [-5, -10], rot: -12, scale: 1 },
@@ -175,7 +175,12 @@ export const TEMPLATES = {
       { type: 'sandbags', pos: [-11, 9], rot: -20, scale: 1 },
       { type: 'sandbags', pos: [11, 9], rot: 20, scale: 1 },
       { type: 'sandbags', pos: [-8, -14], rot: 0, scale: 1 },
-      { type: 'sandbags', pos: [8, -14], rot: 0, scale: 1 }
+      { type: 'sandbags', pos: [8, -14], rot: 0, scale: 1 },
+      // أفق مقفول: سور بعيد بيقفل الخط المسطّح
+      { type: 'wall', pos: [0, -52], rot: 0, s: [26, 1.4, 1] },
+      { type: 'wall', pos: [0, 52], rot: 0, s: [26, 1.4, 1] },
+      { type: 'wall', pos: [-52, 0], rot: 90, s: [26, 1.4, 1] },
+      { type: 'wall', pos: [52, 0], rot: 90, s: [26, 1.4, 1] }
     ],
     enemies: [
       { type: 'soldier', pos: [-11, -13] }, { type: 'soldier', pos: [-4, -10] },
@@ -227,10 +232,10 @@ export const TEMPLATES = {
       { type: 'alleyLamp', pos: [-9, -8], rot: 90, scale: 1, noBlock: true },
       { type: 'alleyLamp', pos: [9, -6], rot: 270, scale: 1, noBlock: true },
       // ساتر الميدان: واطي وتحت منصة مرتفعة
-      { type: 'coverLow', pos: [-4, -5], rot: 90, scale: 1 },
-      { type: 'coverLow', pos: [4.5, -6], rot: 90, scale: 1 },
+      { type: 'coverLowWood', pos: [-4, -5], rot: 90, scale: 1 },
+      { type: 'coverLowWood', pos: [4.5, -6], rot: 90, scale: 1 },
       { type: 'sandbags', pos: [0, -9], rot: 0, scale: 1 },
-      { type: 'platform', pos: [0, -17], rot: 180, scale: 1 }
+      { type: 'platformWood', pos: [0, -17], rot: 180, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [0, -4] },
@@ -272,7 +277,9 @@ export const TEMPLATES = {
       { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 },
       { type: 'rock', pos: [8, 2], rot: 0, scale: 1.5 },
       { type: 'rock', pos: [-8, 4], rot: 0, scale: 1.3 },
-      { type: 'platform', pos: [-13, -18], rot: 0, scale: 1 }
+      { type: 'coverLowStone', pos: [0, 8], rot: 0, scale: 1 },
+      { type: 'coverLowStone', pos: [-14, -2], rot: 90, scale: 1 },
+      { type: 'platformStone', pos: [-13, -18], rot: 0, scale: 1 }
     ],
     enemies: [
       { type: 'monster', pos: [-10, -6], scale: 1.1 },

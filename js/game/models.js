@@ -339,12 +339,18 @@ export function buildProp(type) {
   const g = new THREE.Group();
   g.userData.propType = type;
   switch (type) {
-    case 'coverLow': {
+    case 'coverLow':
+    case 'coverLowStone':
+    case 'coverLowWood': {
       // حيطة واطية: بتحجب النص الواطي وتسدّ الحركة، وتقدر تضرب من فوقها
-      const cw = matTex('concrete', concreteTex, { roughness: .95 });
+      const kind = type === 'coverLowStone' ? 'stone' : type === 'coverLowWood' ? 'wood' : 'concrete';
+      const cw = kind === 'stone' ? mat('#6b665c', { roughness: .97 })
+        : kind === 'wood' ? mat('#5a4126', { roughness: .95 })
+          : matTex('concrete', concreteTex, { roughness: .95 });
+      const capC = kind === 'stone' ? '#8a8578' : kind === 'wood' ? '#6d4f2c' : '#8b8578';
       g.add(mesh(B(3.2, 1.02, .34), cw, 0, .51, 0));
-      g.add(mesh(B(3.36, .12, .46), mat('#8b8578', { roughness: .95 }), 0, 1.08, 0));
-      g.add(mesh(B(3.24, .06, .36), mat('#6f6a60'), 0, .55, 0));
+      g.add(mesh(B(3.36, .12, .46), mat(capC, { roughness: .95 }), 0, 1.08, 0));
+      if (kind !== 'stone') g.add(mesh(B(3.24, .06, .36), mat('#4a4438'), 0, .55, 0));
       break;
     }
     case 'sandbags': {
@@ -361,10 +367,15 @@ export function buildProp(type) {
       }
       break;
     }
-    case 'platform': {
+    case 'platform':
+    case 'platformStone':
+    case 'platformWood': {
       // منصة مرتفعة بمنحدر: اللاعب يطلعها، والأعداء يقفوا فوقها أو تحتها
-      const cw = matTex('concrete', concreteTex, { roughness: .95 });
-      const deck = mat('#6d675c', { roughness: .92 });
+      const pk = type === 'platformStone' ? 'stone' : type === 'platformWood' ? 'wood' : 'concrete';
+      const cw = pk === 'stone' ? mat('#6f6a60', { roughness: .97 })
+        : pk === 'wood' ? mat('#5b4227', { roughness: .95 })
+          : matTex('concrete', concreteTex, { roughness: .95 });
+      const deck = mat(pk === 'stone' ? '#7d776b' : pk === 'wood' ? '#6d4f2c' : '#6d675c', { roughness: .92 });
       g.add(mesh(B(7, 2.4, 7), cw, 0, 1.2, 0));
       g.add(mesh(B(7.2, .14, 7.2), deck, 0, 2.4, 0));
       const ramp = mesh(B(2.4, .28, 4.5), deck, 0, 1.1, -5.45);
