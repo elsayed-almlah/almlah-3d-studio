@@ -503,7 +503,9 @@ export class GameRuntime {
     renderer.shadowMap.enabled = true;
     // دقة متكيفة: بتقلّل الجودة لو الفريم بطيء وترجّعها لو بقى سريع
     this.prBase = basePR;
-    this.prLevels = [basePR, Math.min(basePR, .75), Math.min(basePR, .5)];
+    // الدقة ما تنزلش أبداً تحت دقة الجهاز: اللعبة الناعمة أسوأ من لعبة أقل فريمات حادة.
+    // الحارس بيقلّل الظلال بس (applyQuality) مش البيكسلات.
+    this.prLevels = [basePR, basePR, basePR];
     this.prLevel = 0;
     this.perf = { fps: 0, calls: 0, tris: 0, pr: basePR, level: 0 };
     this._tmpV = new THREE.Vector3();
