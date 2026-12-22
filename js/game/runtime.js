@@ -1567,8 +1567,10 @@ export class GameRuntime {
     try {
       const bb = new THREE.Box3().setFromObject(root);
       const sz = bb.getSize(new THREE.Vector3());
-      root.userData.meas = { h: +sz.y.toFixed(2), w: +Math.max(sz.x, sz.z).toFixed(2) };
-      root.userData.foot = Math.max(.3, Math.max(sz.x, sz.z) / 2);
+      // سقف للقياس: قياس المجسم كان بيرجع ١٣٠٥ متر (صندوق فاضي/عظام مش متسكّلة)،
+      // وfoot بقه ٧٠٣ متر فكل حساب مسافة حوالين اللاعب كان يقذف العدو لمئات الأمتار.
+      root.userData.meas = { h: Math.min(3.5, +sz.y.toFixed(2)), w: Math.min(3.5, +Math.max(sz.x, sz.z).toFixed(2)) };
+      root.userData.foot = Math.min(1.0, Math.max(.3, Math.max(sz.x, sz.z) / 2));
       // سقف للطول: مفيش مخلوق يعدّي 2.6م — الوحش يبقى مرعب مش عمالق
       if (t.model === 'monster' || t.model === 'dragon') {
         const body = root.userData.creatureBody;
@@ -3195,7 +3197,7 @@ export class GameRuntime {
       {
         const dxp = e.root.position.x - p.x, dzp = e.root.position.z - p.z;
         const ddp = Math.hypot(dxp, dzp);
-        const minP = Math.max(e.radius || .4, e.root.userData.foot || 0) + .75;
+        const minP = Math.min(1.7, Math.max(e.radius || .4, Math.min(1, e.root.userData.foot || 0)) + .75);
         if (ddp < minP) {
           // لو العدو على اللاعب بالظبط، القسمة على مسافة قرّبت من الصفر كانت بتقذفه
           // لمئات الأمتار (ده سبب «العدو واقف على ٤٠ متر ومش بيتحرك»)
