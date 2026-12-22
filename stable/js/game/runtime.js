@@ -144,16 +144,16 @@ function groundTexture(kind) {
   // خطوط/شقوق خفيفة
   // بقع أغمق/أفتح كبيرة
   for (let i = 0; i < 40; i++) {
-    g.globalAlpha = .07 + Math.random() * .07;
+    g.globalAlpha = .035 + Math.random() * .035;
     g.fillStyle = Math.random() > .5 ? '#ffffff' : '#000000';
-    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 26, 0, 7); g.fill();
+    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 6 + Math.random() * 14, 0, 7); g.fill();
   }
   // بقع لونية كبيرة عشان الأرض متبقاش لون واحد
   const tint = { sand: '#9d8760', asphalt: '#4b515a', grass: '#31552c', stone: '#7c7972', street: '#b9bdc4' }[kind] || '#000000';
   for (let i = 0; i < 30; i++) {
-    g.globalAlpha = .10 + Math.random() * .14;
+    g.globalAlpha = .05 + Math.random() * .07;
     g.fillStyle = Math.random() > .45 ? tint : '#ffffff';
-    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 18 + Math.random() * 52, 0, 7); g.fill();
+    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 10 + Math.random() * 22, 0, 7); g.fill();
   }
   // شقوق خفيفة ومتقطعة — تباين واطي عشان متقراش كخربشة مرسومة فوق البلاط
   g.globalAlpha = .085; g.strokeStyle = '#000'; g.lineWidth = 1.15;
@@ -185,7 +185,7 @@ const GROUNDS = {
 
 const LIGHTS = {
   day: { sky: '#9ec5e8', skyTop: '#5b8fc6', horizon: '#e6eef4', fog: '#c6d8e6', hemi: 1.1, sun: 2.4, sunColor: '#fff4de' },
-  dusk: { sky: '#3b2a44', skyTop: '#181329', horizon: '#c9714d', fog: '#5a4356', hemi: .6, sun: 1.3, sunColor: '#ffb06a' },
+  dusk: { sky: '#3b2a44', skyTop: '#181329', horizon: '#c9714d', fog: '#5a4356', hemi: .8, sun: 1.5, sunColor: '#ffb06a' },
   golden: { sky: '#8a7392', skyTop: '#4c3f63', horizon: '#e2b78d', fog: '#9a8296', hemi: .95, sun: 2.0, sunColor: '#ffd3a2' },
   alley: { sky: '#04060c', skyTop: '#010104', horizon: '#1f2a3c', fog: '#0f1a2c', hemi: .45, sun: .5, sunColor: '#5a6c8c' },
   night: { sky: '#080c16', skyTop: '#02030c', horizon: '#2b3854', fog: '#1c2740', hemi: .85, sun: 1.25, sunColor: '#9dc0ff' }
@@ -407,7 +407,7 @@ export class GameRuntime {
       skyDome.frustumCulled = false;
       scene.add(skyDome);
       // عمق للسما: نجوم باهتة + قمر + غيمة أفق
-      const dark = (L.hemi || 1) < 1.0;
+      const dark = (L.hemi || 1) < .72;
       if (dark) {
         const R = (env.size || 70) * 2.6;
         const N = 260, pos = new Float32Array(N * 3);
@@ -437,8 +437,9 @@ export class GameRuntime {
     const isCityScene = env.ground === 'street';
     const far = isCityScene ? (env.size || 70) * 1.55 : (env.size || 70) * (1.6 - fogAmt * 1.15);
     // الضباب يميل أكتر للون الأفق: الأرض البعيدة تدوب في السما بدل ما يبان خط حاد بينهم
-    const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : new THREE.Color(L.fog).lerp(skyHorC, .62);
-    scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .25)), Math.max(20, far));
+    // لون الضباب = لون الأفق بالظبط، والمدى أقصر من حرف الأرض — الأرض تدوب في السما ومفيش خط
+    const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : skyHorC.clone();
+    scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .18)), Math.max(20, far * (isCityScene ? 1 : .92)));
 
     const lmul = (this.cfg.env && this.cfg.env.lightMul) || 1;
     const hemi = new THREE.HemisphereLight(L.sunColor, '#5c5348', L.hemi * 1.15 * lmul);
