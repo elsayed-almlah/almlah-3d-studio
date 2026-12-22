@@ -50,14 +50,14 @@ export const TEMPLATES = {
       { type: 'coverLow', pos: [-3.4, 1], rot: 90, scale: 1 },
       { type: 'sandbags', pos: [0, 6], rot: 8, scale: 1 },
       { type: 'sandbags', pos: [-8, -2], rot: -25, scale: 1 },
-      { type: 'platform', pos: [-12, -6], rot: 0, scale: 1 },
-      { type: 'platform', pos: [12, -14], rot: 180, scale: 1 }
+      { type: 'platform', pos: [-9, -6], rot: 0, scale: 1 },
+      { type: 'platform', pos: [9, -14], rot: 180, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [7, -7] }, { type: 'soldier', pos: [-8, -9] },
       { type: 'soldier', pos: [2, -19] }, { type: 'soldier', pos: [-3, -13] },
       { type: 'zombie', pos: [7, 2] },
-      { type: 'soldier', pos: [-12, -6] }, { type: 'soldier', pos: [12, -14] }
+      { type: 'soldier', pos: [-9, -6] }, { type: 'soldier', pos: [9, -14] }
     ],
     player: { pos: [0, 22], outfit: '#33402c' },
     rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 5, enemyHpMul: .72, enemyDmgMul: .9 }
