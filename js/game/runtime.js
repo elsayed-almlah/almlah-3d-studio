@@ -1859,7 +1859,8 @@ export class GameRuntime {
     if (this.objective === 'survive') subTxt = `اصمد ${arNum(Math.round((this.cfg.rules && this.cfg.rules.time) || 60))} ثانية`;
     else if (this.objective === 'collect') subTxt = 'اجمع كل الصناديق';
     else if (this.objective === 'reach') subTxt = 'اوصل للدائرة الخضراء';
-    const wt = (this.cfg && this.cfg.rules && this.cfg.rules.waves) || this.waveTotal;
+    // العدد اللي بيتقال في شاشة البداية = اللي المحرك شغال بيه فعلاً (مش رقم القالب)
+    const wt = this.waveTotal || (this.cfg && this.cfg.rules && this.cfg.rules.waves);
     if (wt) subTxt = `استحمل ${arNum(wt)} موجات واقتل كل عدو فيها`;
     const waves = `<p class="sub">${subTxt}</p>`;
     box.innerHTML = `<h1>${title}</h1>${waves}
