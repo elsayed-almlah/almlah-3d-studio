@@ -1168,8 +1168,8 @@ export class GameRuntime {
         const sc = scale || 1;
         const gun = new THREE.Group();
         // بندقية مقروءة: ماسورة ٤٨ سم + مخزن + كتف + ناشئ، ولون فاتح على الجسم الغامق
-        const mat = new THREE.MeshStandardMaterial({ color: '#6c737b', roughness: .5, metalness: .3, emissive: '#242830', emissiveIntensity: .3 });
-        const dark = new THREE.MeshStandardMaterial({ color: '#4d545c', roughness: .6, metalness: .25, emissive: '#171a1e', emissiveIntensity: .3 });
+        const mat = new THREE.MeshStandardMaterial({ color: '#3e4349', roughness: .55, metalness: .3, emissive: '#1a1e23', emissiveIntensity: .3 });
+        const dark = new THREE.MeshStandardMaterial({ color: '#262b30', roughness: .6, metalness: .25, emissive: '#12161a', emissiveIntensity: .3 });
         gun.scale.setScalar(.7);
         const barrel = new THREE.Mesh(new THREE.BoxGeometry(.085, .115, .48), mat);
         barrel.position.z = .22;
