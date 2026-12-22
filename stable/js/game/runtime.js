@@ -553,10 +553,13 @@ export class GameRuntime {
       // شخصية مدنية (مش جندي مدرّع) بكليبات المشي من مجسم الجندي
       const body = skeletonClone(this.civilModel.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
-      let cbb = new THREE.Box3().setFromObject(body);
-      const ch0 = Math.max(.1, cbb.max.y - cbb.min.y);
+      // القياس من عضم الهيكل نفسه (صندوق الرسم على SkinnedMesh بيرجّع رقم غلط)
+      body.updateWorldMatrix(true, true);
+      let by0 = 1e9, by1 = -1e9;
+      body.traverse(o => { if (o.isBone) { const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); by0 = Math.min(by0, v.y); by1 = Math.max(by1, v.y); } });
+      const ch0 = Math.max(.01, by1 - by0);
       body.scale.multiplyScalar(1.82 / ch0);
-      cbb = new THREE.Box3().setFromObject(body);
+      const cbb = new THREE.Box3().setFromObject(body);
       body.position.y -= cbb.min.y;
       player.add(body);
       this.playerBody = body;
