@@ -129,10 +129,10 @@ function detailTex() {
   const g = c.getContext('2d');
   g.clearRect(0, 0, 256, 256);
   // بقع غامقة أغمق من الأرض = تفاصيل سطح العين تمسكها
-  for (let i = 0; i < 70; i++) {
-    const x = Math.random() * 256, y = Math.random() * 256, r = 4 + Math.random() * 13;
+  for (let i = 0; i < 95; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, r = 5 + Math.random() * 15;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    const a = .05 + Math.random() * .07;
+    const a = .09 + Math.random() * .10;
     gr.addColorStop(0, `rgba(18,14,10,${a})`);
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr;
@@ -149,11 +149,11 @@ function detailTex() {
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
   // خطوط/حواف خفيفة: تكسر السطح الواحد
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 40; i++) {
     const x = Math.random() * 256, y = Math.random() * 256;
-    const len = 12 + Math.random() * 46, ang = Math.random() * Math.PI;
-    g.strokeStyle = `rgba(24,18,12,${.03 + Math.random() * .035})`;
-    g.lineWidth = .8 + Math.random() * 1.4;
+    const len = 14 + Math.random() * 52, ang = Math.random() * Math.PI;
+    g.strokeStyle = `rgba(24,18,12,${.05 + Math.random() * .05})`;
+    g.lineWidth = 1 + Math.random() * 1.8;
     g.beginPath();
     g.moveTo(x, y);
     g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
