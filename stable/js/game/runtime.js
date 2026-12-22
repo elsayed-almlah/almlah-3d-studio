@@ -129,6 +129,19 @@ function blobTex() {
 
 // تكستشرات حقيقية من assets/tex (كانت في المشروع من الأول ومش مستخدمة،
 // واللعبة كلها كانت بتشتغل بألوان مسطحة + خرائط مرسومة بالكود)
+// الليل والنهار: تعريف واحد بدل 3 نسخ متفرقة
+export const isNight = (env, rules) => !!((env && env.light === 'night') || (rules && rules.dark));
+// نسخة أوسع: الزق والليل — للضباب ومعايرة الظل بس
+export const isDim = (env, rules) => !!((env && (env.light === 'night' || env.light === 'alley')) || (rules && rules.dark));
+// مقاس الساحة الافتراضي: رقم واحد بدل 5 نسخ من || 70
+const ENV_SIZE_DEFAULT = 70;
+export const arenaSize = env => (env && env.size) || ENV_SIZE_DEFAULT;
+
+// نوع الأرض: قرار واحد (مدينة / طبيعي) — كان مكتوب 5 مرات بـ5 صيغ مختلفة
+const URBAN_GROUNDS = ['street', 'asphalt'];
+export const isUrbanGround = g => URBAN_GROUNDS.includes(g || 'sand');
+export const isRockyGround = g => !isUrbanGround(g);
+
 const TEX_FILES = {
   sandD: new URL('../../../assets/tex/s_dense_sand_diff.jpg', import.meta.url).href,
   sandN: new URL('../../../assets/tex/s_dense_sand_nor.jpg', import.meta.url).href,
@@ -522,16 +535,18 @@ export class GameRuntime {
           ' c = mix(c, top, smoothstep(0.50, 1.0, h));' +
           ' gl_FragColor = vec4(c, 1.0); }'
       });
-      const skyDome = new THREE.Mesh(new THREE.SphereGeometry((env.size || 70) * 3, 32, 16), skyMat);
+      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(arenaSize(env) * 3, 32, 16), skyMat);
       skyDome.renderOrder = -10;
       skyDome.frustumCulled = false;
       scene.add(skyDome);
       // عمق للسما: نجوم باهتة + قمر + غيمة أفق
       // نجوم بس لما الأفق يبقى غامق فعلًا — نجوم في سما غروب حمرا كانت بتقرا غلط
       const horLum = skyHorC.r * .3 + skyHorC.g * .59 + skyHorC.b * .11;
+      // نصف قطر السما: صيغة واحدة للقمر والنجوم (كانت مكتوبة مرتين)
+      const skyR = arenaSize(env) * 2.6;
       // مشهد الغروب: قمر منخفض دافي — السما كانت مسطحة فاضية
       if (/dusk/i.test(env.light || '')) {
-        const R = (env.size || 70) * 2.6;
+        const R = skyR;
         const dm = new THREE.Mesh(new THREE.CircleGeometry(R * .028, 28),
           new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: .55, fog: false, depthWrite: false }));
         dm.position.set(-R * .16, R * .26, -R * .86);
@@ -542,7 +557,7 @@ export class GameRuntime {
       }
       const dark = (L.hemi || 1) < .72 && horLum < .34;
       if (dark) {
-        const R = (env.size || 70) * 2.6;
+        const R = skyR;
         const N = 260, pos = new Float32Array(N * 3);
         for (let i = 0; i < N; i++) {
           const th = Math.random() * Math.PI * 2, ph = Math.random() * .85 + .08;
@@ -567,12 +582,12 @@ export class GameRuntime {
       }
     }
     const fogAmt = env.fog == null ? .15 : env.fog;
-    const isCityScene = env.ground === 'street';
+    const isCityScene = isUrbanGround(env.ground);
     // معايرة الضباب ومداه الطويل للقوالب المفتوحة بس — شوارع المدينة شكلها اتقفل ومسّناهوش
     this._fogOpen = !isCityScene;
     // مدى الضباب: في القوالب المفتوحة بنمده لآخر الأرض تقريبًا عشان التدرّج يبقى طويل وناعم
     // (مدى قصير = شريط فاتح عند الأفق). آخر الأرض = size*9/2، فبنقف قبلها.
-    const far = isCityScene ? (env.size || 70) * 1.55 : (env.size || 70) * 9 * .42 * (1.05 - fogAmt * .5);
+    const far = isCityScene ? arenaSize(env) * 1.55 : arenaSize(env) * 9 * .42 * (1.05 - fogAmt * .5);
     // الضباب يميل أكتر للون الأفق: الأرض البعيدة تدوب في السما بدل ما يبان خط حاد بينهم
     // لون الضباب = لون الأفق بالظبط، والمدى أقصر من حرف الأرض — الأرض تدوب في السما ومفيش خط
     // الضباب = خليط الأفق والسما الوسطانية: الأرض تدوب في لون السما اللي فوقها مش في شريط فاتح
@@ -589,7 +604,7 @@ export class GameRuntime {
     if (sun.castShadow) {
       sun.shadow.mapSize.set(coarse ? 512 : 1024, coarse ? 512 : 1024);
       sun.shadow.radius = coarse ? 2 : 3;
-      const s = (env.size || 70) * .75;
+      const s = arenaSize(env) * .75;
       Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 220 });
       sun.shadow.bias = -.0006;
     }
@@ -598,7 +613,7 @@ export class GameRuntime {
 
     // أرضية
     const gInfo = GROUNDS[env.ground] || GROUNDS.sand;
-    const size = env.size || 70;
+    const size = arenaSize(env);
     // ضوء تعبئة للأرض بس (إضاءة ذاتية على مادة الأرض — مش بتلمس الشخصيات ولا الأجسام).
     // الشمس بزاوية منخفضة مش بتلقط على أرض أفقية، فالأرض كانت رمادية في سما حمرا.
     // اللون دافي مأخوذ من لون الأفق نفسه عشان لون الأرض يقرب من السما بدل ما يبقى رمادي.
@@ -614,7 +629,7 @@ export class GameRuntime {
       const rep = Math.max(24, Math.round(size * 2.6));
       const gk = env.ground || 'sand';
       let dT = null, nT = null, rT = null, tint = null;
-      if (gk === 'street' || gk === 'asphalt') {
+      if (isUrbanGround(gk)) {
         dT = TEX_FILES.aspD; nT = TEX_FILES.aspN; rT = TEX_FILES.aspR; tint = '#a8a6a2';
       } else if (gk === 'stone') {
         dT = TEX_FILES.conD; nT = TEX_FILES.conN; rT = TEX_FILES.conR; tint = '#b6b2aa';
@@ -629,7 +644,7 @@ export class GameRuntime {
       gMat.roughness = 1;
       // مشهد ليلي: الأرض بتفضل فاتحة أكتر من اللازم — تشبع أقل ودرجة أغمق
       // (الواقعية بتيجي من ألوان مطفية، مش من ألوان قوية)
-      if (env.light === 'night' || (this.cfg.rules && this.cfg.rules.dark)) {
+      if (isNight(env, this.cfg.rules)) {
         const c = gMat.color.clone();
         const l = c.r * .3 + c.g * .59 + c.b * .11;
         c.lerp(new THREE.Color().setRGB(l, l, l), .5);
@@ -674,7 +689,7 @@ export class GameRuntime {
     // حصى وصخور صغيرة على الأرض عشان الأرض مش لون واحد
     // كثافة الحصى لكل قالب: صفر على الأرض المرصوفة، رقم صغير على الأرض الطبيعية
     const groundDetail = env.groundDetail != null ? env.groundDetail
-      : (env.ground === 'street' || env.ground === 'asphalt') ? 0 : 24;
+      : isUrbanGround(env.ground) ? 0 : 24;
     if (groundDetail > 0) {
       // الحصى أغمق من الأرض شوية — الحصاة الفاتحة كانت بتشد العين أول حاجة في الكادر
       const stoneMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(gInfo.color).multiplyScalar(.74), roughness: .98, metalness: 0 });
@@ -1197,7 +1212,7 @@ export class GameRuntime {
     this.fillLight = fill;
 
     // كشاف في الرعب/الليل
-    if ((env.light === 'night') || (cfg.rules && cfg.rules.dark)) {
+    if (isNight(env, cfg.rules)) {
       const torch = new THREE.SpotLight('#ffe9c0', 14, 34, Math.PI / 7, .5, 1.5);
       torch.position.set(0, 1.5, 0);
       torch.target.position.set(0, 1.2, -6);
@@ -2101,7 +2116,7 @@ export class GameRuntime {
     let done = 0;
     // مشهد ليلي: سما الأفق شبه سودة، فمعايرة الضباب بتضرب في ٤ كل لفة وتطلع شريط سماوي
     // فاتح عند الأفق (كان بيبان في المقبرة). الليل بياخد لون أفقه من الإعداد نفسه.
-    const nightish = ((this.cfg.env && (this.cfg.env.light === 'night' || this.cfg.env.light === 'alley')) || (this.cfg.rules && this.cfg.rules.dark));
+    const nightish = isDim(this.cfg.env, this.cfg.rules);
     for (let it = 0; it < (nightish ? 0 : 7); it++) {
       r.render(this.scene, cam);
       const hy = horizonY();
@@ -2235,7 +2250,7 @@ export class GameRuntime {
 
   farSpawn(near) {
     const p = this.player.position;
-    const size = (this.cfg.env && this.cfg.env.size) || 70;
+    const size = arenaSize(this.cfg.env);
     const lim = size - 4;
     // مسافة قصوى من اللاعب: عدو على ١٠٨ متر في خريطة فاضية = اللاعب يلف لحد ما يزهق ويقفل اللعبة
     // أول عدوين في الموجة بيظهروا قريبين (١٥–٢٠ متر) عشان اللاعب يشوف اللي بيحصل،
@@ -2506,7 +2521,7 @@ export class GameRuntime {
   // حدود اللعب من المجسمات المبنية نفسها: اللاعب ما يمشيش في فراغ بره المباني
   playBounds() {
     if (this._bounds) return this._bounds;
-    const size = (this.cfg.env && this.cfg.env.size) || 70;
+    const size = arenaSize(this.cfg.env);
     const lim = size * .55;
     let minX = -lim, maxX = lim, minZ = -lim, maxZ = lim;
     try {
@@ -2581,7 +2596,7 @@ export class GameRuntime {
     // سور الملعب بياخد طبيعة الأرض: مدينة = مبانٍ بشبابيك، صخر/رمل/نجيل = صخور وأجراف.
     // (قبل كده كان بيحط عمارات مدينة حوالين أي مشهد — القالب الأسطوري طلع «نفس المدينة بس سما حمرا»)
     const gk = (this.cfg.env && this.cfg.env.ground) || 'sand';
-    const rocky = !(gk === 'street' || gk === 'asphalt');
+    const rocky = isRockyGround(gk);
     const rockMat = () => {
       const c = palette.length ? palette[Math.floor(Math.random() * palette.length)].clone() : new THREE.Color('#6b6152');
       c.multiplyScalar(.7 + Math.random() * .5);
@@ -2665,7 +2680,7 @@ export class GameRuntime {
     // الساتر بياخد طبيعة الأرض كمان: مبانٍ بشبابيك في المدينة، صخر في المشاهد الطبيعية.
     // (كان بيحط سقائف مدينة بشبابيك مولّعة في القالب الأسطوري — بلوكين بيقولوا «مدينة» في كادر صحراوي)
     const gkc = (this.cfg.env && this.cfg.env.ground) || 'sand';
-    const rockyC = !(gkc === 'street' || gkc === 'asphalt');
+    const rockyC = isRockyGround(gkc);
     const fmats = [];
     if (!rockyC) {
       for (let i = 0; i < 3; i++) {
