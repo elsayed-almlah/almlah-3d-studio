@@ -3586,6 +3586,7 @@ export class GameRuntime {
     if (this.state.phase !== 'playing') return;
     this.state.phase = win ? 'won' : 'lost';
     this.firing = false;
+    if (this.el && this.el.foe) this.el.foe.hidden = true;
     if (this.hud) this.hud.classList.add('g-wait');
     if (document.pointerLockElement) document.exitPointerLock();
     win ? this.sfx.win() : this.sfx.lose();
@@ -3598,7 +3599,7 @@ export class GameRuntime {
     const timeLine = `الزمن: ${secs} ثانية`;
     const winHead = this.waveTotal ? 'كسبت' : 'نجحت';
     let winBody;
-    if (this.waveTotal) winBody = 'خلصت الموجات التلاتة.';
+    if (this.waveTotal) winBody = `خلصت الموجات الـ${arNum(this.waveTotal)}.`;
     else if (this.objective === 'collect') winBody = `جمعت ${arNum(this.pickups ? this.pickups.length : 3)} حاجات وفتحت باب الضريح.`;
     else if (this.objective === 'survive') winBody = 'صمدت لآخر الوقت.';
     else if (this.objective === 'reach') winBody = 'وصلت للمخرج.';
