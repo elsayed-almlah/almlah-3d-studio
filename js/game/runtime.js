@@ -450,8 +450,8 @@ export class GameRuntime {
       else obj.scale.setScalar(p.scale || 1);
       if (obj.userData.lamp && (this.lampCount || 0) < 8) {
         this.lampCount = (this.lampCount || 0) + 1;
-        const pl = new THREE.PointLight('#ff9c3d', 5.5, 9.5, 2);
-        pl.position.set(0, 2.7, 1.1);
+        const pl = new THREE.PointLight('#ffa54a', 38, 13, 2);
+        pl.position.set(0, 2.55, 1.0);
         obj.add(pl);
       }
       obj.userData.blocks = !p.noBlock && p.type !== 'path';
