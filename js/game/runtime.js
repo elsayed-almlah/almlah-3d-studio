@@ -2006,7 +2006,8 @@ export class GameRuntime {
     const vx = (fx * fwd + rx * side), vz = (fz * fwd + rz * side);
     if (this.gunMesh) {
       // السلاح بيتحط على الكتف اليمين وبيتوجه مع اتجاه النظر — الماسورة لقدام مش على الجنب
-      this.gunMesh.position.set(.20, 1.30, -.16);
+      const wp = this.player.position.clone().add(new THREE.Vector3(rx * .20 + fx * .16, 1.30, rz * .20 + fz * .16));
+      this.gunMesh.position.copy(this.player.worldToLocal(wp));
       const aim = new THREE.Vector3(fx, 0, fz).normalize();
       const qAim = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), aim);
       const qInv = this.player.quaternion.clone().invert();
