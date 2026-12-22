@@ -1156,8 +1156,8 @@ export class GameRuntime {
         const sc = scale || 1;
         const gun = new THREE.Group();
         // بندقية مقروءة: ماسورة ٤٨ سم + مخزن + كتف + ناشئ، ولون فاتح على الجسم الغامق
-        const mat = new THREE.MeshStandardMaterial({ color: '#b3bac2', roughness: .45, metalness: .25, emissive: '#6a717a', emissiveIntensity: .9 });
-        const dark = new THREE.MeshStandardMaterial({ color: '#7d858d', roughness: .6, metalness: .2, emissive: '#3d434a', emissiveIntensity: .8 });
+        const mat = new THREE.MeshStandardMaterial({ color: '#7f868e', roughness: .5, metalness: .3, emissive: '#2b3036', emissiveIntensity: .7 });
+        const dark = new THREE.MeshStandardMaterial({ color: '#5b626a', roughness: .6, metalness: .25, emissive: '#1e2226', emissiveIntensity: .7 });
         const barrel = new THREE.Mesh(new THREE.BoxGeometry(.11, .15, .48), mat);
         barrel.position.z = .22;
         const barrel2 = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, .16), mat);
@@ -2354,6 +2354,9 @@ export class GameRuntime {
         const pl = this.player.position;
         const dirW = new THREE.Vector3(pl.x - handPos.x, 0, pl.z - handPos.z);
         if (dirW.lengthSq() < 1e-6) dirW.set(0, 0, 1); else dirW.normalize();
+        // نلفّ الماسورة ٣٥ درجة بره الجسم عشان تبان في المنظر الجانبي مش من قدام
+        const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .62);
+        dirW.applyQuaternion(yaw).normalize();
         const dirL = dirW.applyQuaternion(this._tmpQ2.clone().invert());
         ud.gun.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dirL);
       }
