@@ -467,9 +467,13 @@ export function buildProp(type) {
       break;
     }
     case 'lamp': {
-      g.add(mesh(C(.11, .14, 4.2, 8), mat('#3a3a3a', { metalness: .7, roughness: .5 }), 0, 2.1, 0));
-      g.add(mesh(B(.9, .12, .3), mat('#3a3a3a', { metalness: .7 }), .35, 4.2, 0));
-      g.add(mesh(B(.7, .1, .24), new THREE.MeshStandardMaterial({ color: '#fff3cf', emissive: '#ffe9a8', emissiveIntensity: 1.1 }), .5, 4.1, 0));
+      // عمود معدني فاتح بدل الأسود المصمت — معدنية قليلة عشان يبان في الليل
+      const poleMat = mat('#6b6b66', { metalness: .25, roughness: .62 });
+      g.add(mesh(C(.075, .095, 4.0, 10), poleMat, 0, 2.0, 0));
+      g.add(mesh(C(.16, .16, .12, 10), poleMat, 0, .06, 0));           // قاعدة
+      g.add(mesh(C(.06, .06, .5, 8), poleMat, .22, 4.06, 0));           // دراع
+      g.add(mesh(B(.34, .1, .24), poleMat, .45, 4.16, 0));
+      g.add(mesh(B(.28, .06, .2), new THREE.MeshStandardMaterial({ color: '#fff6da', emissive: '#ffe9a8', emissiveIntensity: 1.6 }), .45, 4.08, 0));
       break;
     }
     case 'building': {
