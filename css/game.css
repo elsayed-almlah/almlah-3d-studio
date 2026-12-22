@@ -56,7 +56,11 @@ header .brand { min-width: 0; }
 .g-reload { width: 56px; height: 56px; border-radius: 50%; font-size: 1.1rem; background: #1a1a1a; color: #f3d97a; }
 .g-crouch { width: 56px; height: 56px; border-radius: 50%; font-size: 1.2rem; background: #1a1a1a; color: #f3d97a; border: 1px solid rgba(243,217,122,.45); }
 .g-crouch.on { background: #3a3110; color: #ffe9a8; border-color: #f3d97a; }
-.g-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(ellipse at 50% 45%, rgba(4,4,8,.34) 0%, rgba(4,4,8,.66) 100%); color: #fff; text-align: center; pointer-events: auto; z-index: 20; }
+.g-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  /* التعتيم كان خفيف: على مشهد وراه مبانٍ مولّعة النص بيغرق (شوف لقطة الأسطوري) */
+  background: radial-gradient(ellipse at 50% 45%, rgba(4,4,8,.58) 0%, rgba(4,4,8,.86) 100%);
+  color: #fff; text-align: center; pointer-events: auto; z-index: 20;
+  text-shadow: 0 2px 10px rgba(0,0,0,.9); }
 .g-end h2 { font-size: 1.8rem; margin: 0; }
 .g-end.win h2 { color: #6ee7a0; }
 .g-end.lose h2 { color: #ff6b5b; }
@@ -100,7 +104,7 @@ header .brand { min-width: 0; }
 /* شاشة البداية */
 .g-start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   /* الطبقة كانت تقيلة (٤٥٪→٧٨٪ + blur 5) فشاشة البداية على الموبايل كانت سودة تقريبًا. المشهد لازم يبان ورا العنوان. */
-  background: radial-gradient(circle at 50% 45%, rgba(20,16,10,.22), rgba(3,3,6,.58));
+  background: radial-gradient(circle at 50% 42%, rgba(20,16,10,.14), rgba(3,3,6,.48));
   backdrop-filter: blur(2px) saturate(1.05); -webkit-backdrop-filter: blur(2px) saturate(1.05);
   color: #f6e6c4; text-align: center; pointer-events: auto; z-index: 22; padding: 18px; }
 .g-start h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: .5px; margin: 0 0 4px; color: #ffdf8a; text-shadow: 0 3px 18px rgba(0,0,0,.95), 0 0 26px rgba(243,217,122,.35); }
