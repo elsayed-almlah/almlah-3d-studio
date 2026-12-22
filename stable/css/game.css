@@ -98,7 +98,11 @@ header .brand { min-width: 0; }
 .g-credit { margin: 6px 0 2px; color: #9d9478; font-size: .68rem; line-height: 1.5; }
 
 /* شاشة البداية */
-.g-start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: radial-gradient(circle at 50% 45%, rgba(20,16,10,.45), rgba(3,3,6,.78)); backdrop-filter: blur(5px) saturate(.9); -webkit-backdrop-filter: blur(5px) saturate(.9); color: #f6e6c4; text-align: center; pointer-events: auto; z-index: 22; padding: 20px; }
+.g-start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  /* الطبقة كانت تقيلة (٤٥٪→٧٨٪ + blur 5) فشاشة البداية على الموبايل كانت سودة تقريبًا. المشهد لازم يبان ورا العنوان. */
+  background: radial-gradient(circle at 50% 45%, rgba(20,16,10,.22), rgba(3,3,6,.58));
+  backdrop-filter: blur(2px) saturate(1.05); -webkit-backdrop-filter: blur(2px) saturate(1.05);
+  color: #f6e6c4; text-align: center; pointer-events: auto; z-index: 22; padding: 18px; }
 .g-start h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: .5px; margin: 0 0 4px; color: #ffdf8a; text-shadow: 0 3px 18px rgba(0,0,0,.95), 0 0 26px rgba(243,217,122,.35); }
 .g-start .sub { margin: 0; font-size: 1.05rem; color: #ded2ba; }
 .g-start .best { margin: 8px 0 14px; font-size: 1.05rem; color: #f3d97a; font-weight: 700; }
@@ -224,4 +228,12 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; height: 100dvh;
 @supports (padding: env(safe-area-inset-bottom)) {
   .g-stick { bottom: calc(16px + env(safe-area-inset-bottom)) !important; }
   .g-ammo, .g-score { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+/* شاشة بداية على الموبايل: محتوى مضغوط والمشهد يبان حواليها */
+@media (max-width: 430px) {
+  .g-start { padding: 14px; gap: 6px; }
+  .g-start h1 { font-size: 1.75rem; }
+  .g-start .sub { font-size: .95rem; }
+  .g-start .go { padding: 13px 30px; font-size: 1rem; }
 }
