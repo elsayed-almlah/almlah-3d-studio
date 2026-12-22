@@ -2080,15 +2080,18 @@ export class GameRuntime {
     return this._solid || [];
   }
 
-  farSpawn() {
+  farSpawn(near) {
     const p = this.player.position;
     const size = (this.cfg.env && this.cfg.env.size) || 70;
     const lim = size - 4;
     // مسافة قصوى من اللاعب: عدو على ١٠٨ متر في خريطة فاضية = اللاعب يلف لحد ما يزهق ويقفل اللعبة
-    const maxD = Math.max(26, size * .55);
+    // أول عدوين في الموجة بيظهروا قريبين (١٥–٢٠ متر) عشان اللاعب يشوف اللي بيحصل،
+    // والباقي لحد ٣٠ متر — ٤٩ متر معناها نص دقيقة مشي في شارع فاضي
+    const maxD = near ? 20 : 30;
+    const minD = near ? 15 : 16;
     const okD = (x, z) => {
       const d = Math.hypot(x - p.x, z - p.z);
-      return d > 14 && d <= maxD;
+      return d > minD && d <= maxD;
     };
     // لو القالب فيه نقاط مسار مكتوبة بيد، استخدمها الأول — دي مضمون إنها جوه اللعب
     const authored = (this.cfg && Array.isArray(this.cfg.nav) ? this.cfg.nav : []).filter(n => okD(n[0], n[1]));
@@ -2155,9 +2158,10 @@ export class GameRuntime {
 
   nextWave() {
     this.wave++;
+    this.waveKills = 0;
     if (this.wave > this.waveTotal) { this.finish(true); return; }
     const mult = 1 + (this.wave - 1) * .12;
-    let defs = this.waveComposition(this.wave).map(t => ({ type: t, pos: this.farSpawn(), hpMul: mult }));
+    let defs = this.waveComposition(this.wave).map((t, i) => ({ type: t, pos: this.farSpawn(i < 2), hpMul: mult }));
     // صحة العدو مسقوفة ٢٤٠ في كل الموجات: الصعوبة تيجي من العدد والتنويع،
     // مش من عدو واحد بـ٥٠٢ صحة اللاعب بيقف يضربه نص دقيقة (الموجة ٣ كانت كده).
     if (this.waveTotal) {
@@ -3443,6 +3447,7 @@ export class GameRuntime {
         if (Math.random() < .25 && e.root) this.spawnHealthPack(e.root.position.x, e.root.position.z, 110);
       } catch (er) { }
       this.state.kills++;
+      this.waveKills = (this.waveKills || 0) + 1;
       this.state.score += 100 + (e.maxHp || 100);
       this.sfx.die();
       // كليب الموت لو موجود، ويقف مكانه
@@ -3563,7 +3568,7 @@ export class GameRuntime {
     let txt = '';
     if (this.objective === 'kill_all') {
       const alive = this.enemies.filter(e => !e.dead).length;
-      txt = `قتلت: ${s.kills} · باقي: ${alive}`;
+      txt = `قتلت: ${s.kills} · في الموجة دي: ${this.waveKills || 0} · باقي: ${alive}`;
       if (this.waveTotal) txt += `\nالموجة ${this.wave} من ${this.waveTotal}`;
     }
     else if (this.objective === 'survive') txt = `اصمد: ${Math.ceil(s.time)} ث`;
