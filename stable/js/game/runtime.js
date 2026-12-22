@@ -113,11 +113,11 @@ function detailTex() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
   g.clearRect(0, 0, 256, 256);
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 90; i++) {
     const dark = Math.random() > .45;
-    const x = Math.random() * 256, y = Math.random() * 256, r = 14 + Math.random() * 62;
+    const x = Math.random() * 256, y = Math.random() * 256, r = 5 + Math.random() * 17;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    const a = .05 + Math.random() * .13;
+    const a = .025 + Math.random() * .055;
     gr.addColorStop(0, dark ? `rgba(20,16,12,${a})` : `rgba(255,250,238,${a})`);
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr;
@@ -177,7 +177,7 @@ function groundTexture(kind) {
 
 const GROUNDS = {
   sand: { color: '#b9a479', rough: 1 },
-  asphalt: { color: '#3a3d42', rough: .92 },
+  asphalt: { color: '#585c64', rough: .92 },
   grass: { color: '#3f6b3a', rough: 1 },
   stone: { color: '#8d8a84', rough: .9 },
   street: { color: '#cfd3d9', rough: .95, tex: true }
@@ -463,7 +463,12 @@ export class GameRuntime {
     // أرضية
     const gInfo = GROUNDS[env.ground] || GROUNDS.sand;
     const size = env.size || 70;
-    const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0 });
+    // القوالب الليلية: الأرض كانت شبه سودة والأجسام منوّرة — حد أدنى للضوء على الأرض بس
+    const gEmis = env.light === 'day' ? 0 : .22;
+    const gMat = new THREE.MeshStandardMaterial({
+      color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0,
+      emissive: new THREE.Color(gInfo.color).multiplyScalar(gEmis)
+    });
     {
       const tx = gInfo.tex ? streetTex() : groundTexture(env.ground);
       tx.repeat.set(size * (gInfo.tex ? .42 : .38), size * (gInfo.tex ? .42 : .38));
@@ -480,9 +485,9 @@ export class GameRuntime {
     // طبقة تفاوت بمقاس مختلف فوق الأرض — بتكسر أي تكرار باين
     {
       const dTex = detailTex();
-      dTex.repeat.set(3.6, 3.6);
+      dTex.repeat.set(6, 6);
       const night = env.light === 'night' || env.light === 'alley' || env.light === 'dusk';
-      const dMat = new THREE.MeshBasicMaterial({ map: dTex, transparent: true, opacity: night ? .34 : .55, depthWrite: false });
+      const dMat = new THREE.MeshBasicMaterial({ map: dTex, transparent: true, opacity: night ? .16 : .5, depthWrite: false });
       const dl = new THREE.Mesh(new THREE.PlaneGeometry(size * 9, size * 9).rotateX(-Math.PI / 2), dMat);
       dl.position.y = .012;
       dl.renderOrder = 1;
