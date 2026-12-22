@@ -400,12 +400,7 @@ export class GameRuntime {
           'void main(){ float h = normalize(vP).y;' +
           ' vec3 c = mix(hor, mid, smoothstep(0.0, 0.55, h));' +
           ' c = mix(c, top, smoothstep(0.50, 1.0, h));' +
-          ' gl_FragColor = vec4(c, 1.0);' +
-          // السما لازم تعدي نفس معالجة الألوان بتاعة المشهد (ACES + sRGB) — كانت بتطلع خام
-          // فالأفق في السما كان أغمق/أنقى من نفس اللون في الضباب، وده كان بيعمل شريط عند الأفق
-          ' #include <tonemapping_fragment>' +
-          ' #include <colorspace_fragment>' +
-          ' }'
+          ' gl_FragColor = vec4(c, 1.0); }'
       });
       const skyDome = new THREE.Mesh(new THREE.SphereGeometry((env.size || 70) * 3, 32, 16), skyMat);
       skyDome.renderOrder = -10;
@@ -1852,9 +1847,64 @@ export class GameRuntime {
       while (this._acc >= step && n < maxSteps) { this.update(step); this._acc -= step; n++; }
       if (n === 0 && raw > 0) this.update(Math.min(step, raw));
       this.renderer.render(this.scene, this.camera);
+      // معايرة الضباب مرة واحدة بعد أول فريم حقيقي (بعد ما الكاميرا تتمركز)
+      this._frameN = (this._frameN || 0) + 1;
+      if (!this._fogCalDone && this._frameN > 20) { this._fogCalDone = 1; try { this.calibrateFog(); } catch (e) {} }
       this.trackPerf(raw);
     };
     loop();
+  }
+
+  // الضباب بيعدي ACES والسما بتتكتب خام، فأي لون تحسبه بالكود هيطلع مش مطابق.
+  // الحل: نقيس البكسل الحقيقي فوق وتحت خط الأفق ونظبط لون الضباب لحد ما الفرق يقرب من صفر.
+  calibrateFog() {
+    const r = this.renderer, cam = this.camera, fog = this.scene && this.scene.fog;
+    if (!r || !cam || !fog) return null;
+    const gl = r.getContext(), cv = r.domElement;
+    const W = cv.width, H = cv.height;
+    const px = new Uint8Array(4);
+    const p = new THREE.Vector3();
+    const read = (x, yTop) => {
+      const gx = Math.max(0, Math.min(W - 1, Math.round(x)));
+      const gy = Math.max(0, Math.min(H - 1, H - 1 - Math.round(yTop)));
+      gl.readPixels(gx, gy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return [px[0], px[1], px[2]];
+    };
+    const horizonY = () => {
+      p.set(cam.position.x, cam.position.y, cam.position.z - 400).project(cam);
+      return (1 - (p.y * .5 + .5)) * H;
+    };
+    const med = arr => arr.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]))[Math.floor(arr.length / 2)];
+    const cols = [.1, .22, .5, .78, .9];
+    let done = 0;
+    for (let it = 0; it < 7; it++) {
+      r.render(this.scene, cam);
+      const hy = horizonY();
+      const sky = med(cols.map(fx => read(fx * W, hy - 6)));
+      const gnd = med(cols.map(fx => read(fx * W, hy + 4)));
+      const c = fog.color;
+      const lin = [c.r, c.g, c.b];
+      let moved = 0;
+      for (let i = 0; i < 3; i++) {
+        const t = sky[i] / 255, g = gnd[i] / 255;
+        if (g <= .004 && t <= .004) continue;
+        // نسبة في مساحة العرض؛ نطبقها بجذر تقريبي عشان الخطية/الجاما
+        let ratio = (t + .004) / (g + .004);
+        ratio = Math.max(.25, Math.min(4, Math.pow(ratio, 1.6)));
+        lin[i] = Math.min(4, lin[i] * (1 + (ratio - 1) * .8));
+        moved += Math.abs(ratio - 1);
+      }
+      c.setRGB(lin[0], lin[1], lin[2], THREE.LinearSRGBColorSpace);
+      done = it;
+      if (moved < .03) break;
+    }
+    this._fogCal = { sky: null, gnd: null };
+    r.render(this.scene, cam);
+    const hy = horizonY();
+    this._fogCal.sky = med(cols.map(fx => read(fx * W, hy - 6)));
+    this._fogCal.gnd = med(cols.map(fx => read(fx * W, hy + 4)));
+    this._fogCal.iters = done;
+    return this._fogCal;
   }
 
   isStreetNode(n) {
