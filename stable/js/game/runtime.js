@@ -558,7 +558,8 @@ export class GameRuntime {
         pl.position.set(0, 2.55, 1.0);
         obj.add(pl);
       }
-      obj.userData.blocks = !p.noBlock && p.type !== 'path';
+      // الأفق البعيد (skyline) ديكور مش حاجز — صندوقه بيغطي الميدان كله فيقفل شبكة المسارات
+      obj.userData.blocks = !p.noBlock && p.type !== 'path' && p.type !== 'skyline';
       // قطع رقيقة (وصمات، مواسير، يافطات صغيرة) مش محتاجة تدخل حساب الظل — بتوفر نداءات رسم
       obj.traverse(o => {
         if (!o.isMesh || !o.geometry || !o.castShadow) return;
@@ -2572,8 +2573,24 @@ export class GameRuntime {
     this.nav = { N: keep, adj: adj2 };
     this.navStats = { total: N.length, kept: keep.length, isolated: N.length - keep.length };
     if (keep.length < 8) {
-      this.nav = null;
-      throw new Error('شبكة المسارات مش موصولة (' + keep.length + ' نقطة)');
+      // شبكة احتياطية: مفيش حواجز خالص — اللعبة تشتغل بدل ما تقف
+      const N2 = [], adj3 = [];
+      for (let x = -half; x <= half + 1e-6; x += step) {
+        for (let z = -half; z <= half + 1e-6; z += step) {
+          N2.push({ x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 });
+          adj3.push([]);
+        }
+      }
+      const side = Math.round((half * 2) / step) + 1;
+      for (let i = 0; i < N2.length; i++) {
+        const gx = i % side, gz = Math.floor(i / side);
+        if (gx + 1 < side) { adj3[i].push(i + 1); adj3[i + 1].push(i); }
+        if (gz + 1 < side) { adj3[i].push(i + side); adj3[i + side].push(i); }
+      }
+      this.nav = { N: N2, adj: adj3 };
+      this.navStats = { total: N2.length, kept: N2.length, isolated: 0, fallback: true };
+      console.warn('nav fallback (no obstacles): kept=' + keep.length);
+      return this.navStats;
     }
     return this.navStats;
   }
