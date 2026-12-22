@@ -555,6 +555,17 @@ export class GameRuntime {
       } catch (e) { clipSrc = null; }
     }
     this.clipSrc = clipSrc;
+    // جسم بشري للأعداء: ?enemybody=casual_m (أو hf_m2 …)
+    let enemyHuman = null;
+    const ebMatch = (location.search.match(/[?&]enemybody=([\w-]+)/) || [])[1];
+    if (ebMatch) {
+      try {
+        enemyHuman = await new Promise((res, rej) => {
+          new GLTFLoader().load(new URL(`people/${ebMatch}.glb`, SOLDIER_URL).href, g => res(g.scene), undefined, rej);
+        });
+      } catch (e) { enemyHuman = null; }
+    }
+    this.enemyHuman = enemyHuman;
     // مجسم الشبح: شخص مخطوف/بالطو مش جندي مدرّع
     try { this.ghostModel = await loadGhostModel(); } catch (e) { this.ghostModel = null; }
     // شخصية مدنية للقوالب اللي مش عسكرية (الرعب)
@@ -956,6 +967,39 @@ export class GameRuntime {
           o.material = Array.isArray(o.material) ? o.material.map(apply) : apply(o.material);
         }
       });
+    } else if (t.model === 'soldier' && this.enemyHuman) {
+      // عدو بجسم بشري حقيقي + كليبات إنسانية (نفس إعادة الاستهداف بتاعة اللاعب)
+      const body0 = skeletonClone(this.enemyHuman);
+      root = new THREE.Group();
+      root.add(body0);
+      const geoBoxE = () => {
+        body0.updateWorldMatrix(true, true);
+        const bx = new THREE.Box3();
+        body0.traverse(o => {
+          if (!o.isMesh || !o.geometry) return;
+          if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+          bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+        });
+        return bx;
+      };
+      let gbE = geoBoxE();
+      const ghE = gbE.max.y - gbE.min.y;
+      if (ghE > .2) { body0.scale.multiplyScalar((1.8 * (scale || 1)) / ghE); gbE = geoBoxE(); }
+      body0.position.y -= gbE.min.y;
+      const tintE = t.tint ? new THREE.Color(t.tint) : null;
+      body0.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = !this.coarse;
+        o.layers.enable(1);
+        o.frustumCulled = false;
+        o.material = o.material.clone();
+        if (tintE && o.material.color) o.material.color.lerp(tintE, .16);
+        o.material.roughness = .9;
+        o.material.metalness = .06;
+      });
+      root.userData.body = body0;
+      const csE = this.clipSrc || this.soldier;
+      root.userData.clips = bindClipsTo(body0, csE.animations || [], true, csE.scene);
     } else if (t.model === 'soldier' && this.soldier) {
       const body0 = skeletonClone(this.soldier.scene);
       body0.scale.setScalar(scale);
@@ -1128,7 +1172,10 @@ export class GameRuntime {
       enemy.hfActs = true;
     } else if (root.userData.body && root.userData.clips && root.userData.clips.length) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.body);
-      for (const clip of root.userData.clips) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
+      for (const clip of root.userData.clips) {
+        const nm = /idle/i.test(clip.name) ? 'Idle' : /run/i.test(clip.name) ? 'Run' : /walk/i.test(clip.name) ? 'Walk' : clip.name;
+        enemy.acts[nm] = enemy.mixer.clipAction(clip);
+      }
       // أسماء عامة عشان الكود يشتغل مع أي مجسم
       if (enemy.acts['Walking_A']) enemy.acts.Walk = enemy.acts['Walking_A'];
       if (enemy.acts['Running_A']) enemy.acts.Run = enemy.acts['Running_A'];
