@@ -2274,6 +2274,7 @@ export class GameRuntime {
   }
 
   propRadius(o) {
+    if (o.userData.walk) return Math.max(o.userData.walk.hx, o.userData.walk.hz);
     if (!o.userData.rad) {
       const b = this.propBox(o);
       o.userData.rad = Math.max(.35, Math.min(6, Math.max(b.hx, b.hz)));
@@ -2605,7 +2606,7 @@ export class GameRuntime {
       const look = 1.4 + e.radius;
       const ax2 = ex + mx * look, az2 = ez + mz * look;
       for (const o of (navTarget ? [] : (this.props || []))) {
-        if (!o.userData.blocks) continue;
+        if (!o.userData.blocks || o.userData.walk) continue;
         const rr = this.propRadius(o) + e.radius + .35;
         const ox = ax2 - o.position.x, oz = az2 - o.position.z;
         const od = Math.hypot(ox, oz);
