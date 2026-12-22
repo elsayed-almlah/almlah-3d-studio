@@ -243,5 +243,6 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; height: 100dvh;
 }
 
 /* لوح ورا نص شاشة النهاية: النص فوق مشهد مولّع مش بيتقرا مهما غمّقنا */
-.g-end h2, .g-end p { background: rgba(6,8,14,.72); padding: 6px 16px; border-radius: 10px; display: inline-block; }
+.g-end h2, .g-end p { background: rgba(6,8,14,.72); padding: 6px 16px; border-radius: 10px; display: inline-block; max-width: calc(100% - 18px); box-sizing: border-box; }
+@media (max-width: 430px){ .g-end .score { font-size: .82rem; padding: 6px 10px; } }
 .g-end h2 { padding: 8px 22px; }
