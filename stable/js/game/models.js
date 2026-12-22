@@ -353,9 +353,9 @@ export function buildProp(type) {
       for (let r = 0; r < 3; r++) {
         const n = r === 2 ? 3 : 4;
         for (let i = 0; i < n; i++) {
-          const b = mesh(C(.26, .26, .48, 8), (i + r) % 2 ? bag : bag2,
-            -1.05 + i * .7 + (r === 1 ? .35 : 0), .14 + r * .25, 0);
-          b.rotation.z = Math.PI / 2; b.scale.set(1, 1, .85);
+          const b = mesh(C(.17, .17, .42, 8), (i + r) % 2 ? bag : bag2,
+            -0.72 + i * .48 + (r === 1 ? .24 : 0), .1 + r * .19, 0);
+          b.rotation.z = Math.PI / 2; b.scale.set(1, 1, .8);
           g.add(b);
         }
       }
