@@ -2376,7 +2376,9 @@ export class GameRuntime {
       if (e.dead) {
         if (e.root.parent) {
           e.root.rotation.z = 0;
-          e.root.rotation.x = Math.min(1.35, (e.root.rotation.x || 0) + dt * 3);
+          // كليب الموت هو اللي بيرقد الجسم؛ لو الموديل ملوش كليب موت نلفّه بإيدينا
+          if (!(e.acts && e.acts.Death)) e.root.rotation.x = Math.min(1.35, (e.root.rotation.x || 0) + dt * 3);
+          if (e.mixer) e.mixer.update(dt);
           e.fade = (e.fade || 1) - dt * .6;
           e.root.traverse(o => { if (o.isMesh) { o.material && (o.material.transparent = true); o.material && (o.material.opacity = Math.max(0, e.fade)); } });
           if (e.fade <= 0) { this.scene.remove(e.root); }
