@@ -466,11 +466,16 @@ export class GameRuntime {
     }
 
     // نور ريم مخصص للأعداء (طبقة ١) — يبيّن الكتف والسلاح من غير ما ينوّر المشهد
-    const eRim = new THREE.DirectionalLight('#a9c4ff', .85);
+    const eRim = new THREE.DirectionalLight('#cfd3d8', 1.15);
     eRim.layers.set(1);
     scene.add(eRim);
     scene.add(eRim.target);
     this.enemyRim = eRim;
+    // نور مالئ محايد للأعداء بس (طبقة ١) — عشان الجنب والضهر ما يبقوش سيلويت
+    const eFill = new THREE.HemisphereLight('#9aa0a8', '#3a3630', .85);
+    eFill.layers.set(1);
+    scene.add(eFill);
+    this.enemyFill = eFill;
 
     // المشهد من الإعدادات
     const propDefs = (cfg.props || []);
