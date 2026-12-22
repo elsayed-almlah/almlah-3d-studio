@@ -2600,7 +2600,38 @@ export class GameRuntime {
       });
     };
     const o = 6;
+    // سور الملعب بياخد طبيعة الأرض: مدينة = مبانٍ بشبابيك، صخر/رمل/نجيل = صخور وأجراف.
+    // (قبل كده كان بيحط عمارات مدينة حوالين أي مشهد — القالب الأسطوري طلع «نفس المدينة بس سما حمرا»)
+    const gk = (this.cfg.env && this.cfg.env.ground) || 'sand';
+    const rocky = !(gk === 'street' || gk === 'asphalt');
+    const rockMat = () => {
+      const c = palette.length ? palette[Math.floor(Math.random() * palette.length)].clone() : new THREE.Color('#6b6152');
+      c.multiplyScalar(.7 + Math.random() * .5);
+      return new THREE.MeshStandardMaterial({ color: c, roughness: 1, metalness: 0 });
+    };
     const put = (x, z, w, d, h) => {
+      if (rocky) {
+        // صخرة: جسم غير منتظم بدل الصندوق، قاعدة على الأرض
+        const geo = new THREE.DodecahedronGeometry(1, 0);
+        const m = new THREE.Mesh(geo, rockMat());
+        m.scale.set(w * .62, h * .72, d * .95);
+        m.position.set(x, h * .34, z);
+        m.rotation.set((Math.random() - .5) * .3, Math.random() * Math.PI, (Math.random() - .5) * .3);
+        m.receiveShadow = true; m.castShadow = false;
+        m.userData.blocks = true;
+        this.scene.add(m);
+        this.props.push(m);
+        if (Math.random() < .5) {
+          const up = new THREE.Mesh(geo, rockMat());
+          up.scale.set(w * .42, h * .5, d * .6);
+          up.position.set(x + (Math.random() - .5) * w * .3, h * .78, z + (Math.random() - .5) * d * .3);
+          up.rotation.set(Math.random() * .4, Math.random() * Math.PI, Math.random() * .4);
+          up.userData.blocks = true;
+          this.scene.add(up);
+          this.props.push(up);
+        }
+        return;
+      }
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pick());
       m.position.set(x, h / 2, z);
       m.rotation.y = (Math.random() - .5) * .06;
@@ -2630,7 +2661,7 @@ export class GameRuntime {
       while (t <= to + .01) {
         const w = 5 + Math.random() * 3.4;          // ٥–٨.٤ متر عرض
         const d = 2.6 + Math.random() * 1.4;
-        const h = 4 + Math.random() * 4;            // ٤–٨ متر ارتفاع
+        const h = rocky ? (5 + Math.random() * 6) : (4 + Math.random() * 4);   // الأجراف أعلى من المباني
         const jitter = (Math.random() - .5) * 1.2;  // يكسر استقامة الحد
         if (axis === 'x') put(t + w / 2, fixed + jitter + side * o, w, d, h);
         else put(fixed + jitter + side * o, t + w / 2, d, w, h);
