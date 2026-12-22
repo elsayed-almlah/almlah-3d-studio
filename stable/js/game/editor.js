@@ -717,7 +717,20 @@ export class GameEditor {
       await rt.load();
       if (!this.playing) { try { gl.remove(); } catch (e) { } return; }
       rt.start();
-      glDone();
+      // مش بنشيل شاشة التحميل غير لما الريندر يرسم كادرات حقيقية
+      // (تجميع الشيدرز بيعطّل الـmain thread فالـrAF مش بيتنفذ والشاشة بتفضل ظاهرة)
+      {
+        let n = 0;
+        const glT1 = performance.now();
+        const waitFrames = () => {
+          n++;
+          const f = (rt.renderer && rt.renderer.info && rt.renderer.info.render.frame) || 0;
+          const el = performance.now() - glT1;
+          if ((el > 900 && n > 16 && f > 16) || el > 20000) glDone();
+          else requestAnimationFrame(waitFrames);
+        };
+        requestAnimationFrame(waitFrames);
+      }
       document.getElementById('gState').textContent = 'لعب';
     } catch (e) {
       console.error(e);
