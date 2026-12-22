@@ -2137,6 +2137,10 @@ export class GameRuntime {
       for (const t of own) out.push(t);
       const extra = Math.max(0, Math.floor((w - 1) * own.length * .6));
       for (let i = 0; i < extra; i++) out.push(own[i % own.length]);
+      // تنويع: أنواع مختلفة تدخل بالتدريج بدل ما كل موجة تبقى نفس الوحش
+      // (سريع بيجري عليك، رامي بيقف بعيد، قناص بيضرب من مسافة)
+      const mix = w >= 5 ? ['rusher', 'thrower', 'sniper'] : w === 4 ? ['rusher', 'thrower', 'sniper'] : w === 3 ? ['rusher', 'thrower'] : w === 2 ? ['rusher'] : [];
+      for (let i = 0; i < mix.length && i < out.length; i++) out[i] = mix[i];
       for (let i = out.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         const t = out[i]; out[i] = out[j]; out[j] = t;
