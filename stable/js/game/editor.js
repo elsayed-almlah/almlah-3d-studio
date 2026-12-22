@@ -263,7 +263,8 @@ export class GameEditor {
       new THREE.MeshStandardMaterial({ color: '#f3d97a', emissive: '#d4af37', emissiveIntensity: .9 }));
     gr.rotation.x = -Math.PI / 2; gr.position.y = .1;
     gs.add(gr);
-    gs.position.set(cfg.goal[0], 0, cfg.goal[1]);
+    const gl = Array.isArray(cfg.goal) && cfg.goal.length >= 2 ? cfg.goal : [30, -30];
+    gs.position.set(gl[0], 0, gl[1]);
     gs.userData.edit = { kind: 'goal', idx: 0 };
     gs.visible = cfg.rules.objective === 'reach';
     this.world.add(gs);
