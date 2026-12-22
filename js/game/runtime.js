@@ -567,6 +567,17 @@ export class GameRuntime {
       // عمق للسما: نجوم باهتة + قمر + غيمة أفق
       // نجوم بس لما الأفق يبقى غامق فعلًا — نجوم في سما غروب حمرا كانت بتقرا غلط
       const horLum = skyHorC.r * .3 + skyHorC.g * .59 + skyHorC.b * .11;
+      // مشهد الغروب: قمر منخفض دافي — السما كانت مسطحة فاضية
+      if (/dusk/i.test(env.light || '')) {
+        const R = (env.size || 70) * 2.6;
+        const dm = new THREE.Mesh(new THREE.CircleGeometry(R * .055, 28),
+          new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: .55, fog: false, depthWrite: false }));
+        dm.position.set(-R * .48, R * .30, -R * .72);
+        dm.lookAt(0, 0, 0); dm.renderOrder = -8; scene.add(dm);
+        const dh = new THREE.Mesh(new THREE.CircleGeometry(R * .105, 28),
+          new THREE.MeshBasicMaterial({ color: '#ffcf94', transparent: true, opacity: .10, fog: false, depthWrite: false }));
+        dh.position.copy(dm.position); dh.lookAt(0, 0, 0); dh.renderOrder = -8; scene.add(dh);
+      }
       const dark = (L.hemi || 1) < .72 && horLum < .34;
       if (dark) {
         const R = (env.size || 70) * 2.6;
@@ -2028,7 +2039,7 @@ export class GameRuntime {
     else if (this.objective === 'reach') subTxt = 'اوصل للدائرة الخضراء';
     // العدد اللي بيتقال في شاشة البداية = اللي المحرك شغال بيه فعلاً (مش رقم القالب)
     const wt = this.waveTotal || (this.cfg && this.cfg.rules && this.cfg.rules.waves);
-    if (wt) subTxt = `استحمل ${arNum(wt)} موجات واقتل كل عدو فيها`;
+    if (wt) subTxt = `اصمد ${arNum(wt)} موجات واقتل كل عدو فيها`;
     const waves = `<p class="sub">${subTxt}</p>`;
     box.innerHTML = `<h1>${title}</h1>${waves}
       <p class="best">${this.best > 0 ? 'أعلى نتيجة: ' + Math.round(this.best) : 'لسه مفيش نتيجة'}</p>
@@ -2684,19 +2695,37 @@ export class GameRuntime {
     const b = this.playBounds();
     const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
     const sp = (this.cfg && this.cfg.player && this.cfg.player.pos) || [cx, cz];
+    // الساتر بياخد طبيعة الأرض كمان: مبانٍ بشبابيك في المدينة، صخر في المشاهد الطبيعية.
+    // (كان بيحط سقائف مدينة بشبابيك مولّعة في القالب الأسطوري — بلوكين بيقولوا «مدينة» في كادر صحراوي)
+    const gkc = (this.cfg.env && this.cfg.env.ground) || 'sand';
+    const rockyC = !(gkc === 'street' || gkc === 'asphalt');
     const fmats = [];
-    for (let i = 0; i < 3; i++) {
-      const fm = facadeMaps(i);
-      fmats.push(new THREE.MeshStandardMaterial({
-        color: '#c9bda9', roughness: .95, metalness: 0,
-        map: fm.d, emissive: new THREE.Color('#ffffff'), emissiveMap: fm.e, emissiveIntensity: .55
-      }));
+    if (!rockyC) {
+      for (let i = 0; i < 3; i++) {
+        const fm = facadeMaps(i);
+        fmats.push(new THREE.MeshStandardMaterial({
+          color: '#c9bda9', roughness: .95, metalness: 0,
+          map: fm.d, emissive: new THREE.Color('#ffffff'), emissiveMap: fm.e, emissiveIntensity: .55
+        }));
+      }
+    } else {
+      for (const c of ['#6d6252', '#7a6c58', '#5f5748']) {
+        fmats.push(new THREE.MeshStandardMaterial({ color: c, roughness: 1, metalness: 0 }));
+      }
     }
-    const lowMat = new THREE.MeshStandardMaterial({ color: '#9c9184', roughness: .95, metalness: 0 });
+    const lowMat = new THREE.MeshStandardMaterial({ color: rockyC ? '#5a5347' : '#9c9184', roughness: .95, metalness: 0 });
     const put = (x, z, w, d, h, mat, rot) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      m.position.set(x, h / 2, z);
-      m.rotation.y = rot || 0;
+      let m;
+      if (rockyC) {
+        m = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), mat);
+        m.scale.set(w * .6, h * .8, d * 1.1);
+        m.position.set(x, h * .36, z);
+        m.rotation.set((Math.random() - .5) * .25, rot || Math.random() * Math.PI, (Math.random() - .5) * .25);
+      } else {
+        m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, h / 2, z);
+        m.rotation.y = rot || 0;
+      }
       m.castShadow = true; m.receiveShadow = true;
       m.userData.blocks = true;
       this.scene.add(m);
