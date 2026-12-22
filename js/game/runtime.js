@@ -2166,7 +2166,8 @@ export class GameRuntime {
     // مش من عدو واحد بـ٥٠٢ صحة اللاعب بيقف يضربه نص دقيقة (الموجة ٣ كانت كده).
     if (this.waveTotal) {
       defs = defs.map(d => ({ ...d, hpCap: 240 }));
-      if (this.wave === this.waveTotal) defs = defs.slice(0, 3);
+      // ٣ أعداء كحد أقصى في الموجة: ٤ على ٣٠ متر كانوا بيقتلوا اللاعب في الموجة ٢ كل مرة
+      defs = defs.slice(0, 3);
     }
     this.state.total = (this.state.total || 0) + defs.length;
     // مهلة قصيرة بين الموجات: اللاعب ياخد نفسه ويرتّب مكانه (كانت الموجات بتلزق في بعض)
