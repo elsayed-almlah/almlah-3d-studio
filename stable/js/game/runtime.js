@@ -1070,6 +1070,7 @@ export class GameRuntime {
         <div class="g-sys"><button class="g-pause" type="button" aria-label="إيقاف مؤقت">⏸</button><button class="g-fs" type="button" aria-label="ملء الشاشة">⛶</button><button class="g-mute" type="button" aria-label="كتم الصوت">🔊</button><button class="g-exit" type="button" aria-label="خروج">✕</button></div>
       </div>
       <div class="g-cross"><span></span><span></span></div>
+      <div class="g-hit" aria-hidden="true"></div>
       <div class="g-ammo"></div>
       <div class="g-score"></div>
       <div class="g-perf" hidden></div>
@@ -1091,6 +1092,7 @@ export class GameRuntime {
       score: hud.querySelector('.g-score'),
       flash: hud.querySelector('.g-flash'),
       center: hud.querySelector('.g-center'),
+      hit: hud.querySelector('.g-hit'),
       touch: hud.querySelector('.g-touch'),
       stick: hud.querySelector('.g-stick'),
       knob: hud.querySelector('.g-stick i'),
@@ -2374,6 +2376,15 @@ export class GameRuntime {
     this.gunMesh = g;
   }
 
+  // علامة إصابة في نص الشاشة — الرامي يعرف إن الرصاصة وصلت (مهم في نوع إطلاق النار)
+  showHit(kill) {
+    const h = this.el && this.el.hit;
+    if (!h) return;
+    h.className = 'g-hit on' + (kill ? ' kill' : '');
+    clearTimeout(this._ht);
+    this._ht = setTimeout(() => { h.className = 'g-hit'; }, kill ? 220 : 120);
+  }
+
   hitEnemy(e, dmg, point) {
     // الدرع بيحمي من قدام بس: الرجلين واللف حوله بيخلوه يتأذى كامل
     if (e.shieldUp) {
@@ -2397,6 +2408,7 @@ export class GameRuntime {
     e.hurtT = 4;
     if (!e.aggro) e.aggro = true;
     this.sfx.hit();
+    this.showHit(e.hp <= 0);
     const flash = e.root;
     flash.traverse(o => { if (o.isMesh && o.material && o.material.emissive) { o.material.emissiveIntensity = 1.6; setTimeout(() => { if (o.material) o.material.emissiveIntensity = 0; }, 90); } });
     this.hitMark = .12;
@@ -2509,7 +2521,7 @@ export class GameRuntime {
     const timeLine = `الزمن: ${secs} ثانية`;
     const winHead = this.waveTotal ? 'انتصرت' : 'نجحت';
     let winBody;
-    if (this.waveTotal) winBody = `خلصت ${arNum(this.waveTotal)} موجات كلها.`;
+    if (this.waveTotal) winBody = 'خلصت الموجات التلاتة.';
     else if (this.objective === 'collect') winBody = `جمعت ${arNum(this.pickups ? this.pickups.length : 3)} حاجات وفتحت باب الضريح.`;
     else if (this.objective === 'survive') winBody = 'صمدت لآخر الوقت.';
     else if (this.objective === 'reach') winBody = 'وصلت للمخرج.';

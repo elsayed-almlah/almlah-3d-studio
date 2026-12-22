@@ -104,6 +104,12 @@ header .brand { min-width: 0; }
 /* على الموبايل النقط بتبان جوه سطر المعلومات (g-obj) — السطر المنفصل كان بيتراكب معاه */
 @media (max-width: 480px) { .g-score { display: none; } .g-obj { font-size: .82rem; line-height: 1.45; } }
 
+
+/* علامة الإصابة: مربع صغير بيدور في نص الشاشة لما الرصاصة تجيب العدو */
+.g-hit { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid #ffd166; border-radius: 3px; transform: rotate(45deg) scale(.55); opacity: 0; pointer-events: none; z-index: 6; transition: opacity .05s linear, transform .05s linear; }
+.g-hit.on { opacity: 1; transform: rotate(45deg) scale(1); }
+.g-hit.kill { border-color: #ff5a4a; }
+
 /* الهود مخفي لحد ما اللاعب يدوس ابدأ */
 .g-hud.g-wait .g-top, .g-hud.g-wait .g-touch, .g-hud.g-wait .g-ammo, .g-hud.g-wait .g-score, .g-hud.g-wait .g-cross { display: none !important; }
 
