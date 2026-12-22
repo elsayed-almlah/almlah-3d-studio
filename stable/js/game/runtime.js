@@ -66,8 +66,9 @@ function bindClipsTo(body, clips, rotOnly, srcBody) {
       if (rotOnly && srcBody) {
         // تعويض وضع الراحة: الهيكل التاني مش بنفس اتجاهات العضم،
         // فبنلفّ الكليب بفرق وضع الراحة بين الهيكلين بدل ما نحطه خام
-        const node0 = body.getObjectByName(nodeName) || boneIndex[normBone(nodeName)];
-        const src0 = srcBody.getObjectByName(nodeName) || srcIndex[normBone(nodeName)];
+        const rawName = t.name.split('.')[0];
+        const node0 = body.getObjectByName(rawName) || boneIndex[normBone(rawName)];
+        const src0 = srcBody.getObjectByName(rawName) || srcIndex[normBone(rawName)];
         if (node0 && src0) {
           const delta = node0.quaternion.clone().multiply(src0.quaternion.clone().invert());
           const nt = t.clone();
