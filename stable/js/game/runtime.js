@@ -641,7 +641,7 @@ export class GameRuntime {
         const v = new THREE.Vector3(); let py0 = 1e9, py1 = -1e9;
         body.traverse(o => { if (o.isBone) { v.setFromMatrixPosition(o.matrixWorld); py0 = Math.min(py0, v.y); py1 = Math.max(py1, v.y); } });
         const ph = py1 - py0;
-        if (ph > .3) body.scale.multiplyScalar(1.75 / ph);
+        if (ph > .3) body.scale.multiplyScalar(1.86 / ph);
       } catch (e) {}
       this.playerMixer = new THREE.AnimationMixer(body);
       this.playerActs = {};
@@ -943,7 +943,7 @@ export class GameRuntime {
       const box = new THREE.Box3().setFromObject(body);
       const sz = box.getSize(new THREE.Vector3());
       // المقاس بالطول (مش أكبر ضلع — التنين جسمه طويل فكان بيطلع قصير)
-      const targetH = (t.model === 'dragon' ? 4.5 : 2.1) * scale;
+      const targetH = (t.model === 'dragon' ? 4.5 : 2.5) * scale;
       const k = targetH / Math.max(.05, sz.y);
       body.scale.setScalar(k);
       const box2 = new THREE.Box3().setFromObject(body);
