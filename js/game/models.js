@@ -472,8 +472,8 @@ export function buildProp(type) {
     case 'skyline': {
       // أفق مدينة: سيلويت متنوّع بلون الضباب — الأشكال هي اللي بتقرا مدينة
       const rr = (a, b) => a + Math.random() * (b - a);
-      const far = (k) => new THREE.MeshStandardMaterial({ color: new THREE.Color('#9aa1ab').lerp(new THREE.Color('#b9bec6'), k), roughness: 1, metalness: 0 });
-      const spire = new THREE.MeshStandardMaterial({ color: '#aeb4bd', roughness: 1 });
+      const far = (k) => new THREE.MeshBasicMaterial({ color: new THREE.Color('#6b5a60').lerp(new THREE.Color('#8d7b80'), k), fog: false });
+      const spire = new THREE.MeshBasicMaterial({ color: '#7a6a70', fog: false });
       for (let side = 0; side < 4; side++) {
         const a = side * Math.PI / 2;
         const dirx = Math.sin(a), dirz = Math.cos(a);
