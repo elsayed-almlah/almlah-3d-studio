@@ -2404,6 +2404,29 @@ export class GameRuntime {
     this.updateHud(dt);
   }
 
+  // حدود اللعب من المجسمات المبنية نفسها: اللاعب ما يمشيش في فراغ بره المباني
+  playBounds() {
+    if (this._bounds) return this._bounds;
+    const size = (this.cfg.env && this.cfg.env.size) || 70;
+    const lim = size * .55;
+    let minX = -lim, maxX = lim, minZ = -lim, maxZ = lim;
+    try {
+      const pts = ((this.cfg && this.cfg.props) || []).filter(pr => pr && pr.pos && !/skyline/i.test(pr.type || ''));
+      if (pts.length >= 6) {
+        let a = 1e9, b = -1e9, c = 1e9, e = -1e9;
+        for (const pr of pts) {
+          a = Math.min(a, pr.pos[0]); b = Math.max(b, pr.pos[0]);
+          c = Math.min(c, pr.pos[1]); e = Math.max(e, pr.pos[1]);
+        }
+        const m = 7;
+        if (b - a > 18) { minX = Math.max(minX, a - m); maxX = Math.min(maxX, b + m); }
+        if (e - c > 18) { minZ = Math.max(minZ, c - m); maxZ = Math.min(maxZ, e + m); }
+      }
+    } catch (err) { }
+    this._bounds = { minX, maxX, minZ, maxZ };
+    return this._bounds;
+  }
+
   updatePlayer(dt) {
     const k = this.keys, sv = this.stickVec || { x: 0, y: 0 };
     let fwd = 0, side = 0;
@@ -2473,9 +2496,9 @@ export class GameRuntime {
 
     // حدود الملعب: جوه المنطقة المبنية. الحد القديم (size-2) كان بيسيب اللاعب يمشي في الفراغ
     // بره المباني ويزنق نفسه في ركن ما حدش بيوصله.
-    const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) * .55;
-    p.position.x = clamp(p.position.x, -lim, lim);
-    p.position.z = clamp(p.position.z, -lim, lim);
+    const bb = this.playBounds();
+    p.position.x = clamp(p.position.x, bb.minX, bb.maxX);
+    p.position.z = clamp(p.position.z, bb.minZ, bb.maxZ);
 
     // تصادم مع المجسمات
     this.pushOutOfProps(p, this.playerRadius);
@@ -3231,6 +3254,9 @@ export class GameRuntime {
             e.root.position.x = p.x + (pdx / pdd) * 40;
             e.root.position.z = p.z + (pdz / pdd) * 40;
           }
+          const eb = this.playBounds();
+          e.root.position.x = clamp(e.root.position.x, eb.minX, eb.maxX);
+          e.root.position.z = clamp(e.root.position.z, eb.minZ, eb.maxZ);
         }
         e.lastMoved = Math.hypot(e.root.position.x - px0, e.root.position.z - pz0);
         // لو اتزنق تمامًا (مش بيتحرك ولا سنتيمتر) — يبطل المسار ويجرب الاتجاه المباشر
