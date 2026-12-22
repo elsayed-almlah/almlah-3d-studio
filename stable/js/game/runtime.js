@@ -1608,6 +1608,9 @@ export class GameRuntime {
       body.traverse(o => {
         if (o.isMesh) {
           o.castShadow = true;
+          // لايت الحواف (eRim/eFill) على layer 1 — من غيره الوحش الغامق بيبقى عتمة على عتمة
+          o.layers.enable(1);
+          o.frustumCulled = false;
           if (t.model === 'monster' && o.material) {
             o.material = o.material.clone();
             if (o.material.color) o.material.color.multiplyScalar(.62);
@@ -1679,8 +1682,10 @@ export class GameRuntime {
       // سقف للطول: مفيش مخلوق يعدّي 2.6م — الوحش يبقى مرعب مش عمالق
       if (t.model === 'monster' || t.model === 'dragon') {
         const body = root.userData.creatureBody;
-        if (body && sz.y > 2.6) {
-          const k = 2.6 / sz.y;
+        // السقف 2.6م للوحوش العادية؛ وحش الكادر (big) مسموح له يوصل 7م عشان يتقرا على خط الأفق
+        const capH = def.big ? 7 : 2.6;
+        if (body && sz.y > capH) {
+          const k = capH / sz.y;
           body.scale.multiplyScalar(k);
           root.userData.meas.h = +(sz.y * k).toFixed(2);
           root.userData.foot = Math.max(.3, (Math.max(sz.x, sz.z) / 2) * k);
