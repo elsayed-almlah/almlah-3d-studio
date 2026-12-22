@@ -243,10 +243,8 @@ export const TEMPLATES = {
       { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 }
     ],
     enemies: [
-      { type: 'dragon', pos: [0, -9], scale: 1.7 },
-      { type: 'monster', pos: [-12, -6], scale: 1.1 },
-      { type: 'monster', pos: [12, -6], scale: 1.1 },
-      { type: 'ghost', pos: [-6, -13] }, { type: 'ghost', pos: [6, -13] }
+      { type: 'monster', pos: [-10, -6], scale: 1.1 },
+      { type: 'ghost', pos: [8, -12] }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
     rules: { objective: 'kill_all', time: 300, health: 420, weapon: 'rifle', speed: 6, waves: 3, enemyDmgMul: .6, enemyHpMul: .55, waveTable: { 1: { monster: 1, ghost: 2 }, 2: { monster: 2, ghost: 2 }, 3: { dragon: 1, monster: 1, ghost: 2 } } }
