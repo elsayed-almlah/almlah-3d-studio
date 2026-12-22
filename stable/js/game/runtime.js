@@ -328,7 +328,7 @@ let creatureCache = null;
 export function loadCreature() {
   if (creatureCache) return creatureCache;
   creatureCache = new Promise((res, rej) => {
-    new GLTFLoader().load(CREATURE_URL, g => res(g), undefined, e => rej(e));
+    new GLTFLoader().load(CREATURE_URL, g => res(g), undefined, e => { creatureCache = null; rej(e); });
   });
   return creatureCache;
 }
@@ -336,12 +336,12 @@ export function loadCreature() {
 let dragonCache = null, monsterCache = null;
 export function loadDragon() {
   if (dragonCache) return dragonCache;
-  dragonCache = new Promise((res, rej) => { new GLTFLoader().load(DRAGON_URL, g => res(g), undefined, e => rej(e)); });
+  dragonCache = new Promise((res, rej) => { new GLTFLoader().load(DRAGON_URL, g => res(g), undefined, e => { dragonCache = null; rej(e); }); });
   return dragonCache;
 }
 export function loadMonster() {
   if (monsterCache) return monsterCache;
-  monsterCache = new Promise((res, rej) => { new GLTFLoader().load(MONSTER_URL, g => res(g), undefined, e => rej(e)); });
+  monsterCache = new Promise((res, rej) => { new GLTFLoader().load(MONSTER_URL, g => res(g), undefined, e => { monsterCache = null; rej(e); }); });
   return monsterCache;
 }
 
@@ -887,11 +887,19 @@ export class GameRuntime {
     } catch (e) { this.enemyHF = null; }
 
     const needsCreature = (cfg.enemies || []).some(e => e.type === 'dragon' || e.type === 'monster');
+    // تحميل المخلوقات قبل ما شاشة البداية تظهر — مفيش تحميل في الخلفية واللعبة شغالة
+    // (كان بيحصل سباق: أول عدو يبدأ التحميل والباقي يقع على المجسم الإجرائي بصمت)
+    const loadWithRetry = async (fn, label) => {
+      for (let i = 0; i < 2; i++) {
+        try { const m = await fn(); if (m) return m; } catch (e) { }
+      }
+      console.error('[almlah] فشل تحميل موديل ' + label + ' بعد محاولتين — المشهد هيستخدم المجسم الإجرائي. السبب: الشبكة أو الملف ناقص.');
+      return null;
+    };
     if (needsCreature) {
-      try { this.creatureModel = await loadCreature(); } catch (e) { this.creatureModel = null; }
-    // موديلات الوحوش الجديدة (poly.pizza / Quaternius — مجانية CC0)
-    try { this.dragonModel = await loadDragon(); } catch (e) { this.dragonModel = null; }
-    try { this.monsterModel = await loadMonster(); } catch (e) { this.monsterModel = null; }
+      this.creatureModel = await loadWithRetry(loadCreature, 'المخلوق');
+      this.dragonModel = await loadWithRetry(loadDragon, 'التنين');
+      this.monsterModel = await loadWithRetry(loadMonster, 'الوحش');
     }
     // اللاعب: إنسان واقعي من مكتبة الورشة (HumanForge) — وسيلة احتياطية الجندي القديم
     let hfPlayer = null; // مؤقتًا: مجسمات HumanForge أنيميشنها مش بيتربط في المحرك
@@ -1337,6 +1345,7 @@ export class GameRuntime {
     if ((t.model === 'dragon' || t.model === 'monster') && !this.creatureModel && !this.creatureTried) {
       this.creatureTried = true;
       try { this.creatureModel = await loadCreature(); } catch (e) { this.creatureModel = null; }
+      if (!this.creatureModel) console.error('[almlah] الوحش اتبنى بالمجسم الإجرائي — موديل المخلوق مش محمّل.');
     }
     let root;
     if (t.model === 'soldier' && this.enemyHF) {
