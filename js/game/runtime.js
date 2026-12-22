@@ -573,6 +573,14 @@ export class GameRuntime {
       } catch (e) { enemyHuman = null; }
     }
     this.enemyHuman = enemyHuman;
+    // اللاعب الافتراضي: إنسان واقعي مُرتّب بكليباته هو (quat_m) — صفر إعادة استهداف
+    let humanModel = null;
+    try {
+      humanModel = await new Promise((res, rej) => {
+        new GLTFLoader().load(new URL('people/quat_m.glb', SOLDIER_URL).href, g => res(g), undefined, rej);
+      });
+    } catch (e) { humanModel = null; }
+    this.humanModel = humanModel;
     // مجسم الشبح: شخص مخطوف/بالطو مش جندي مدرّع
     try { this.ghostModel = await loadGhostModel(); } catch (e) { this.ghostModel = null; }
     // شخصية مدنية للقوالب اللي مش عسكرية (الرعب)
@@ -740,6 +748,58 @@ export class GameRuntime {
         gun.scale.setScalar(1.0);
         gun.rotation.set(0, Math.PI, 0);
         gun.position.set(.26, 1.05, .1);
+        player.add(gun);
+        this.gunInHand = true;
+      } else {
+        gun.position.set(.34, 1.25, .45);
+        player.add(gun);
+        this.gunInHand = false;
+      }
+      this.gunMesh = gun;
+    } else if (humanModel) {
+      // إنسان واقعي بكليباته الجاهزة (CharacterArmature|Idle / Walk / Run …)
+      const body = skeletonClone(humanModel.scene);
+      body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
+      const gbH = () => {
+        body.updateWorldMatrix(true, true);
+        const bx = new THREE.Box3();
+        body.traverse(o => {
+          if (!o.isMesh || !o.geometry) return;
+          if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+          bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+        });
+        return bx;
+      };
+      let bH = gbH();
+      const hH = bH.max.y - bH.min.y;
+      if (hH > .2 && (hH < 1.4 || hH > 2.4)) { body.scale.multiplyScalar(1.82 / hH); bH = gbH(); }
+      body.position.y -= bH.min.y;
+      player.add(body);
+      this.playerBody = body;
+      this.playerMixer = new THREE.AnimationMixer(body);
+      this.playerActs = {};
+      for (const clip of (humanModel.animations || [])) {
+        const nm = String(clip.name).split('|').pop();
+        this.playerActs[nm] = this.playerMixer.clipAction(clip);
+        // أسماء بديلة عشان الكود يلاقي اللي بيدوّر عليه
+        if (/^idle$/i.test(nm)) this.playerActs.Idle = this.playerActs[nm];
+        if (/^walk/i.test(nm)) this.playerActs.Walk = this.playerActs[nm];
+        if (/^run/i.test(nm)) this.playerActs.Run = this.playerActs[nm];
+      }
+      this.playPlayer('Idle');
+      try {
+        this.playerMixer.update(.08);
+        body.updateWorldMatrix(true, true);
+        const vv = new THREE.Vector3(); let low = 1e9;
+        body.traverse(o => { if (o.isBone) { o.getWorldPosition(vv); low = Math.min(low, vv.y); } });
+        if (low > -1 && low < 3) body.position.y -= low;
+      } catch (e) {}
+      const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
+      const hand = body.getObjectByName('RightHand') || body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand');
+      if (hand) {
+        this.gunHand = hand;
+        gun.scale.setScalar(.9);
+        gun.rotation.set(0, Math.PI, 0);
         player.add(gun);
         this.gunInHand = true;
       } else {
