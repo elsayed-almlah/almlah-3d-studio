@@ -1156,9 +1156,10 @@ export class GameRuntime {
         const sc = scale || 1;
         const gun = new THREE.Group();
         // بندقية مقروءة: ماسورة ٤٨ سم + مخزن + كتف + ناشئ، ولون فاتح على الجسم الغامق
-        const mat = new THREE.MeshStandardMaterial({ color: '#6c737b', roughness: .5, metalness: .3, emissive: '#242830', emissiveIntensity: .45 });
-        const dark = new THREE.MeshStandardMaterial({ color: '#4d545c', roughness: .6, metalness: .25, emissive: '#171a1e', emissiveIntensity: .45 });
-        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.11, .15, .48), mat);
+        const mat = new THREE.MeshStandardMaterial({ color: '#6c737b', roughness: .5, metalness: .3, emissive: '#242830', emissiveIntensity: .3 });
+        const dark = new THREE.MeshStandardMaterial({ color: '#4d545c', roughness: .6, metalness: .25, emissive: '#171a1e', emissiveIntensity: .3 });
+        gun.scale.setScalar(.7);
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.085, .115, .48), mat);
         barrel.position.z = .22;
         const barrel2 = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, .16), mat);
         barrel2.position.z = .50;
@@ -2380,7 +2381,7 @@ export class GameRuntime {
           if (!(e.acts && e.acts.Death)) e.root.rotation.x = Math.min(1.35, (e.root.rotation.x || 0) + dt * 3);
           if (e.mixer) e.mixer.update(dt);
           e.fade = (e.fade || 1) - dt * .6;
-          e.root.traverse(o => { if (o.isMesh) { o.material && (o.material.transparent = true); o.material && (o.material.opacity = Math.max(0, e.fade)); } });
+          e.root.traverse(o => { if (o.isMesh && !(o.userData && o.userData.enemyRef)) { o.material && (o.material.transparent = true); o.material && (o.material.opacity = Math.max(0, e.fade)); } });
           if (e.fade <= 0) { this.scene.remove(e.root); }
         }
         continue;
