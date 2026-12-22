@@ -77,8 +77,8 @@ export const WAVE_TABLES = {
 
 export const ENEMY_TYPES = {
   soldier: { name: 'جندي', hp: 130, speed: 2.6, dmg: 4, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier', proj: 'bullet', projDmg: 4, projRange: 24, projSpeed: 34, projRate: 2.4 },
-  zombie: { name: 'زومبي', hp: 200, speed: 1.95, dmg: 6, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#59604e', model: 'soldier' },
-  ghost: { name: 'شبح', hp: 80, speed: 3.3, dmg: 27, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
+  zombie: { name: 'زومبي', hp: 200, speed: 1.95, dmg: 4, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#59604e', model: 'soldier' },
+  ghost: { name: 'شبح', hp: 80, speed: 3.3, dmg: 16, range: 2.1, rate: 1.7, sight: 30, radius: .55, model: 'ghost' },
   monster: { name: 'وحش', hp: 220, speed: 2.1, dmg: 10, range: 2.6, rate: 2.0, sight: 28, radius: .7, tint: '#4b4a44', model: 'monster', proj: 'rock', projDmg: 7, projRange: 20, projSpeed: 15, projRate: 4.2 },
   sniper: { name: 'قناص', hp: 120, speed: 2.2, dmg: 5, range: 2.0, rate: 1.8, sight: 60, radius: .5, tint: '#3d4c66', model: 'soldier', proj: 'bullet', projDmg: 11, projRange: 70, projSpeed: 70, projRate: 3.4, keep: 2.5 },
   rusher: { name: 'مهاجم سريع', hp: 70, speed: 4.3, dmg: 7, range: 1.9, rate: 1.0, sight: 46, radius: .5, tint: '#5e241d', model: 'soldier' },
