@@ -187,8 +187,10 @@ const TEX_FILES = {
 // واجهة مبنى بشبابيك مولّعة: بتخلي الكتلة تقرا مدينة بالغروب
 // (مبنى بلا شبابيك = كتلة سودة، مهما كان لونها)
 let _facadeCache = null;
-function facadeMaps() {
-  if (_facadeCache) return _facadeCache;
+function facadeMaps(variant) {
+  _facadeCache = _facadeCache || [];
+  const vi = (variant || 0) % 3;
+  if (_facadeCache[vi]) return _facadeCache[vi];
   const N = 512;
   const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
   const dc = mk(), ec = mk();
@@ -226,8 +228,8 @@ function facadeMaps() {
   const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace;
   const et = new THREE.CanvasTexture(ec); et.colorSpace = THREE.SRGBColorSpace;
   for (const t of [dt, et]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
-  _facadeCache = { d: dt, e: et };
-  return _facadeCache;
+  _facadeCache[vi] = { d: dt, e: et };
+  return _facadeCache[vi];
 }
 
 const _texCache = new Map();
@@ -815,6 +817,7 @@ export class GameRuntime {
     this.buildNav();
     // سور حوالين حدود اللعب: اللاعب ما يشوفش أفق فاضي مهما مشي (كان بيوصل لحافة الملعب ويبص على فراغ)
     try { this.buildArenaRing(); } catch (e) { }
+    try { this.buildArenaCover(); } catch (e) { }
 
     // اللاعب
     const player = new THREE.Group();
@@ -2552,7 +2555,7 @@ export class GameRuntime {
       // الشمس ورا المباني، فكانت بتطلع سودة تمامًا (سيلويت). إضاءة ذاتية خفيفة
       // من نفس لون الطوب بتخليها تقرا مبانٍ مش كتل سودة.
       // واجهة بشبابيك مولّعة: تفاصيل من غير ضوء حقيقي في المشهد (رخيص على الموبايل)
-      const fm = facadeMaps();
+      const fm = facadeMaps(Math.floor(Math.random() * 3));
       return new THREE.MeshStandardMaterial({
         color: c, roughness: .96, metalness: 0,
         map: fm.d, normalMap: loadTex(TEX_FILES.wallN, 2, false),
@@ -2602,6 +2605,57 @@ export class GameRuntime {
     runEdge(b.minX - 3, b.maxX + 3, b.maxZ, 'x', 1);
     runEdge(b.minZ - 3, b.maxZ + 3, b.minX, 'z', -1);
     runEdge(b.minZ - 3, b.maxZ + 3, b.maxX, 'z', 1);
+  }
+
+  // غطاء جوه الساحة: من غير غطاء كل قتال بيبقى «واقف واضرب».
+  // ٤ مجموعات، كل واحدة حوائط قصيرة وطويلة بفرجة بينهم = زوايا وممرات.
+  buildArenaCover() {
+    if (this._coverDone) return;
+    this._coverDone = true;
+    const b = this.playBounds();
+    const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
+    const sp = (this.cfg && this.cfg.player && this.cfg.player.pos) || [cx, cz];
+    const fmats = [];
+    for (let i = 0; i < 3; i++) {
+      const fm = facadeMaps(i);
+      fmats.push(new THREE.MeshStandardMaterial({
+        color: '#c9bda9', roughness: .95, metalness: 0,
+        map: fm.d, emissive: new THREE.Color('#ffffff'), emissiveMap: fm.e, emissiveIntensity: .55
+      }));
+    }
+    const lowMat = new THREE.MeshStandardMaterial({ color: '#9c9184', roughness: .95, metalness: 0 });
+    const put = (x, z, w, d, h, mat, rot) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, h / 2, z);
+      m.rotation.y = rot || 0;
+      m.castShadow = true; m.receiveShadow = true;
+      m.userData.blocks = true;
+      this.scene.add(m);
+      this.props.push(m);
+    };
+    const anchors = [
+      [b.minX * .52, b.minZ * .52], [b.maxX * .52, b.minZ * .52],
+      [b.minX * .52, b.maxZ * .52], [b.maxX * .52, b.maxZ * .52]
+    ];
+    for (const [ax, az] of anchors) {
+      // مجموعة: حيطة طويلة + حيطة قصيرة متعامدة عليها بفرجة
+      const r = Math.random() * Math.PI;
+      const h1 = 2.8 + Math.random() * 1.4, h2 = 1.1 + Math.random() * .5;
+      const w1 = 5 + Math.random() * 3, w2 = 3.4 + Math.random() * 2;
+      const gap = 1.6 + Math.random() * .8;
+      const dx1 = Math.cos(r), dz1 = Math.sin(r);
+      put(ax, az, w1, 1.1, h1, fmats[Math.floor(Math.random() * 3)], r);
+      put(ax + dx1 * (w1 / 2 + gap) * -1, az + dz1 * (w1 / 2 + gap) * -1, w2, .9, h2, lowMat, r + Math.PI / 2);
+      // صندوق/سقيفة صغيرة جنبهم: زاوية للاختباء
+      if (Math.random() < .7) put(ax + dz1 * 3.2, az - dx1 * 3.2, 2.2, 2.2, 1.6 + Math.random() * .8, fmats[Math.floor(Math.random() * 3)], r);
+    }
+    // مسافة أمان حوالين نقطة بداية اللاعب
+    this.props = this.props.filter(o => {
+      if (!o.userData || !o.userData.blocks) return true;
+      const dd = Math.hypot(o.position.x - sp[0], o.position.z - sp[1]);
+      if (dd < 4.5 && this._ringDone && !o.userData.ring) { o.parent && o.parent.remove(o); return false; }
+      return true;
+    });
   }
 
   updatePlayer(dt) {
