@@ -1116,9 +1116,9 @@ export class GameRuntime {
         }
         o.material.roughness = .95;
         o.material.metalness = .04;
-        o.material.emissive = new THREE.Color('#33383e');
-        o.material.emissiveIntensity = 1.05;
-        o.material.userData.baseEmissive = 1.05;
+        o.material.emissive = new THREE.Color('#2a2f36');
+        o.material.emissiveIntensity = .45;
+        o.material.userData.baseEmissive = .45;
         // البنطلون أغمق من القميص بدرجتين — الجسم يقرا لبس مش كتلة واحدة
         if (!o.material.userData.legShade) {
           o.material.userData.legShade = true;
@@ -2004,11 +2004,13 @@ export class GameRuntime {
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
     const rx = -fz, rz = fx;
     const vx = (fx * fwd + rx * side), vz = (fz * fwd + rz * side);
-    if (this.gunInHand && this.gunHand && this.gunMesh) {
-      this.gunHand.updateWorldMatrix(true, false);
-      const m = this.gunHand.matrixWorld.elements;
-      this.player.worldToLocal(this._tmpV.set(m[12], m[13], m[14]));
-      this.gunMesh.position.copy(this._tmpV).add(new THREE.Vector3(0, .05, 0));
+    if (this.gunMesh) {
+      // السلاح بيتحط على الكتف اليمين وبيتوجه مع اتجاه النظر — الماسورة لقدام مش على الجنب
+      this.gunMesh.position.set(.20, 1.30, -.16);
+      const aim = new THREE.Vector3(fx, 0, fz).normalize();
+      const qAim = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), aim);
+      const qInv = this.player.quaternion.clone().invert();
+      this.gunMesh.quaternion.copy(qInv.multiply(qAim));
     }
     const speed = this.speed * (k.has('shift') ? 1.5 : 1);
     const p = this.player;
@@ -2359,7 +2361,7 @@ export class GameRuntime {
         const dirW = new THREE.Vector3(pl.x - handPos.x, 0, pl.z - handPos.z);
         if (dirW.lengthSq() < 1e-6) dirW.set(0, 0, 1); else dirW.normalize();
         // نلفّ الماسورة ٣٥ درجة بره الجسم عشان تبان في المنظر الجانبي مش من قدام
-        const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .62);
+        const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .16);
         dirW.applyQuaternion(yaw).normalize();
         const dirL = dirW.applyQuaternion(this._tmpQ2.clone().invert());
         ud.gun.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dirL);
