@@ -169,9 +169,9 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
 #gPubModal .gpub-note{margin:12px 0 0;color:#b9b1a0;font-size:.78rem;line-height:1.7}
 
 /* تلميح التحكم أول اللعب */
-.g-hint{position:absolute;left:50%;bottom:190px;transform:translateX(-50%);z-index:60;max-width:86%;padding:10px 16px;border-radius:999px;background:rgba(10,10,10,.82);border:1px solid #6b5c33;color:#f0e2b4;font-size:.82rem;line-height:1.5;text-align:center;pointer-events:none;transition:opacity .8s,transform .8s}
+.g-hint{position:absolute;left:50%;top:126px;transform:translateX(-50%);z-index:60;max-width:80%;padding:7px 14px;border-radius:999px;background:rgba(10,10,10,.78);border:1px solid #6b5c33;color:#f0e2b4;font-size:.76rem;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .7s,transform .7s}
 .g-hint.out{opacity:0;transform:translateX(-50%) translateY(-8px)}
-@media (max-width:420px){.g-hint{bottom:200px;font-size:.78rem}}
+@media (max-width:420px){.g-hint{top:118px;font-size:.72rem;max-width:88%}}
 
 /* سلايدرز بلون الواجهة بدل أزرق المتصفح */
 #gpanel input[type=range]{accent-color:#d4af37;height:26px}

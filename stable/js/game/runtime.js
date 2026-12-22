@@ -1336,8 +1336,9 @@ export class GameRuntime {
       ? 'حرّك بالعصا تحت شمال · اطلق النار بالزرار الدهبي تحت يمين'
       : 'WASD أو الأسهم للحركة · كليك بالماوس تطلق · R تعبّي';
     this.host.appendChild(el);
-    setTimeout(() => el.classList.add('out'), 5200);
-    setTimeout(() => el.remove(), 6200);
+    // التلميح يختفي بسرعة — مش يقعد على الكادر (كان بيغطي اسم السلاح)
+    setTimeout(() => el.classList.add('out'), 4200);
+    setTimeout(() => el.remove(), 5000);
   }
 
   start() {
