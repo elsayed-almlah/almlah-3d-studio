@@ -1529,7 +1529,9 @@ export class GameRuntime {
     const R = (this.cfg && this.cfg.rules) || {};
     const hpMulAll = R.enemyHpMul || 1, dmgMulAll = R.enemyDmgMul || 1, spdMulAll = R.enemySpeedMul || 1;
     const enemy = {
-      root, type: def.type, hp: t.hp * (def.hpMul || 1) * hpMulAll, maxHp: t.hp * (def.hpMul || 1) * hpMulAll,
+      root, type: def.type,
+      hp: Math.min(def.hpCap || 1e9, t.hp * (def.hpMul || 1) * hpMulAll),
+      maxHp: Math.min(def.hpCap || 1e9, t.hp * (def.hpMul || 1) * hpMulAll),
       speed: t.speed * spdMulAll, dmg: t.dmg * dmgMulAll, range: t.range, rate: t.rate || 1.2, sight: t.sight || 30,
       radius: t.radius || .55, dead: false, cool: rnd(.3, 1.2), wind: 0, aggro: false,
       proj: t.proj || null, projDmg: (t.projDmg || 6) * dmgMulAll, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null, keep: t.keep || 0,
@@ -2142,13 +2144,70 @@ export class GameRuntime {
     this.wave++;
     if (this.wave > this.waveTotal) { this.finish(true); return; }
     const mult = 1 + (this.wave - 1) * .12;
-    const defs = this.waveComposition(this.wave).map(t => ({ type: t, pos: this.farSpawn(), hpMul: mult }));
+    let defs = this.waveComposition(this.wave).map(t => ({ type: t, pos: this.farSpawn(), hpMul: mult }));
+    // آخر موجة: ٣ أعداء بأقصى صحة ٢٤٠ — كانت ٥ أعداء بـ١٢٠٠ صحة مجمّعة على متر من اللاعب
+    if (this.waveTotal && this.wave === this.waveTotal) {
+      defs = defs.slice(0, 3).map(d => ({ ...d, hpCap: 240 }));
+    }
     this.state.total = (this.state.total || 0) + defs.length;
     // مهلة قصيرة بين الموجات: اللاعب ياخد نفسه ويرتّب مكانه (كانت الموجات بتلزق في بعض)
     this.el.center.textContent = 'الموجة ' + this.wave + ' من ' + this.waveTotal;
     this.spawnQueue = (this.spawnQueue || []).concat(defs);
+    // علبتين صحة في أطراف الميدان مع كل موجة جديدة
+    try {
+      const sz = (this.cfg.env && this.cfg.env.size) || 60;
+      const a1 = Math.random() * Math.PI * 2;
+      this.spawnHealthPack(Math.cos(a1) * sz * .5, Math.sin(a1) * sz * .5, 130);
+      this.spawnHealthPack(Math.cos(a1 + Math.PI) * sz * .5, Math.sin(a1 + Math.PI) * sz * .5, 130);
+    } catch (e) { }
     this.drainSpawnQueue();
     setTimeout(() => { if (this.el.center.textContent.indexOf('الموجة') === 0) this.el.center.textContent = ''; }, 2000);
+  }
+
+  // علب صحة: اللاعب يقدر يصلّح غلطة، والحركة في الميدان يبقى لها معنى
+  spawnHealthPack(x, z, amount) {
+    if (!this.scene) return;
+    const g = new THREE.Group();
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(.55, .55, .55),
+      new THREE.MeshStandardMaterial({ color: '#e8fff0', emissive: '#1fae5a', emissiveIntensity: 1.1, roughness: .5 })
+    );
+    box.position.y = .45;
+    g.add(box);
+    const crossMat = new THREE.MeshBasicMaterial({ color: '#2ee87a' });
+    const c1 = new THREE.Mesh(new THREE.BoxGeometry(.42, .12, .58), crossMat); c1.position.y = .45;
+    const c2 = new THREE.Mesh(new THREE.BoxGeometry(.12, .42, .58), crossMat); c2.position.y = .45;
+    g.add(c1, c2);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(.55, .72, 24).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: '#2ee87a', transparent: true, opacity: .45, side: THREE.DoubleSide })
+    );
+    ring.position.y = .03;
+    g.add(ring);
+    g.position.set(x, 0, z);
+    g.userData.noBlock = true;
+    this.scene.add(g);
+    (this.healthPacks || (this.healthPacks = [])).push({ mesh: g, amount: amount || 130, got: false });
+  }
+
+  updateHealthPacks(dt) {
+    if (!this.healthPacks || !this.healthPacks.length) return;
+    const p = this.player && this.player.position;
+    if (!p) return;
+    const t = performance.now() / 500;
+    for (const pk of this.healthPacks) {
+      if (pk.got) continue;
+      pk.mesh.rotation.y += dt * 1.6;
+      pk.mesh.position.y = Math.sin(t) * .08;
+      if (p.distanceTo(pk.mesh.position) < 1.5) {
+        if (this.state.health >= this.maxHealth) continue;   // مش بيضيّع العلبة وهو كامل
+        pk.got = true;
+        this.scene.remove(pk.mesh);
+        this.state.health = Math.min(this.maxHealth, this.state.health + pk.amount);
+        this.sfx.pickup && this.sfx.pickup();
+        this.msg && this.msg('علبة صحة +' + Math.round(pk.amount));
+      }
+    }
   }
 
   drainSpawnQueue() {
@@ -2393,6 +2452,8 @@ export class GameRuntime {
         m.position.z += Math.cos(mt * .17 + m.userData.drift * 8) * dt * .25;
       }
     }
+
+    this.updateHealthPacks(dt);
 
     // الأهداف
     if (this.objective === 'collect') {
@@ -3359,6 +3420,10 @@ export class GameRuntime {
     if (e.hp <= 0) {
       e.dead = true;
       e.speed = 0;
+      // فرصة إن العدو يسقط علبة صحة مكانه
+      try {
+        if (Math.random() < .35 && e.root) this.spawnHealthPack(e.root.position.x, e.root.position.z, 120);
+      } catch (er) { }
       this.state.kills++;
       this.state.score += 100 + (e.maxHp || 100);
       this.sfx.die();
