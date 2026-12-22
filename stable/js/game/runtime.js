@@ -2019,9 +2019,9 @@ export class GameRuntime {
     if (this.gunMesh && !this.gunHand && this.playerBody) {
       // أي فرع بناء ما لقاش عظمة إيد: ندوّر على الساعد/الكف مرة واحدة
       const bd = this.playerBody;
-      const f = bd.getObjectByName('mixamorig:RightHand') || bd.getObjectByName('RightHand')
-        || bd.getObjectByName('LowerArm.R') || bd.getObjectByName('mixamorig:RightForeArm') || bd.getObjectByName('RightForeArm');
-      if (f) { this.gunHand = f; this.gunWrist = !/hand/i.test(f.name); this.gunInHand = true; }
+      const f = bd.getObjectByName('WristR') || bd.getObjectByName('mixamorig:RightHand') || bd.getObjectByName('RightHand')
+        || bd.getObjectByName('LowerArmR') || bd.getObjectByName('LowerArm.R') || bd.getObjectByName('mixamorig:RightForeArm') || bd.getObjectByName('RightForeArm');
+      if (f) { this.gunHand = f; this.gunWrist = /lowerarm/i.test(f.name); this.gunInHand = true; }
     }
     if (this.gunInHand && this.gunHand && this.gunMesh) {
       // السلاح في الإيد اليمين وبيتوجه مع اتجاه النظر — الماسورة لقدام مش على الجنب
