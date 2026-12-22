@@ -1121,12 +1121,13 @@ export class GameRuntime {
         o.material.userData.baseEmissive = 1.05;
       });
       // علامة حمرا عريضة على الصدر تتقري من ٧ متر + سلاح في الإيد
-      let chestB = null, armB = null;
+      let chestB = null, armB = null, upB = null;
       body0.traverse(o => {
         if (!o.isBone) return;
         const n = o.name || '';
         if (!chestB && /^chest$/i.test(n)) chestB = o;
         if (!armB && /lowerarm\.?r/i.test(n)) armB = o;
+        if (!upB && /upperarm\.?r/i.test(n)) upB = o;
       });
       const wsOf = (b) => { body0.updateWorldMatrix(true, true); const v = new THREE.Vector3(); b.getWorldScale(v); return v.x || 1; };
       if (chestB) {
@@ -1152,6 +1153,7 @@ export class GameRuntime {
         root.add(gun);
         root.userData.gun = gun;
         root.userData.gunBone = armB;
+        root.userData.upBone = upB;
         root.userData.bodyRef = body0;
         root.userData.gunLen = .26 * sc;
       }
@@ -2312,16 +2314,26 @@ export class GameRuntime {
           ud.bandBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
           e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
           const local = e.root.worldToLocal(this._tmpV.clone());
-          local.y += .10;
+          local.y += .06;
           ud.band.position.copy(local);
-          ud.band.quaternion.copy(this._tmpQ2.clone().invert().multiply(this._tmpQ));
+          const qB = new THREE.Quaternion();
+          if (ud.bodyRef) ud.bodyRef.getWorldQuaternion(qB); else qB.identity();
+          ud.band.quaternion.copy(this._tmpQ2.clone().invert().multiply(qB));
         }
         if (ud && ud.gun && ud.gunBone) {
           ud.gunBone.getWorldPosition(this._tmpV || (this._tmpV = new THREE.Vector3()));
           ud.gunBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
           e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
-          const dirv = new THREE.Vector3(0, -1, 0).applyQuaternion(this._tmpQ).multiplyScalar(ud.gunLen);
-          const handPos = this._tmpV.clone().add(dirv);
+          let handPos;
+          if (ud.upBone) {
+            const upP = ud.upBone.getWorldPosition(new THREE.Vector3());
+            const armP = this._tmpV.clone();
+            const dirv = armP.clone().sub(upP).normalize().multiplyScalar(ud.gunLen);
+            handPos = armP.clone().add(dirv);
+          } else {
+            const dirv = new THREE.Vector3(0, -1, 0).applyQuaternion(this._tmpQ).multiplyScalar(ud.gunLen);
+            handPos = this._tmpV.clone().add(dirv);
+          }
           ud.gun.position.copy(e.root.worldToLocal(handPos));
           // السلاح بيتوجه مع اتجاه الجسم (مش مع عظمة الساعد) — الماسورة لقدام
           const qBody = new THREE.Quaternion();
