@@ -1014,9 +1014,16 @@ export class GameRuntime {
     return this;
   }
 
+  armedAct(name) {
+    // الكليب المسلّح الأول عشان الإيد تبقى على السلاح
+    const map = { Idle: ['Idle_Gun', 'Idle_Gun_Pointing', 'Idle_Neutral', 'Idle'], Walk: ['Walk_Gun', 'Walk'], Run: ['Run_Shoot', 'Run'] };
+    for (const n of (map[name] || [name])) if (this.playerActs && this.playerActs[n]) return n;
+    return name;
+  }
+
   playPlayer(name) {
     if (!this.playerActs) return;
-    const next = this.playerActs[name];
+    const next = this.playerActs[this.armedAct(name)] || this.playerActs[name];
     if (!next || next === this.currentAct) return;
     if (this.currentAct) this.currentAct.fadeOut(.18);
     next.reset().fadeIn(.18).play();
