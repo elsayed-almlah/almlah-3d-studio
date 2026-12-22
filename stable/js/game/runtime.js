@@ -2720,13 +2720,14 @@ export class GameRuntime {
     this.hitMark = .12;
     if (e.hp <= 0) {
       e.dead = true;
+      e.speed = 0;
       this.state.kills++;
       this.state.score += 100 + (e.maxHp || 100);
       this.sfx.die();
       // كليب الموت لو موجود، ويقف مكانه
       if (e.mixer && e.acts.Death) {
         try {
-          if (e.curAct) e.curAct.fadeOut(.12);
+          for (const a of Object.values(e.acts)) { if (a && a !== e.acts.Death) { try { a.stop(); } catch (er) {} } }
           const d = e.acts.Death;
           d.reset();
           d.setLoop(THREE.LoopOnce, 1);
