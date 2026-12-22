@@ -101,7 +101,8 @@ header .brand { min-width: 0; }
 .g-end .score { color: #f3d97a; font-size: .95rem; margin-top: 2px; }
 /* النقط في الهود */
 .g-score { position: absolute; left: 14px; bottom: 52px; color: #f3d97a; background: #000b; padding: 5px 10px; border-radius: 9px; font-size: .78rem; direction: rtl; }
-@media (max-width: 480px) { .g-score { bottom: auto; top: 84px; left: 10px; font-size: .72rem; } }
+/* على الموبايل النقط بتبان جوه سطر المعلومات (g-obj) — السطر المنفصل كان بيتراكب معاه */
+@media (max-width: 480px) { .g-score { display: none; } .g-obj { font-size: .82rem; line-height: 1.45; } }
 
 /* الهود مخفي لحد ما اللاعب يدوس ابدأ */
 .g-hud.g-wait .g-top, .g-hud.g-wait .g-touch, .g-hud.g-wait .g-ammo, .g-hud.g-wait .g-score, .g-hud.g-wait .g-cross { display: none !important; }
