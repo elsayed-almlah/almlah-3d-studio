@@ -12,6 +12,7 @@
   const g = q.get('g');
   const v = q.get('v');
   const f = document.getElementById('f');
-  f.src = (v ? 'v' + v + '/' : '') + 'index.html' + (g ? '?g=' + g : '');
+  const dbg = q.get('dbg');
+  f.src = (v ? 'v' + v + '/' : '') + 'index.html' + (g ? '?g=' + g + (dbg ? '&dbg=1' : '') : '');
 </script>
 </body></html>
