@@ -1536,9 +1536,15 @@ export class GameRuntime {
     const mult = 1 + (this.wave - 1) * .12;
     const defs = this.waveComposition(this.wave).map(t => ({ type: t, pos: this.farSpawn(), hpMul: mult }));
     this.state.total = (this.state.total || 0) + defs.length;
-    this.spawnQueue = (this.spawnQueue || []).concat(defs);
-    this.drainSpawnQueue();
+    // مهلة قصيرة بين الموجات: اللاعب ياخد نفسه ويرتّب مكانه (كانت الموجات بتلزق في بعض)
     this.el.center.textContent = 'الموجة ' + this.wave + ' من ' + this.waveTotal;
+    const gap = (this.cfg && this.cfg.rules && this.cfg.rules.waveGap != null) ? Math.max(0, Math.min(8, +this.cfg.rules.waveGap)) : 3;
+    clearTimeout(this._waveT);
+    this._waveT = setTimeout(() => {
+      if (this.state.phase !== 'playing') return;
+      this.spawnQueue = (this.spawnQueue || []).concat(defs);
+      this.drainSpawnQueue();
+    }, gap * 1000);
     setTimeout(() => { if (this.el.center.textContent.indexOf('الموجة') === 0) this.el.center.textContent = ''; }, 2000);
   }
 
