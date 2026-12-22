@@ -440,7 +440,8 @@ export class GameRuntime {
     const far = isCityScene ? (env.size || 70) * 1.55 : (env.size || 70) * (1.6 - fogAmt * 1.15);
     // الضباب يميل أكتر للون الأفق: الأرض البعيدة تدوب في السما بدل ما يبان خط حاد بينهم
     // لون الضباب = لون الأفق بالظبط، والمدى أقصر من حرف الأرض — الأرض تدوب في السما ومفيش خط
-    const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : skyHorC.clone();
+    // الضباب = خليط الأفق والسما الوسطانية: الأرض تدوب في لون السما اللي فوقها مش في شريط فاتح
+    const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : skyHorC.clone().lerp(skyMidC, .55);
     scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .18)), Math.max(20, far * (isCityScene ? 1 : .92)));
 
     const lmul = (this.cfg.env && this.cfg.env.lightMul) || 1;
