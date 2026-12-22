@@ -241,3 +241,7 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; height: 100dvh;
   .g-start .sub { font-size: .95rem; }
   .g-start .go { padding: 13px 30px; font-size: 1rem; }
 }
+
+/* لوح ورا نص شاشة النهاية: النص فوق مشهد مولّع مش بيتقرا مهما غمّقنا */
+.g-end h2, .g-end p { background: rgba(6,8,14,.72); padding: 6px 16px; border-radius: 10px; display: inline-block; }
+.g-end h2 { padding: 8px 22px; }
