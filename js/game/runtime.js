@@ -11,7 +11,7 @@ import { sfxSettings, saveSfx } from './settings.js';
 export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
 export const CREATURE_URL = new URL('../../assets/creature.glb', import.meta.url).href;
 export const GHOST_URL = new URL('../../assets/people/mage.glb', import.meta.url).href;
-export const CIVIL_URL = new URL('../../assets/people/michelle.glb', import.meta.url).href;
+export const CIVIL_URL = new URL('../../assets/people/rigged_martial.glb', import.meta.url).href;
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 function arNum(n) {
