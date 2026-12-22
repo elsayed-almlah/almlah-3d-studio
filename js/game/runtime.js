@@ -1124,11 +1124,11 @@ export class GameRuntime {
         // العدو لابس هدوم غامقة (مش جسم عريان): نضرب لون الجلد في غامق ونميله لزيتي/كحلي
         if (o.material.color) {
           o.material.color = o.material.color.clone().multiplyScalar(.38)
-            .lerp(tintE2 || new THREE.Color('#23262b'), .85);
+            .lerp(tintE2 || new THREE.Color('#262626'), .85);
         }
         o.material.roughness = .95;
         o.material.metalness = .04;
-        o.material.emissive = new THREE.Color('#2a2f36');
+        o.material.emissive = new THREE.Color('#2a2a2a');
         o.material.emissiveIntensity = .45;
         o.material.userData.baseEmissive = .45;
         // البنطلون أغمق من القميص بدرجتين — الجسم يقرا لبس مش كتلة واحدة
