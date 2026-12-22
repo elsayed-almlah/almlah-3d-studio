@@ -1548,7 +1548,7 @@ export class GameRuntime {
       radius: t.radius || .55, dead: false, cool: rnd(.3, 1.2), wind: 0, aggro: false,
       proj: t.proj || null, projDmg: (t.projDmg || 6) * dmgMulAll, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null, keep: t.keep || 0,
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
-      mixer: null, acts: {}, floating: t.model === 'ghost', tell
+      mixer: null, acts: {}, floating: t.model === 'ghost', tell, boss: !!def.boss, phase2: false
     };
     if (root.userData.body && this.enemyHF && this.enemyHF.clipList && this.enemyHF.clipList.length) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.body);
@@ -2196,7 +2196,7 @@ export class GameRuntime {
       // زعيم الموجة الأخيرة: صحته مش مسقوفة، وبيغضب لما ينزل نصها
       if (this.wave === this.waveTotal && defs.length) {
         const ownTypes = (this.waveBase || []).map(b => b.type);
-        const bossType = ownTypes.includes('dragon') ? 'dragon' : (ownTypes[0] || defs[0].type);
+        const bossType = ownTypes.includes('dragon') ? 'dragon' : (ownTypes.includes('monster') ? 'dragon' : (ownTypes[0] || defs[0].type));
         defs[0] = { ...defs[0], type: bossType, hpCap: 760, hpMul: 1.8, boss: true };
       }
     }
