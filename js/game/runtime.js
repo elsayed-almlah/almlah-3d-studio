@@ -759,7 +759,17 @@ export class GameRuntime {
     } else if (humanModel) {
       // إنسان واقعي بكليباته الجاهزة (CharacterArmature|Idle / Walk / Run …)
       const body = skeletonClone(humanModel.scene);
-      body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
+      body.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false;
+        o.material = o.material.clone();
+        // لمعة خفيفة من جوه الهدوم عشان اللاعب يبان على أي أرضية (رملة أو أسفلت)
+        if (o.material.emissive) {
+          o.material.emissive = new THREE.Color('#2b2622');
+          o.material.emissiveIntensity = .5;
+          o.material.userData.baseEmissive = .5;
+        }
+      });
       const gbH = () => {
         body.updateWorldMatrix(true, true);
         const bx = new THREE.Box3();
@@ -900,7 +910,7 @@ export class GameRuntime {
     player.add(rim);
     this.rimLight = rim;
     // نور خفيف من ناحية الكاميرا عشان ضهر اللاعب يبان مش كتلة سودة
-    const fill = new THREE.PointLight('#dfe9ff', 16, 7.5, 2);
+    const fill = new THREE.PointLight('#dfe9ff', 22, 8, 2);
     fill.position.set(.6, 2.3, 2.2);
     player.add(fill);
     this.fillLight = fill;
@@ -919,7 +929,7 @@ export class GameRuntime {
     scene.add(camera);
     this.camera = camera;
     // كشاف ملازم للكاميرا: اللاعب لازم يبان على أي أرضية (رملة فاتحة أو أسفلت غامق)
-    const camLight = new THREE.PointLight('#ffe6c4', 22, 12, 2);
+    const camLight = new THREE.PointLight('#ffe6c4', 34, 13, 2);
     camLight.position.set(.8, .4, 1.2);
     camera.add(camLight);
     this.camLight = camLight;
@@ -1105,6 +1115,7 @@ export class GameRuntime {
         o.material.metalness = .05;
         o.material.emissive = new THREE.Color('#7d5636');
         o.material.emissiveIntensity = 1.15;
+        o.material.userData.baseEmissive = 1.15;
       });
       root.userData.body = body0;
       root.userData.clips = this.humanModel.animations || [];
@@ -2481,9 +2492,12 @@ export class GameRuntime {
       e.root.rotation.x += (lean - e.root.rotation.x) * Math.min(1, dt * 6);
       e.root.rotation.z = 0;
       if (e.mixer) {
-        const hasRun = e.acts.Run || e.acts.run, hasIdle = e.acts.Idle || e.acts.idle;
-        if (e.moving) this.enemyAct(e, hasRun ? 'Run' : 'Walk');
-        else this.enemyAct(e, hasIdle ? 'Idle' : 'Walk');
+        if (e.hitActT > 0) e.hitActT -= dt;
+        if (!e.dead && !(e.hitActT > 0)) {
+          const hasRun = e.acts.Run || e.acts.run, hasIdle = e.acts.Idle || e.acts.idle;
+          if (e.moving) this.enemyAct(e, hasRun ? 'Run' : 'Walk');
+          else this.enemyAct(e, hasIdle ? 'Idle' : 'Walk');
+        }
         e.mixer.update(dt);
       }
       if (e.root.userData.wings) animateCreature(e.root, t, e.moving);
@@ -2691,17 +2705,36 @@ export class GameRuntime {
     }
     e.hp -= dmg;
     e.hurtT = 4;
+    // رد فعل الضرب: كليب HitRecieve لو الموديل عنده
+    if (e.hp > 0 && e.mixer && e.acts.HitRecieve) { this.enemyAct(e, 'HitRecieve'); e.hitActT = .32; }
     if (!e.aggro) e.aggro = true;
     this.sfx.hit();
     this.showHit(e.hp <= 0);
     const flash = e.root;
-    flash.traverse(o => { if (o.isMesh && o.material && o.material.emissive) { o.material.emissiveIntensity = 1.6; setTimeout(() => { if (o.material) o.material.emissiveIntensity = 0; }, 90); } });
+    flash.traverse(o => {
+      if (!o.isMesh || !o.material || !o.material.emissive) return;
+      const base = (o.material.userData && o.material.userData.baseEmissive != null) ? o.material.userData.baseEmissive : 0;
+      o.material.emissiveIntensity = 1.6;
+      setTimeout(() => { if (o.material) o.material.emissiveIntensity = base; }, 90);
+    });
     this.hitMark = .12;
     if (e.hp <= 0) {
       e.dead = true;
       this.state.kills++;
       this.state.score += 100 + (e.maxHp || 100);
       this.sfx.die();
+      // كليب الموت لو موجود، ويقف مكانه
+      if (e.mixer && e.acts.Death) {
+        try {
+          if (e.curAct) e.curAct.fadeOut(.12);
+          const d = e.acts.Death;
+          d.reset();
+          d.setLoop(THREE.LoopOnce, 1);
+          d.clampWhenFinished = true;
+          d.fadeIn(.12).play();
+          e.curAct = d;
+        } catch (err) {}
+      }
       if (this.objective === 'kill_all' && this.enemies.every(x => x.dead)) {
         if (this.waveTotal && this.wave < this.waveTotal) this.nextWave();
         else this.finish(true);
