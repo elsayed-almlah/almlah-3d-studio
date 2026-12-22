@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture, streetTex, mistTex, buildWeaponMesh } from './models.js';
+import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture, streetTex, mistTex, buildWeaponMesh, setOakMaps } from './models.js';
 import { assets } from './store.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter, makeHF } from '../chars.js';
@@ -882,6 +882,7 @@ export class GameRuntime {
     } catch (e) { humanModel = null; }
     this.humanModel = humanModel;
     // مجسم الشبح: شخص مخطوف/بالطو مش جندي مدرّع
+    try { setOakMaps({ d: loadTex(TEX_FILES.woodD, 1, true), n: loadTex(TEX_FILES.woodN, 1, false) }); } catch (e) { }
     try { this.ghostModel = await loadGhostModel(); } catch (e) { this.ghostModel = null; }
     // شخصية مدنية للقوالب اللي مش عسكرية (الرعب)
     try { this.civilModel = await loadCivilian(); } catch (e) { this.civilModel = null; }
