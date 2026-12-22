@@ -2447,15 +2447,17 @@ export class GameRuntime {
       this.scene.add(m);
       this.props.push(m);
     };
-    for (let x = b.minX; x <= b.maxX + .01; x += stepX) {
-      const h1 = 2.6 + Math.random() * 1.8, h2 = 2.6 + Math.random() * 1.8;
-      put(x, b.minZ, stepX * 1.04, t, h1);
-      put(x, b.maxZ, stepX * 1.04, t, h2);
+    // السور بره حدود اللاعب بـ٢.٥ متر: اللاعب يقف قدامه مش لازق فيه
+    const o = 2.5;
+    for (let x = b.minX - o; x <= b.maxX + o + .01; x += stepX) {
+      const h1 = 3.2 + Math.random() * 2.4, h2 = 3.2 + Math.random() * 2.4;
+      put(x, b.minZ - o, stepX * 1.04, t, h1);
+      put(x, b.maxZ + o, stepX * 1.04, t, h2);
     }
-    for (let z = b.minZ; z <= b.maxZ + .01; z += stepX) {
-      const h1 = 2.6 + Math.random() * 1.8, h2 = 2.6 + Math.random() * 1.8;
-      put(b.minX, z, t, stepX * 1.04, h1);
-      put(b.maxX, z, t, stepX * 1.04, h2);
+    for (let z = b.minZ - o; z <= b.maxZ + o + .01; z += stepX) {
+      const h1 = 3.2 + Math.random() * 2.4, h2 = 3.2 + Math.random() * 2.4;
+      put(b.minX - o, z, t, stepX * 1.04, h1);
+      put(b.maxX + o, z, t, stepX * 1.04, h2);
     }
   }
 
