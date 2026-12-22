@@ -51,7 +51,15 @@ export const TEMPLATES = {
       { type: 'sandbags', pos: [0, 6], rot: 8, scale: 1 },
       { type: 'sandbags', pos: [-8, -2], rot: -25, scale: 1 },
       { type: 'platform', pos: [-9, -6], rot: 0, scale: 1 },
-      { type: 'platform', pos: [9, -14], rot: 180, scale: 1 }
+      { type: 'platform', pos: [9, -14], rot: 180, scale: 1 },
+      // تكثيف الميدان: ساتر في النص مش ساحة فاضية
+      { type: 'coverLow', pos: [0, 12.5], rot: 0, scale: 1 },
+      { type: 'coverLow', pos: [6.5, 1], rot: 90, scale: 1 },
+      { type: 'sandbags', pos: [-6, 13], rot: -15, scale: 1 },
+      { type: 'crate', pos: [6.4, -2.4], rot: 30, scale: 1 },
+      { type: 'crate', pos: [7.1, -3.5], rot: 12, scale: 1 },
+      { type: 'car', pos: [-8.6, -18], rot: 90, scale: 1 },
+      { type: 'barrel', pos: [-1.6, -17], rot: 0, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [7, -7] }, { type: 'soldier', pos: [-8, -9] },
@@ -232,7 +240,12 @@ export const TEMPLATES = {
       { type: 'coverLowWood', pos: [-4, -5], rot: 90, scale: 1 },
       { type: 'coverLowWood', pos: [4.5, -6], rot: 90, scale: 1 },
       { type: 'sandbags', pos: [0, -9], rot: 0, scale: 1 },
-      { type: 'platformWood', pos: [0, -17], rot: 180, scale: 1 }
+      { type: 'platformWood', pos: [0, -17], rot: 180, scale: 1 },
+      // ساتر في الزق نفسه: اللاعب مش مكشوف طول الطريق
+      { type: 'coverLowWood', pos: [-1.7, 13], rot: 90, scale: 1 },
+      { type: 'sandbags', pos: [1.7, 6.5], rot: 12, scale: 1 },
+      { type: 'car', pos: [1.85, 20.5], rot: 0, scale: .9 },
+      { type: 'crate', pos: [-2.1, 2.5], rot: 25, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [0, -4] },
@@ -267,16 +280,16 @@ export const TEMPLATES = {
       { type: 'ruinColumn', pos: [-15, 6], rot: 0, scale: .9 },
       { type: 'ruinColumn', pos: [15, 6], rot: 0, scale: .9 },
       { type: 'ruinSteps', pos: [-20, 2], rot: 60, scale: .9 },
-      { type: 'rock', pos: [-18, 8], rot: 0, scale: 1.6 },
-      { type: 'rock', pos: [18, 8], rot: 0, scale: 1.4 },
-      { type: 'rock', pos: [26, -10], rot: 0, scale: 1.8 },
-      { type: 'rock', pos: [-4.5, 21], rot: 0, scale: .9 },
-      { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 },
-      { type: 'rock', pos: [8, 2], rot: 0, scale: 1.5 },
-      { type: 'rock', pos: [-8, 4], rot: 0, scale: 1.3 },
+      { type: 'rock', pos: [-18, 8], rot: 12, scale: 2.7 },
+      { type: 'rock', pos: [18, 8], rot: -8, scale: 3.2 },
+      { type: 'rock', pos: [8, 2], rot: 24, scale: 2.2 },
+      { type: 'rock', pos: [-8, 4], rot: -18, scale: 2.4 },
       { type: 'coverLowStone', pos: [0, 8], rot: 0, scale: 1 },
       { type: 'coverLowStone', pos: [-14, -2], rot: 90, scale: 1 },
-      { type: 'platformStone', pos: [-13, -18], rot: 0, scale: 1 }
+      { type: 'coverLowStone', pos: [4.5, 16], rot: 0, scale: 1 },
+      { type: 'coverLowStone', pos: [-4.5, -7], rot: 90, scale: 1 },
+      { type: 'platformStone', pos: [-13, -18], rot: 0, scale: 1 },
+      { type: 'platformStone', pos: [12, -6], rot: 0, scale: 1 }
     ],
     enemies: [
       { type: 'monster', pos: [-10, -6], scale: 1.1 },

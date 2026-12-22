@@ -133,8 +133,8 @@ function groundTexture(kind) {
     g.fillStyle = Math.random() > .45 ? tint : '#ffffff';
     g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 18 + Math.random() * 52, 0, 7); g.fill();
   }
-  g.globalAlpha = .16; g.strokeStyle = '#000'; g.lineWidth = 1.4;
-  for (let i = 0; i < 26; i++) {
+  g.globalAlpha = .22; g.strokeStyle = '#000'; g.lineWidth = 1.9;
+  for (let i = 0; i < 38; i++) {
     g.beginPath();
     let x = Math.random() * 256, y = Math.random() * 256;
     g.moveTo(x, y);
@@ -433,7 +433,7 @@ export class GameRuntime {
     const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0 });
     {
       const tx = gInfo.tex ? streetTex() : groundTexture(env.ground);
-      tx.repeat.set(size * (gInfo.tex ? 2 : 1.05), size * (gInfo.tex ? 2 : 1.05));
+      tx.repeat.set(size * (gInfo.tex ? 2 : .38), size * (gInfo.tex ? 2 : .38));
       // بلاط مكرر بشكل باين في القوالب المفتوحة: مرايا بدل تكرار حاد + أنيسوتروبي
       if (!gInfo.tex) { tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.anisotropy = 8; }
       gMat.map = tx;
@@ -452,18 +452,25 @@ export class GameRuntime {
     // الأفق المتكسر اتشال بالكامل: كان بيبان كحيطة/جبال رمادية في القوالب المفتوحة
 
     // حصى وصخور صغيرة على الأرض عشان الأرض مش لون واحد
-    if (env.ground !== 'street') {
+    // كثافة الحصى لكل قالب: صفر على الأرض المرصوفة، رقم صغير على الأرض الطبيعية
+    const groundDetail = env.groundDetail != null ? env.groundDetail
+      : (env.ground === 'street' || env.ground === 'asphalt') ? 0 : 24;
+    if (groundDetail > 0) {
       const stoneMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: .95, metalness: 0 });
-      const stones = new THREE.Group();
-      for (let i = 0; i < 90; i++) {
+      const stones = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), stoneMat, groundDetail);
+      const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), v4 = new THREE.Vector3(), s4 = new THREE.Vector3();
+      for (let i = 0; i < groundDetail; i++) {
         const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * size * .95;
-        const sc = rnd(.12, .55);
-        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(sc, 0), stoneMat);
-        m.position.set(Math.cos(a) * r, sc * .5, Math.sin(a) * r);
-        m.rotation.set(Math.random(), Math.random(), Math.random());
-        m.castShadow = false; m.receiveShadow = true;
-        stones.add(m);
+        const sc = rnd(.16, .62);
+        e4.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+        q4.setFromEuler(e4);
+        v4.set(Math.cos(a) * r, sc * .42, Math.sin(a) * r);
+        s4.set(sc, sc * .82, sc);
+        m4.compose(v4, q4, s4);
+        stones.setMatrixAt(i, m4);
       }
+      stones.instanceMatrix.needsUpdate = true;
+      stones.castShadow = false; stones.receiveShadow = true;
       stones.userData.noBlock = true;
       scene.add(stones);
     }
@@ -945,7 +952,7 @@ export class GameRuntime {
     scene.add(camera);
     this.camera = camera;
     // كشاف ملازم للكاميرا: اللاعب لازم يبان على أي أرضية (رملة فاتحة أو أسفلت غامق)
-    const camLight = new THREE.PointLight('#ffe6c4', 16, 24, 2);
+    const camLight = new THREE.PointLight('#ffe6c4', 9, 42, 2);
     camLight.position.set(.8, .4, 1.2);
     camera.add(camLight);
     this.camLight = camLight;
