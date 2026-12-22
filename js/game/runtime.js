@@ -2020,6 +2020,14 @@ export class GameRuntime {
       // ظل ناعم مرة واحدة — الـflat shading كان بيعمل بقع مستطيلة على البنطلون
       this._smoothDone = true;
       this.playerBody.traverse(o => { if (o.isMesh && o.material) { o.material.flatShading = false; o.material.needsUpdate = true; } });
+      // البنطلون لون واحد: الموديل جاي مقسوم ميشين بلونين، فبيبان بقع مستطيلة
+      this.playerBody.traverse(o => {
+        if (o.isMesh && o.material && /legs/i.test(o.name)) {
+          o.material = o.material.clone();
+          o.material.color = new THREE.Color('#52462c');
+          o.material.needsUpdate = true;
+        }
+      });
     }
     if (this.gunMesh && !this.gunHand && this.playerBody) {
       // أي فرع بناء ما لقاش عظمة إيد: ندوّر على الساعد/الكف مرة واحدة
