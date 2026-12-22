@@ -123,7 +123,7 @@ function blobTex() {
   return t;
 }
 
-function detailTex() {
+function detailTex(lightOk) {
   // طبقة تفاوت كبيرة فوق الأرض: بتكسر تكرار البلاط/الشقوق بشبكة تانية مختلفة المقاس
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
@@ -138,8 +138,8 @@ function detailTex() {
     g.fillStyle = gr;
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
-  // بقع فاتحة: نص شفافيتها تاني (كانت بتقرا بقع مسطحة)
-  for (let i = 0; i < 40; i++) {
+  // بقع فاتحة: على سطح فاتح بس. البقعة الفاتحة على أرض غامقة بتقرا عيب في السطح
+  if (lightOk) for (let i = 0; i < 40; i++) {
     const x = Math.random() * 256, y = Math.random() * 256, r = 4 + Math.random() * 12;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
     const a = .012 + Math.random() * .026;
@@ -529,7 +529,9 @@ export class GameRuntime {
     scene.add(ground);
     // طبقة تفاوت بمقاس مختلف فوق الأرض — بتكسر أي تكرار باين
     {
-      const dTex = detailTex();
+      const gc = new THREE.Color(gInfo.color);
+      const gLum = gc.r * .3 + gc.g * .59 + gc.b * .11;
+      const dTex = detailTex(gLum > .42);
       dTex.repeat.set(6, 6);
       const night = env.light === 'night' || env.light === 'alley' || env.light === 'dusk';
       const dMat = new THREE.MeshBasicMaterial({ map: dTex, transparent: true, opacity: night ? .16 : .5, depthWrite: false });
@@ -1851,7 +1853,7 @@ export class GameRuntime {
     else if (this.objective === 'collect') subTxt = 'اجمع كل الصناديق';
     else if (this.objective === 'reach') subTxt = 'اوصل للدائرة الخضراء';
     const wt = (this.cfg && this.cfg.rules && this.cfg.rules.waves) || this.waveTotal;
-    if (wt) subTxt = `${arNum(wt)} موجات — اصمد لآخرها`;
+    if (wt) subTxt = `استحمل ${arNum(wt)} موجات واقتل كل عدو فيها`;
     const waves = `<p class="sub">${subTxt}</p>`;
     box.innerHTML = `<h1>${title}</h1>${waves}
       <p class="best">${this.best > 0 ? 'أعلى نتيجة: ' + Math.round(this.best) : 'لسه مفيش نتيجة'}</p>
@@ -3482,17 +3484,17 @@ export class GameRuntime {
     const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${Math.round(this.best)}`;
     const secs = Math.max(1, Math.round(this.state.elapsed || 0));
     const timeLine = `الزمن: ${secs} ثانية`;
-    const winHead = this.waveTotal ? 'انتصرت' : 'نجحت';
+    const winHead = this.waveTotal ? 'كسبت' : 'نجحت';
     let winBody;
     if (this.waveTotal) winBody = 'خلصت الموجات التلاتة.';
     else if (this.objective === 'collect') winBody = `جمعت ${arNum(this.pickups ? this.pickups.length : 3)} حاجات وفتحت باب الضريح.`;
     else if (this.objective === 'survive') winBody = 'صمدت لآخر الوقت.';
     else if (this.objective === 'reach') winBody = 'وصلت للمخرج.';
     else winBody = 'خلصت المهمة كلها.';
-    box.innerHTML = `<h2>${win ? winHead : 'مات'}</h2>
-      <p>${win ? winBody : 'الأعداء وصّلوك. جرّب تاني.'}</p>
+    box.innerHTML = `<h2>${win ? winHead : 'خسرت'}</h2>
+      <p>${win ? winBody : 'الأعداء وصّلوك. حاول تاني.'}</p>
       <p class="score">${win ? timeLine + ' · ' : ''}النقط: ${Math.round(sc)} · ${bestLine}</p>
-      <div class="row"><button class="again" type="button">العب تاني</button><button class="exit" type="button">خروج</button></div>`;
+      <div class="row"><button class="again" type="button">حاول تاني</button><button class="exit" type="button">خروج</button></div>`;
     this.host.appendChild(box);
     box.querySelector('.again').onclick = () => { this.hooks.onRestart && this.hooks.onRestart(); };
     box.querySelector('.exit').onclick = () => { this.hooks.onExit && this.hooks.onExit(); };
