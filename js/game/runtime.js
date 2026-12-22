@@ -1120,27 +1120,6 @@ export class GameRuntime {
         o.material.emissiveIntensity = 1.05;
         o.material.userData.baseEmissive = 1.05;
       });
-      // خوذة غامقة وشريط أحمر على الراس عشان يبان «عدو» من بعيد
-      let headB = null;
-      body0.traverse(o => {
-        if (!headB && o.isBone && /head/i.test(o.name || '') && !/top|fore|end/i.test(o.name || '')) headB = o;
-      });
-      if (headB) {
-        const helm = new THREE.Mesh(
-          new THREE.SphereGeometry(.145, 14, 10, 0, Math.PI * 2, 0, Math.PI * .62),
-          new THREE.MeshStandardMaterial({ color: '#20262b', roughness: .85, metalness: .25 })
-        );
-        helm.position.y = .04;
-        helm.layers.enable(1);
-        headB.add(helm);
-        const visor = new THREE.Mesh(
-          new THREE.BoxGeometry(.22, .045, .02),
-          new THREE.MeshStandardMaterial({ color: '#2a0a0a', emissive: '#c8201a', emissiveIntensity: 1.5, roughness: .4 })
-        );
-        visor.position.set(0, .02, .13);
-        visor.layers.enable(1);
-        headB.add(visor);
-      }
       // علامة حمرا عريضة على الصدر تتقري من ٧ متر + سلاح في الإيد
       let chestB = null, armB = null;
       body0.traverse(o => {
