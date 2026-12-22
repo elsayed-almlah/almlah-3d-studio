@@ -3222,6 +3222,16 @@ export class GameRuntime {
         this.pushOutOfProps(e.root, e.radius);
         e.root.position.x = clamp(e.root.position.x, -lim, lim);
         e.root.position.z = clamp(e.root.position.z, -lim, lim);
+        // سقف صارم للمسافة من اللاعب: مفيش عدو يبعد أكتر من ٤٠ متر، مهما حصل في المسار.
+        // قبل كده أعداء كانوا بيزحلقوا لأركان الخريطة ويقفوا بره متناول اللاعب فالموجة عمرها ما تخلص.
+        {
+          const pdx = e.root.position.x - p.x, pdz = e.root.position.z - p.z;
+          const pdd = Math.hypot(pdx, pdz);
+          if (pdd > 40) {
+            e.root.position.x = p.x + (pdx / pdd) * 40;
+            e.root.position.z = p.z + (pdz / pdd) * 40;
+          }
+        }
         e.lastMoved = Math.hypot(e.root.position.x - px0, e.root.position.z - pz0);
         // لو اتزنق تمامًا (مش بيتحرك ولا سنتيمتر) — يبطل المسار ويجرب الاتجاه المباشر
         if (e.lastMoved < .012 && e.aggro && d > keep * 1.1) {
