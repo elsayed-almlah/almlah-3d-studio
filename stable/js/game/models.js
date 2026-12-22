@@ -375,7 +375,7 @@ export function buildProp(type) {
         g.add(mesh(B(w, .07, d), rail, px, 3.35, pz));
         g.add(mesh(B(w, .06, d), rail, px, 2.85, pz));
       }
-      g.userData.walk = { hx: 3.5, hz: 3.5, top: 2.4, ramp: { z0: -7.4, z1: -3.6, w: 2.4 } };
+      g.userData.walk = { hx: 3.5, hz: 3.5, top: 2.4, ramp: { z0: -7.6, z1: -3.2, w: 2.4 } };
       break;
     }
     case 'crate': {

@@ -2095,7 +2095,7 @@ export class GameRuntime {
 
     // ارتفاع الأرض (منصة/منحدر)
     const gy = this.groundHeightAt(p.position.x, p.position.z);
-    p.position.y += (gy - p.position.y) * Math.min(1, dt * 12);
+    p.position.y += (gy - p.position.y) * Math.min(1, dt * 18);
 
     // اتجاه الجسم
     if (len > .05) {
@@ -2268,7 +2268,7 @@ export class GameRuntime {
     for (const o of this.props || []) {
       if (!o.userData.blocks) continue;
       // واقف فوق المنصة؟ متدفعوش برّه
-      if (o.userData.walk && obj.position.y > o.userData.walk.top - .35) continue;
+      if (o.userData.walk && obj.position.y > o.userData.walk.top - .55) continue;
       // المنصة: التصادم على سطحها بس، مش على المنحدر
       const box = o.userData.walk ? { hx: o.userData.walk.hx, hz: o.userData.walk.hz } : this.propBox(o);
       const dx = obj.position.x - o.position.x, dz = obj.position.z - o.position.z;
