@@ -1273,17 +1273,12 @@ export class GameRuntime {
       // هالة محسوبة من مقاس الجسم نفسه: قطرها أكبر من الطول بـ~٢٠٪
       // هالة خفيفة حوالين الجسم نفسه + ضباب على الأرض — مش كرة كبيرة
       {
-        const hm = new THREE.MeshBasicMaterial({ color: '#39424d', transparent: true, opacity: .045, depthWrite: false, fog: true });
-        hm.userData.ghost = true;
-        const halo = new THREE.Mesh(new THREE.SphereGeometry(bodyH * .58, 18, 12), hm);
-        halo.position.y = bodyH * .5;
-        halo.userData.ghost = true;
-        root.add(halo);
-        const gm = new THREE.MeshBasicMaterial({ color: '#2f3843', transparent: true, opacity: .16, depthWrite: false, fog: true });
+        // ضباب عند الرجلين بس — مفيش كورة حوالين الجسم
+        const gm = new THREE.MeshBasicMaterial({ color: '#2f3843', transparent: true, opacity: .13, depthWrite: false, fog: true });
         gm.userData.ghost = true;
-        const haze = new THREE.Mesh(new THREE.SphereGeometry(bodyH * .42, 16, 10), gm);
-        haze.scale.set(1, .18, 1);
-        haze.position.y = bodyH * .05;
+        const haze = new THREE.Mesh(new THREE.SphereGeometry(bodyH * .40, 16, 10), gm);
+        haze.scale.set(1, .16, 1);
+        haze.position.y = bodyH * .04;
         haze.userData.ghost = true;
         root.add(haze);
       }
@@ -1298,24 +1293,22 @@ export class GameRuntime {
       root.userData.body = gbody;
       // خامة الشبح: رمادي باهت شبه دخان — مش أزرق مضيء (ده اللي كان بيقوله «بلاستيك»)
       const gMat = new THREE.MeshStandardMaterial({
-        color: '#5a6674', transparent: true, opacity: .5, roughness: 1,
-        metalness: 0, depthWrite: false
+        color: '#aebacd', transparent: true, opacity: .42, roughness: 1,
+        metalness: 0, depthWrite: false, emissive: '#8fa6bd', emissiveIntensity: .28
       });
       gMat.userData.ghost = true;
       gbody.traverse(o => {
         if (o.isMesh) { o.castShadow = false; o.material = gMat; }
       });
-      // هالة ضبابية حواليه — حدود ناعمة بدل جسم صلب
+      // ضباب عند الرجلين بدل الكورة الكبيرة حوالين الجسم
       const gh = Math.max(1.6, (gbb.max.y - gbb.min.y));
-      for (const [rr, oo] of [[.34, .035], [.46, .022], [.60, .012]]) {
-        const hm = new THREE.MeshBasicMaterial({ color: '#3a444f', transparent: true, opacity: oo, depthWrite: false, fog: true });
-        hm.userData.ghost = true;
-        const halo = new THREE.Mesh(new THREE.SphereGeometry(gh * rr, 14, 10), hm);
-        halo.scale.set(1, 1.35, 1);
-        halo.position.y = gh * .55;
-        halo.userData.ghost = true;
-        root.add(halo);
-      }
+      const hazeM = new THREE.MeshBasicMaterial({ color: '#3a444f', transparent: true, opacity: .12, depthWrite: false, fog: true });
+      hazeM.userData.ghost = true;
+      const haze = new THREE.Mesh(new THREE.SphereGeometry(gh * .34, 16, 10), hazeM);
+      haze.scale.set(1, .16, 1);
+      haze.position.y = gh * .05;
+      haze.userData.ghost = true;
+      root.add(haze);
     } else if (t.model === 'ghost') {
       root = buildGhost();
     } else if (this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
