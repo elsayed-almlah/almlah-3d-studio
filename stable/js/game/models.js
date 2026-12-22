@@ -1,7 +1,7 @@
 // مكتبة الأصول ثلاثية الأبعاد لمصنع الألعاب: عناصر مشهد + كائنات.
 import * as THREE from 'three';
 
-let cacheFacade = null, cacheFacadeMat = null, cacheTopMat = null, cacheCurbMat = null, cachePoolTex = null;
+let cacheFacade = null, cacheFacadeMat = null, cacheFacadeMats = null, facadeN = 0, cacheTopMat = null, cacheCurbMat = null, cachePoolTex = null;
 
 const cache = new Map();
 const mat = (color, opts = {}) => {
@@ -513,11 +513,15 @@ export function buildProp(type) {
       // خامة واحدة لكل مبنى (نداء رسم واحد بدل ٦) وتكستشر مشترك
       if (!cacheFacade) {
         cacheFacade = facadeTex(); cacheFacade.repeat.set(2.4, 1);
-        cacheFacadeMat = new THREE.MeshStandardMaterial({ map: cacheFacade, roughness: .95 });
+        // أربع درجات لون مختلفة عشان الشارع مايبقاش نفس الحيطة مكررة
+        cacheFacadeMats = ['#ffffff', '#d9cdb8', '#b98a68', '#c6cbd0'].map(c =>
+          new THREE.MeshStandardMaterial({ map: cacheFacade, color: c, roughness: .95 }));
+        cacheFacadeMat = cacheFacadeMats[0];
         cacheTopMat = mat('#3f3d3a', { roughness: .95 });
         cacheCurbMat = mat('#5a5854', { roughness: .95 });
       }
-      const bm = new THREE.Mesh(new THREE.BoxGeometry(4, 6, 10), cacheFacadeMat);
+      const idx = facadeN++ % 4;
+      const bm = new THREE.Mesh(new THREE.BoxGeometry(4, 6, 10), cacheFacadeMats[idx]);
       bm.position.set(0, 3, 0);
       bm.castShadow = true; bm.receiveShadow = true;
       g.add(bm);
@@ -525,6 +529,33 @@ export function buildProp(type) {
       g.add(mesh(B(4.3, .28, 10.3), cacheTopMat, 0, 6.1, 0));
       // رصيف صغير تحت
       g.add(mesh(B(4.2, .22, 10.2), cacheCurbMat, 0, .11, 0));
+      // تفاصيل صغيرة تكسر تكرار الواجهة
+      {
+        const wood = mat('#3b2a17', { roughness: .95 });
+        const dark = mat('#1d1f22', { roughness: .9 });
+        const steel = mat('#4a4f55', { metalness: .3, roughness: .7 });
+        const damp = new THREE.MeshStandardMaterial({ color: '#23241f', roughness: 1, transparent: true, opacity: .42 });
+        for (const sx of [1, -1]) {
+          const fx = sx * 2.02;
+          // وصمة رطوبة أسفل الحيطة
+          g.add(mesh(B(.02, .95, 9.7), damp, fx, .48, 0));
+          if (idx === 0) {          // باب خشب
+            g.add(mesh(B(.07, 2.25, 1.12), wood, fx, 1.13, 2.1));
+            g.add(mesh(B(.12, .12, 1.34), steel, fx, 2.32, 2.1));
+          } else if (idx === 1) {   // شبابيك بشيش خشب
+            for (const z of [-2.4, 1.2]) {
+              g.add(mesh(B(.06, 1.05, .62), wood, fx, 4.15, z));
+              g.add(mesh(B(.06, 1.05, .62), wood, fx, 4.15, z + .66));
+            }
+          } else if (idx === 2) {   // تكييف
+            g.add(mesh(B(.44, .38, .52), steel, fx + sx * .22, 4.5, -1.8));
+            g.add(mesh(B(.5, .05, .1), dark, fx + sx * .22, 4.28, -1.8));
+          } else {                  // ماسورة نازلة
+            const pipe = mesh(C(.055, .055, 5.4, 8), dark, fx + sx * .06, 2.7, 4.5);
+            g.add(pipe);
+          }
+        }
+      }
       break;
     }
     case 'signShop': { g.add(buildSign('بقالة', '#d8c26a', '#241a08')); break; }
@@ -532,14 +563,14 @@ export function buildProp(type) {
     case 'signCafe': { g.add(buildSign('قهوة', '#c8763a', '#1a0f06')); break; }
     case 'signBakery': { g.add(buildSign('مخبز', '#cfc7b4', '#241d12')); break; }
     case 'balcony': {
-      const metal = mat('#1a1d21', { metalness: .65, roughness: .55 });
-      const slab = mat('#3b3630', { roughness: .95 });
-      g.add(mesh(B(2.6, .14, 1.1), slab, 0, 3.1, .55));
-      for (let i = 0; i < 10; i++) g.add(mesh(B(.035, .95, .035), metal, -1.24 + i * .275, 3.65, 1.06));
-      g.add(mesh(B(2.6, .05, .05), metal, 0, 4.12, 1.06));
-      g.add(mesh(B(2.6, .04, .04), metal, 0, 3.35, 1.06));
+      const metal = mat('#454b52', { metalness: .35, roughness: .62 });
+      const slab = mat('#4a443c', { roughness: .95 });
+      g.add(mesh(B(2.6, .12, .8), slab, 0, 3.1, .4));
+      for (let i = 0; i < 10; i++) g.add(mesh(B(.022, .9, .022), metal, -1.24 + i * .275, 3.6, .78));
+      g.add(mesh(B(2.6, .04, .04), metal, 0, 4.04, .78));
+      g.add(mesh(B(2.6, .03, .03), metal, 0, 3.32, .78));
       // شبك تحت الدرابزين
-      g.add(mesh(B(2.6, .5, .02), mat('#101214', { roughness: .9, transparent: true, opacity: .55 }), 0, 3.62, 1.05));
+      g.add(mesh(B(2.6, .44, .015), mat('#2a2d30', { roughness: .9, transparent: true, opacity: .38 }), 0, 3.58, .77));
       break;
     }
     case 'clothesline': {
