@@ -1111,14 +1111,14 @@ export class GameRuntime {
         o.material = o.material.clone();
         // العدو لابس هدوم غامقة (مش جسم عريان): نضرب لون الجلد في غامق ونميله لزيتي/كحلي
         if (o.material.color) {
-          o.material.color = o.material.color.clone().multiplyScalar(.62)
-            .lerp(tintE2 || new THREE.Color('#1e2126'), .82);
+          o.material.color = o.material.color.clone().multiplyScalar(.38)
+            .lerp(tintE2 || new THREE.Color('#23262b'), .85);
         }
         o.material.roughness = .95;
         o.material.metalness = .04;
-        o.material.emissive = new THREE.Color('#3a3f45');
-        o.material.emissiveIntensity = 1.15;
-        o.material.userData.baseEmissive = 1.15;
+        o.material.emissive = new THREE.Color('#33383e');
+        o.material.emissiveIntensity = 1.05;
+        o.material.userData.baseEmissive = 1.05;
       });
       // خوذة غامقة وشريط أحمر على الراس عشان يبان «عدو» من بعيد
       let headB = null;
@@ -2503,6 +2503,17 @@ export class GameRuntime {
           if (!o.isMesh || !o.material || !o.material.userData || !o.material.userData.ghost) return;
           o.material.opacity += (targetOp - o.material.opacity) * Math.min(1, dt * 9);
         });
+      }
+
+      // العدو ما يدخلش جوه اللاعب — مسافة دنيا حواليه
+      {
+        const dxp = e.root.position.x - p.x, dzp = e.root.position.z - p.z;
+        const ddp = Math.hypot(dxp, dzp);
+        const minP = (e.radius || .4) + .75;
+        if (ddp > 1e-4 && ddp < minP) {
+          e.root.position.x = p.x + (dxp / ddp) * minP;
+          e.root.position.z = p.z + (dzp / ddp) * minP;
+        }
       }
 
       // تباعد: كل عدو يقف لوحده، مفيش تكتّل فوق بعض
