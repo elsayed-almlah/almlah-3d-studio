@@ -51,7 +51,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [2, -19] }, { type: 'soldier', pos: [-3, -13] },
       { type: 'zombie', pos: [7, 2] }
     ],
-    player: { pos: [0, 22], outfit: '#33402c' },
+    player: { pos: [0, 22], outfit: '#33402c', model: 'civilian' },
     rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 5, enemyHpMul: .72, enemyDmgMul: .9 }
   },
   horror: {

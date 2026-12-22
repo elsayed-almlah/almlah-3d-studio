@@ -11,6 +11,7 @@ import { sfxSettings, saveSfx } from './settings.js';
 export const SOLDIER_URL = new URL('../../../assets/soldier.glb', import.meta.url).href;
 export const CREATURE_URL = new URL('../../../assets/creature.glb', import.meta.url).href;
 export const GHOST_URL = new URL('../../../assets/people/mage.glb', import.meta.url).href;
+export const CIVIL_URL = new URL('../../../assets/people/casual_m.glb', import.meta.url).href;
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 function arNum(n) {
@@ -138,6 +139,15 @@ export function loadCreature() {
     new GLTFLoader().load(CREATURE_URL, g => res(g), undefined, e => rej(e));
   });
   return creatureCache;
+}
+
+let civilCache = null;
+export function loadCivilian() {
+  if (civilCache) return civilCache;
+  civilCache = new Promise((res, rej) => {
+    new GLTFLoader().load(CIVIL_URL, g => res(g), undefined, e => rej(e));
+  });
+  return civilCache;
 }
 
 let ghostCache = null;
@@ -482,6 +492,8 @@ export class GameRuntime {
     this.soldier = soldier;
     // مجسم الشبح: شخص مخطوف/بالطو مش جندي مدرّع
     try { this.ghostModel = await loadGhostModel(); } catch (e) { this.ghostModel = null; }
+    // شخصية مدنية للقوالب اللي مش عسكرية (الرعب)
+    try { this.civilModel = await loadCivilian(); } catch (e) { this.civilModel = null; }
     step(74);
 
     // قالب أعداء واقعي (HumanForge) بلبس عسكري غامق
@@ -524,6 +536,37 @@ export class GameRuntime {
       if (this.playerActs.Idle) this.playerActs.Idle.reset().play();
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
       const hand = body.getObjectByName('RightHand') || body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand');
+      if (hand) {
+        this.gunHand = hand;
+        gun.scale.setScalar(.62);
+        gun.rotation.set(0, Math.PI, 0);
+        gun.position.set(.26, 1.05, .1);
+        player.add(gun);
+        this.gunInHand = true;
+      } else {
+        gun.position.set(.34, 1.25, .45);
+        player.add(gun);
+        this.gunInHand = false;
+      }
+      this.gunMesh = gun;
+    } else if (soldier && cfg.player && cfg.player.model === 'civilian' && this.civilModel) {
+      // شخصية مدنية (مش جندي مدرّع) بكليبات المشي من مجسم الجندي
+      const body = skeletonClone(this.civilModel.scene);
+      body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
+      let cbb = new THREE.Box3().setFromObject(body);
+      const ch0 = Math.max(.1, cbb.max.y - cbb.min.y);
+      body.scale.multiplyScalar(1.82 / ch0);
+      cbb = new THREE.Box3().setFromObject(body);
+      body.position.y -= cbb.min.y;
+      player.add(body);
+      this.playerBody = body;
+      const cclips = bindClipsTo(body, soldier.animations || []);
+      this.playerMixer = new THREE.AnimationMixer(body);
+      this.playerActs = {};
+      for (const c of cclips) this.playerActs[c.name] = this.playerMixer.clipAction(c);
+      this.playPlayer('Idle');
+      const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
+      const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand') || body.getObjectByName('RightHand');
       if (hand) {
         this.gunHand = hand;
         gun.scale.setScalar(.62);
