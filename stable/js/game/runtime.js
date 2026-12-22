@@ -1620,6 +1620,7 @@ export class GameRuntime {
       <div class="g-perf" hidden></div>
       <div class="g-flash"></div>
       <div class="g-center"></div>
+      <div class="g-foe" hidden><b>▲</b><span></span></div>
       <div class="g-touch">
         <div class="g-stick"><i></i></div>
         <div class="g-btns"><button class="g-weap" type="button">مسدس</button><button class="g-fire" type="button" aria-label="اضرب"><svg viewBox="0 0 32 22" width="34" height="24" aria-hidden="true"><path d="M2 5h20v5h4v4h-9l-2 6h-5l1.6-6H8v3H3z" fill="currentColor"/><circle cx="24.5" cy="7.5" r="1.6" fill="#f3d97a"/></svg></button><button class="g-reload" type="button">↻</button><button class="g-crouch" type="button" aria-label="اقرفص">⤓</button></div>
@@ -1637,6 +1638,9 @@ export class GameRuntime {
       crouchBtn: hud.querySelector('.g-crouch'),
       flash: hud.querySelector('.g-flash'),
       center: hud.querySelector('.g-center'),
+      foe: hud.querySelector('.g-foe'),
+      foeArrow: hud.querySelector('.g-foe b'),
+      foeTxt: hud.querySelector('.g-foe span'),
       hit: hud.querySelector('.g-hit'),
       touch: hud.querySelector('.g-touch'),
       stick: hud.querySelector('.g-stick'),
@@ -2078,21 +2082,29 @@ export class GameRuntime {
 
   farSpawn() {
     const p = this.player.position;
-    const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 4;
+    const size = (this.cfg.env && this.cfg.env.size) || 70;
+    const lim = size - 4;
+    // مسافة قصوى من اللاعب: عدو على ١٠٨ متر في خريطة فاضية = اللاعب يلف لحد ما يزهق ويقفل اللعبة
+    const maxD = Math.max(26, size * .55);
+    const okD = (x, z) => {
+      const d = Math.hypot(x - p.x, z - p.z);
+      return d > 14 && d <= maxD;
+    };
     // لو القالب فيه نقاط مسار مكتوبة بيد، استخدمها الأول — دي مضمون إنها جوه اللعب
-    const authored = (this.cfg && Array.isArray(this.cfg.nav) ? this.cfg.nav : [])
-      .filter(n => Math.hypot(n[0] - p.x, n[1] - p.z) > 14);
+    const authored = (this.cfg && Array.isArray(this.cfg.nav) ? this.cfg.nav : []).filter(n => okD(n[0], n[1]));
     if (authored.length) {
       const n = authored[Math.floor(Math.random() * authored.length)];
       return [n[0], n[1]];
     }
-    const nodes = (this.nav && this.nav.N ? this.nav.N : []).filter(n => Math.hypot(n.x - p.x, n.z - p.z) > 16 && Math.abs(n.x) < lim && Math.abs(n.z) < lim);
+    const nodes = (this.nav && this.nav.N ? this.nav.N : []).filter(n => okD(n.x, n.z) && Math.abs(n.x) < lim && Math.abs(n.z) < lim);
     if (nodes.length) {
       const n = nodes[Math.floor(Math.random() * nodes.length)];
       return [n.x, n.z];
     }
+    // مفيش نقطة مناسبة: نقطة على دايرة حوالين اللاعب جوه الحد
     const a = Math.random() * Math.PI * 2;
-    return [Math.cos(a) * lim * .7, Math.sin(a) * lim * .7];
+    const r = Math.min(maxD * .9, lim * .7);
+    return [clamp(p.x + Math.cos(a) * r, -lim, lim), clamp(p.z + Math.sin(a) * r, -lim, lim)];
   }
 
   // خلطة الأعداء لكل موجة — كل ما الموجة تعلّى الأنواع بتتنوّع والأرقام بتزيد
@@ -2377,8 +2389,9 @@ export class GameRuntime {
     p.position.x += vx * speed * dt;
     p.position.z += vz * speed * dt;
 
-    // حدود الملعب
-    const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 2;
+    // حدود الملعب: جوه المنطقة المبنية. الحد القديم (size-2) كان بيسيب اللاعب يمشي في الفراغ
+    // بره المباني ويزنق نفسه في ركن ما حدش بيوصله.
+    const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) * .55;
     p.position.x = clamp(p.position.x, -lim, lim);
     p.position.z = clamp(p.position.z, -lim, lim);
 
@@ -3510,6 +3523,26 @@ export class GameRuntime {
 
   updateHud(dt) {
     const s = this.state;
+    // مؤشر اتجاه آخر عدو: لو العدو بعيد، سهم بيوريك فين — بدل ما تلف في خريطة فاضية
+    if (this.el && this.el.foe && this.player && this.enemies) {
+      let best = null, bd = 1e9;
+      for (const e of this.enemies) {
+        if (e.dead || !e.root) continue;
+        const d = e.root.position.distanceTo(this.player.position);
+        if (d < bd) { bd = d; best = e; }
+      }
+      const show = !!best && s.phase === 'playing' && bd > 26;
+      this.el.foe.hidden = !show;
+      if (show) {
+        const p = this.player.position, t = best.root.position;
+        const bearing = Math.atan2(-(t.x - p.x), -(t.z - p.z));
+        let rel = bearing - this.yaw;
+        while (rel > Math.PI) rel -= Math.PI * 2;
+        while (rel < -Math.PI) rel += Math.PI * 2;
+        this.el.foeArrow.style.transform = 'rotate(' + (-rel * 180 / Math.PI).toFixed(0) + 'deg)';
+        this.el.foeTxt.textContent = Math.round(bd) + ' م';
+      }
+    }
     if (s.phase === 'playing') s.elapsed = (s.elapsed || 0) + dt;
     if (this.timeLimit > 0) {
       if (this.objective === 'survive') {
