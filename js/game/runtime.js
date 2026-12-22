@@ -965,7 +965,7 @@ export class GameRuntime {
         body.traverse(o => { if (o.isBone) { any = true; v.setFromMatrixPosition(o.matrixWorld); a = Math.min(a, v.y); b = Math.max(b, v.y); } });
         return any ? { lo: a, hi: b } : null;
       };
-      const targetH = (t.model === 'dragon' ? 4.5 : 2.5) * scale;
+      const targetH = (t.model === 'dragon' ? 3.8 : 2.5) * scale;
       let sy = boneY();
       if (sy && sy.hi - sy.lo > .02) {
         body.scale.multiplyScalar(targetH / (sy.hi - sy.lo));
@@ -1020,10 +1020,14 @@ export class GameRuntime {
       if (idle) { idle.reset().play(); enemy.curAct = idle; }
     } else if (root.userData.creatureBody && root.userData.clips && root.userData.clips.length) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.creatureBody);
+      // أسماء كليبات Mixamo/Quaternius بتيجي بشكل "Armature|Flying_Idle" — نطبّعها قبل المطابقة
       const byName = {};
-      for (const clip of root.userData.clips) byName[clip.name.toLowerCase()] = clip;
-      const pick = (...names) => names.map(n => byName[n.toLowerCase()]).find(Boolean);
-      const idleClip = pick('Survey', 'Idle'), walkClip = pick('Walk'), runClip = pick('Run');
+      const norm = n => String(n).split('|').pop().toLowerCase().replace(/[^a-z0-9]+/g, '');
+      for (const clip of root.userData.clips) byName[norm(clip.name)] = clip;
+      const pickRe = re => root.userData.clips.find(c => re.test(norm(c.name)));
+      const idleClip = pickRe(/idle|survey|breath|fly/) || root.userData.clips[0];
+      const walkClip = pickRe(/walk|move|fly/) || idleClip;
+      const runClip = pickRe(/run|fast|sprint/) || walkClip;
       if (idleClip) enemy.acts.Idle = enemy.mixer.clipAction(idleClip);
       if (walkClip) enemy.acts.Walk = enemy.mixer.clipAction(walkClip);
       if (runClip) enemy.acts.Run = enemy.mixer.clipAction(runClip);
