@@ -19,7 +19,8 @@ export const MONSTER_URL = new URL('../../assets/people/monster_scary.glb', impo
 // الأرقام لاتينية في كل حاجة (قاعدة المستخدم): العداد والنقط والموجة والذخيرة كلهم لاتيني،
 // فلو الأرقام في النصوص كانت عربية-هندية بيبقى فيه خليط. الدالة سايبينها بنفس الاسم.
 function arNum(n) {
-  return String(n);
+  const d = '٠١٢٣٤٥٦٧٨٩';
+  return String(n).replace(/[0-9]/g, c => d[+c]);
 }
 
 const USE_GHOST_MODEL = false; // مجسم mage اتراجع: شكله مش إنسان واقف واضح
@@ -2042,7 +2043,7 @@ export class GameRuntime {
     if (wt) subTxt = `اصمد ${arNum(wt)} موجات واقتل كل عدو فيها`;
     const waves = `<p class="sub">${subTxt}</p>`;
     box.innerHTML = `<h1>${title}</h1>${waves}
-      <p class="best">${this.best > 0 ? 'أعلى نتيجة: ' + Math.round(this.best) : 'لسه مفيش نتيجة'}</p>
+      <p class="best">${this.best > 0 ? 'أعلى نتيجة: ' + arNum(Math.round(this.best)) : 'لسه مفيش نتيجة'}</p>
       <button class="go" type="button">ابدأ اللعب</button>`;
     this.host.appendChild(box);
     if (this.hud) this.hud.classList.add('g-wait');
@@ -4101,9 +4102,9 @@ export class GameRuntime {
     box.className = 'g-end ' + (win ? 'win' : 'lose');
     const sc = this.state.score;
     if (sc > this.best) { this.best = sc; try { localStorage.setItem(this._bestKey || 'almlah_best_score', String(sc)); } catch (e) { } }
-    const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${Math.round(this.best)}`;
+    const bestLine = sc >= this.best ? 'أعلى نتيجة جديدة!' : `أعلى نتيجة: ${arNum(Math.round(this.best))}`;
     const secs = Math.max(1, Math.round(this.state.elapsed || 0));
-    const timeLine = `الزمن: ${secs} ثانية`;
+    const timeLine = `الزمن: ${arNum(secs)} ثانية`;
     const winHead = this.waveTotal ? 'كسبت' : 'نجحت';
     let winBody;
     if (this.waveTotal) winBody = `خلصت الموجات الـ${arNum(this.waveTotal)}.`;
@@ -4113,7 +4114,8 @@ export class GameRuntime {
     else winBody = 'خلصت المهمة كلها.';
     box.innerHTML = `<h2>${win ? winHead : 'خسرت'}</h2>
       <p>${win ? winBody : 'الأعداء لحقوك. حاول تاني.'}</p>
-      <p class="score">${win ? timeLine + ' · ' : ''}النقط: ${Math.round(sc)} · ${bestLine}</p>
+      <p class="score">${win ? timeLine + ' · ' : ''}النقط: ${arNum(Math.round(sc))}</p>
+      <p class="score best-line">${bestLine}</p>
       <div class="row"><button class="again" type="button">العب تاني</button><button class="exit" type="button">خروج</button></div>`;
     this.host.appendChild(box);
     box.querySelector('.again').onclick = () => { this.hooks.onRestart && this.hooks.onRestart(); };
