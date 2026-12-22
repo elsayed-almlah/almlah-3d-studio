@@ -2503,11 +2503,15 @@ export class GameRuntime {
       const c = palette[Math.floor(Math.random() * palette.length)].clone();
       const k = .82 + Math.random() * .42;
       c.multiplyScalar(k);
+      // الشمس ورا المباني، فكانت بتطلع سودة تمامًا (سيلويت). إضاءة ذاتية خفيفة
+      // من نفس لون الطوب بتخليها تقرا مبانٍ مش كتل سودة.
       return new THREE.MeshStandardMaterial({
         color: c, roughness: .96, metalness: 0,
         map: loadTex(TEX_FILES.wallD, 2, true),
         normalMap: loadTex(TEX_FILES.wallN, 2, false),
-        roughnessMap: loadTex(TEX_FILES.wallR, 2, false)
+        roughnessMap: loadTex(TEX_FILES.wallR, 2, false),
+        emissive: c.clone().multiplyScalar(.42),
+        emissiveMap: loadTex(TEX_FILES.wallD, 2, true)
       });
     };
     const o = 6;
