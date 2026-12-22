@@ -2146,9 +2146,11 @@ export class GameRuntime {
     if (this.wave > this.waveTotal) { this.finish(true); return; }
     const mult = 1 + (this.wave - 1) * .12;
     let defs = this.waveComposition(this.wave).map(t => ({ type: t, pos: this.farSpawn(), hpMul: mult }));
-    // آخر موجة: ٣ أعداء بأقصى صحة ٢٤٠ — كانت ٥ أعداء بـ١٢٠٠ صحة مجمّعة على متر من اللاعب
-    if (this.waveTotal && this.wave === this.waveTotal) {
-      defs = defs.slice(0, 3).map(d => ({ ...d, hpCap: 240 }));
+    // صحة العدو مسقوفة ٢٤٠ في كل الموجات: الصعوبة تيجي من العدد والتنويع،
+    // مش من عدو واحد بـ٥٠٢ صحة اللاعب بيقف يضربه نص دقيقة (الموجة ٣ كانت كده).
+    if (this.waveTotal) {
+      defs = defs.map(d => ({ ...d, hpCap: 240 }));
+      if (this.wave === this.waveTotal) defs = defs.slice(0, 3);
     }
     this.state.total = (this.state.total || 0) + defs.length;
     // مهلة قصيرة بين الموجات: اللاعب ياخد نفسه ويرتّب مكانه (كانت الموجات بتلزق في بعض)
