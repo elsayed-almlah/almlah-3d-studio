@@ -51,13 +51,16 @@ export const ENEMY_TYPES = {
 // أسماء عضم Mixamo بتيجي بأشكال مختلفة (mixamorig:Hips / mixamorig_Hips / mixamorigHips)
 function normBone(n) { return String(n || '').replace(/^mixamorig[:_]?/i, '').toLowerCase(); }
 
-function bindClipsTo(body, clips) {
+function bindClipsTo(body, clips, rotOnly) {
   const out = [];
   const boneIndex = {};
   body.traverse(o => { if (o.name) { const k = normBone(o.name); if (!(k in boneIndex)) boneIndex[k] = o; } });
   for (const clip of clips) {
     const tracks = [];
     for (const t of clip.tracks) {
+      // إعادة الاستهداف: ناخد الدوران بس ونرمي الإزاحة والمقاس،
+      // وإلا عضم الهيكل التاني بيتفرّق على عشرات الأمتار
+      if (rotOnly && !/\.quaternion$/.test(t.name)) continue;
       const parts = t.name.split('.');
       const nodeName = parts.shift();
       const node = body.getObjectByName(nodeName) || boneIndex[normBone(nodeName)];
@@ -663,7 +666,7 @@ export class GameRuntime {
       body.position.y -= gb.min.y;
       player.add(body);
       this.playerBody = body;
-      const hclips = bindClipsTo(body, soldier.animations || []);
+      const hclips = bindClipsTo(body, soldier.animations || [], true);
       this.playerMixer = new THREE.AnimationMixer(body);
       this.playerActs = {};
       for (const c of hclips) this.playerActs[c.name] = this.playerMixer.clipAction(c);
