@@ -471,8 +471,8 @@ export function buildProp(type) {
     }
     case 'skyline': {
       // أفق مدينة: كتل مبانٍ بسيطة على الحواف — تقفل الخط المسطّح من غير تفاصيل
-      const b1 = mat('#3b4048', { roughness: 1 });
-      const b2 = mat('#31363d', { roughness: 1 });
+      const b1 = mat('#4d5560', { roughness: 1 });
+      const b2 = mat('#414852', { roughness: 1 });
       const win = new THREE.MeshBasicMaterial({ color: '#c9a35a', transparent: true, opacity: .16, fog: true });
       const rr = (a, b) => a + Math.random() * (b - a);
       for (let side = 0; side < 4; side++) {
@@ -480,8 +480,8 @@ export function buildProp(type) {
         const dirx = Math.sin(a), dirz = Math.cos(a);
         for (let i = 0; i < 6; i++) {
           const off = -34 + i * 13 + rr(-2, 2);
-          const dist = 39 + rr(0, 7);
-          const w = 8 + rr(0, 7), d = 8 + rr(0, 7), h = 7 + rr(0, 16);
+          const dist = 29 + rr(0, 7);
+          const w = 7 + rr(0, 6), d = 7 + rr(0, 6), h = 12 + rr(0, 18);
           const px = dirx * dist + Math.cos(a) * off;
           const pz = dirz * dist - Math.sin(a) * off;
           g.add(mesh(B(w, h, d), i % 2 ? b1 : b2, px, h / 2, pz));
