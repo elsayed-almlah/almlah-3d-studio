@@ -2533,9 +2533,26 @@ export class GameRuntime {
 
   // حدود الملعب: صف مبانٍ بارتفاعات مختلفة (٤–٨ متر) بمواد المباني نفسها،
   // مش حيطة واحدة مستقيمة — عين اللاعب بتقرا التنويع كمدينة والاستمرارية كسور.
+  // المشهد بيسأل المحرك: هل محتاج سور مبانٍ؟
+  // لو اللعبة عندها سورها بنفسها (مقبرة، ساحة مسوّرة) أو صف مبانٍ في props،
+  // الحلقة بتزوّد مبانٍ مدينة في مكان مش بتاعها. القرار من بيانات المشهد مش من اسم القالب.
+  hasOwnPerimeter() {
+    try {
+      const ps = (this.cfg && this.cfg.props) || [];
+      let fence = 0, bld = 0;
+      for (const pr of ps) {
+        const t = String((pr && pr.type) || '').toLowerCase();
+        if (t === 'fence') fence++;
+        else if (t === 'building') bld++;
+      }
+      return fence >= 6 || bld >= 8;
+    } catch (e) { return false; }
+  }
+
   buildArenaRing() {
     if (this._ringDone) return;
     this._ringDone = true;
+    if (this.hasOwnPerimeter()) return;
     const b = this.playBounds();
     const palette = [];
     try {
@@ -2612,6 +2629,8 @@ export class GameRuntime {
   buildArenaCover() {
     if (this._coverDone) return;
     this._coverDone = true;
+    // مشهد مليان مجسمات بنفسه (مقبرة/سوق) — الساتر هيدفن تفاصيله
+    if (this.hasOwnPerimeter() || ((this.cfg && this.cfg.props) || []).length >= 30) return;
     const b = this.playBounds();
     const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
     const sp = (this.cfg && this.cfg.player && this.cfg.player.pos) || [cx, cz];
