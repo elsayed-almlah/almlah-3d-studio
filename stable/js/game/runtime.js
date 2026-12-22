@@ -2706,6 +2706,7 @@ export class GameRuntime {
         }
       }
 
+      if (this._dbgE === e) this._dbgMove = { mx: +mx.toFixed(2), mz: +mz.toFixed(2), pg: +pg.toFixed(2), gy: +(e.gy || 0).toFixed(2), d: +d.toFixed(2), blocked };
       const ml = Math.hypot(mx, mz);
       e.moving = ml > .08;
       if (e.moving) {
