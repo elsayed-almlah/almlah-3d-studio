@@ -15,9 +15,10 @@ export const CIVIL_URL = new URL('../../assets/people/rigged_martial.glb', impor
 export const DRAGON_URL = new URL('../../assets/people/dragon_scary.glb', import.meta.url).href;
 export const MONSTER_URL = new URL('../../assets/people/monster_scary.glb', import.meta.url).href;
 
-const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+// الأرقام لاتينية في كل حاجة (قاعدة المستخدم): العداد والنقط والموجة والذخيرة كلهم لاتيني،
+// فلو الأرقام في النصوص كانت عربية-هندية بيبقى فيه خليط. الدالة سايبينها بنفس الاسم.
 function arNum(n) {
-  return String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]);
+  return String(n);
 }
 
 const USE_GHOST_MODEL = false; // مجسم mage اتراجع: شكله مش إنسان واقف واضح
