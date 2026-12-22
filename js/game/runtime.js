@@ -1637,6 +1637,7 @@ export class GameRuntime {
       body.position.y = sy ? -sy.lo : 0;
       root.add(body);
       root.userData.creatureBody = body;
+      root.userData.bodyH = targetH; // الطول الحقيقي المحسوب من العضم (مش من صندوق الرسم الغلط)
       root.userData.clips = src.animations || [];
       root.userData.clips = src.animations || [];
     } else if (t.model === 'dragon') {
@@ -1683,12 +1684,14 @@ export class GameRuntime {
       if (t.model === 'monster' || t.model === 'dragon') {
         const body = root.userData.creatureBody;
         // السقف 2.6م للوحوش العادية؛ وحش الكادر (big) مسموح له يوصل 7م عشان يتقرا على خط الأفق
+        // الطول من العضم (bodyH) — صندوق الرسم على SkinnedMesh بيرجّع 1305م فيصغّر الوحش لـ٥ مللي
         const capH = def.big ? 7 : 2.6;
-        if (body && sz.y > capH) {
-          const k = capH / sz.y;
+        const h0 = root.userData.bodyH || sz.y;
+        if (body && h0 > capH) {
+          const k = capH / h0;
           body.scale.multiplyScalar(k);
-          root.userData.meas.h = +(sz.y * k).toFixed(2);
-          root.userData.foot = Math.max(.3, (Math.max(sz.x, sz.z) / 2) * k);
+          root.userData.meas.h = +(h0 * k).toFixed(2);
+          root.userData.foot = Math.max(.3, Math.max(.35, (root.userData.meas.w || 1) / 2));
         }
       }
     } catch (e) {}
