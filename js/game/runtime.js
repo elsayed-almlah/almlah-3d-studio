@@ -941,8 +941,8 @@ export class GameRuntime {
     } else if (t.model === 'ghost') {
       root = buildGhost();
     } else if (this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
-      // كائن حقيقي (GLB) بخامات واقعية — بمقاس ولون مختلف للوحش والكائن الأسطوري
-      const src = this.creatureModel;
+      // كائن حقيقي (GLB) بخامات واقعية — موديل منفصل للتنين والوحش لو متاح
+      const src = (t.model === 'dragon' ? this.dragonModel : this.monsterModel) || this.creatureModel;
       root = new THREE.Group();
       const body = skeletonClone(src.scene);
       const junk = [];
@@ -958,16 +958,26 @@ export class GameRuntime {
           }
         }
       });
-      const box = new THREE.Box3().setFromObject(body);
-      const sz = box.getSize(new THREE.Vector3());
-      // المقاس بالطول (مش أكبر ضلع — التنين جسمه طويل فكان بيطلع قصير)
+      // المقاس من عضم الهيكل (صندوق الرسم على SkinnedMesh بيرجّع أرقام غلط)
+      const boneY = () => {
+        body.updateWorldMatrix(true, true);
+        const v = new THREE.Vector3(); let a = 1e9, b = -1e9, any = false;
+        body.traverse(o => { if (o.isBone) { any = true; v.setFromMatrixPosition(o.matrixWorld); a = Math.min(a, v.y); b = Math.max(b, v.y); } });
+        return any ? { lo: a, hi: b } : null;
+      };
       const targetH = (t.model === 'dragon' ? 4.5 : 2.5) * scale;
-      const k = targetH / Math.max(.05, sz.y);
-      body.scale.setScalar(k);
-      const box2 = new THREE.Box3().setFromObject(body);
-      body.position.y = -box2.min.y;
+      let sy = boneY();
+      if (sy && sy.hi - sy.lo > .02) {
+        body.scale.multiplyScalar(targetH / (sy.hi - sy.lo));
+      } else {
+        const sz = new THREE.Box3().setFromObject(body).getSize(new THREE.Vector3());
+        body.scale.multiplyScalar(targetH / Math.max(.05, sz.y));
+      }
+      sy = boneY();
+      body.position.y = sy ? -sy.lo : 0;
       root.add(body);
       root.userData.creatureBody = body;
+      root.userData.clips = src.animations || [];
       root.userData.clips = src.animations || [];
     } else if (t.model === 'dragon') {
       root = buildDragon(scale);
