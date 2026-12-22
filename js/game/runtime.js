@@ -619,9 +619,11 @@ export class GameRuntime {
       const hfClips = bindClipsTo(body, hfPlayer.clipList || []);
       this.playerMixer = new THREE.AnimationMixer(body);
       const pickClip = re => hfClips.find(c => re.test(c.name.toLowerCase()));
-      const idleC = pickClip(/idle|survey|breath/) || hfClips[0];
-      const walkC = pickClip(/walk/) || idleC;
-      const runC = pickClip(/run|jog/) || walkC;
+      // كليب مسلّح الأول — الإيد تبقى على السلاح مش مرمية على الجناب
+      const armedClip = re => hfClips.find(c => /gun|shoot|aim|rifle/i.test(c.name) && re.test(c.name.toLowerCase()));
+      const idleC = armedClip(/idle/) || pickClip(/idle|survey|breath/) || hfClips[0];
+      const walkC = armedClip(/walk/) || pickClip(/walk/) || idleC;
+      const runC = armedClip(/run/) || pickClip(/run|jog/) || walkC;
       this.playerActs = {
         Idle: idleC ? this.playerMixer.clipAction(idleC) : null,
         Walk: walkC ? this.playerMixer.clipAction(walkC) : null,
@@ -2004,9 +2006,12 @@ export class GameRuntime {
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
     const rx = -fz, rz = fx;
     const vx = (fx * fwd + rx * side), vz = (fz * fwd + rz * side);
-    if (this.gunMesh) {
-      // السلاح بيتحط على الكتف اليمين وبيتوجه مع اتجاه النظر — الماسورة لقدام مش على الجنب
-      const wp = this.player.position.clone().add(new THREE.Vector3(rx * .20 + fx * .16, 1.30, rz * .20 + fz * .16));
+    if (this.gunInHand && this.gunHand && this.gunMesh) {
+      // السلاح في الإيد اليمين وبيتوجه مع اتجاه النظر — الماسورة لقدام مش على الجنب
+      // السلاح في الإيد نفسها (الكليب المسلّح بيرفعها لمستوى الصدر) وماسورته لقدام
+      this.gunHand.updateWorldMatrix(true, false);
+      const mh = this.gunHand.matrixWorld.elements;
+      const wp = new THREE.Vector3(mh[12] + fx * .12, mh[13] + .02, mh[14] + fz * .12);
       this.gunMesh.position.copy(this.player.worldToLocal(wp));
       const aim = new THREE.Vector3(fx, 0, fz).normalize();
       const qAim = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), aim);
