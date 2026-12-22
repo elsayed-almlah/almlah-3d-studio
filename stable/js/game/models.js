@@ -1,5 +1,6 @@
 // مكتبة الأصول ثلاثية الأبعاد لمصنع الألعاب: عناصر مشهد + كائنات.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 let cacheFacade = null, cacheFacadeMat = null, cacheFacadeMats = null, facadeN = 0, cacheTopMat = null, cacheCurbMat = null, cachePoolTex = null;
 
@@ -15,6 +16,26 @@ const mesh = (geo, material, x = 0, y = 0, z = 0) => {
   m.castShadow = true; m.receiveShadow = true;
   return m;
 };
+
+// دمج مجموعة قطع في مجسم واحد لكل خامة (نداء رسم واحد بدل عدة)
+function mergeParts(g, parts) {
+  const byMat = new Map();
+  for (const pt of parts) {
+    const geo = pt.geo.clone();
+    geo.applyMatrix4(new THREE.Matrix4().makeTranslation(pt.x, pt.y, pt.z));
+    if (!byMat.has(pt.material)) byMat.set(pt.material, []);
+    byMat.get(pt.material).push(geo);
+  }
+  for (const [material, geos] of byMat) {
+    let merged = geos[0];
+    if (geos.length > 1) merged = mergeGeometries(geos, false);
+    if (!merged) { for (const gg of geos) g.add(new THREE.Mesh(gg, material)); continue; }
+    const mm = new THREE.Mesh(merged, material);
+    mm.castShadow = true; mm.receiveShadow = true;
+    g.add(mm);
+  }
+}
+
 const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const C = (rt, rb, h, s = 14) => new THREE.CylinderGeometry(rt, rb, h, s);
 
@@ -660,7 +681,6 @@ export function buildProp(type) {
     }
     case 'building': {
       // تكسير التكرار حسب طول كل وش عشان الشبابيك والأبواب تبان بمقاس حقيقي
-      // خامة واحدة لكل مبنى (نداء رسم واحد بدل ٦) وتكستشر مشترك
       if (!cacheFacade) {
         cacheFacade = facadeTex(); cacheFacade.repeat.set(2.4, 1);
         // أربع درجات لون مختلفة عشان الشارع مايبقاش نفس الحيطة مكررة
@@ -671,14 +691,23 @@ export function buildProp(type) {
         cacheCurbMat = mat('#5a5854', { roughness: .95 });
       }
       const idx = facadeN++ % 4;
-      const bm = new THREE.Mesh(new THREE.BoxGeometry(4, 6, 10), cacheFacadeMats[idx]);
-      bm.position.set(0, 3, 0);
-      bm.castShadow = true; bm.receiveShadow = true;
-      g.add(bm);
+      // تنويع بالطوابق مش بمقاس الطابق: ١ / ٢ / ٣ طوابق (كل طابق ٦ متر ثابتة)
+      const floors = [2, 1, 3, 1][idx];
+      const H = 6 * floors;
+      const facadeGeo = new THREE.BoxGeometry(4, H, 10);
+      {
+        // نمدد الـUV رأسياً بعدد الطوابق عشان الشبابيك تفضل بنفس المقاس
+        const uv = facadeGeo.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * floors);
+        uv.needsUpdate = true;
+      }
+      const parts = [];
+      const push = (geo, material, x, y, z) => parts.push({ geo, material, x, y, z });
+      push(facadeGeo, cacheFacadeMats[idx], 0, H / 2, 0);
       // كورنيش فوق
-      g.add(mesh(B(4.3, .28, 10.3), cacheTopMat, 0, 6.1, 0));
+      push(B(4.3, .28, 10.3), cacheTopMat, 0, H + .1, 0);
       // رصيف صغير تحت
-      g.add(mesh(B(4.2, .22, 10.2), cacheCurbMat, 0, .11, 0));
+      push(B(4.2, .22, 10.2), cacheCurbMat, 0, .11, 0);
       // تفاصيل صغيرة تكسر تكرار الواجهة
       {
         const wood = mat('#3b2a17', { roughness: .95 });
@@ -688,24 +717,26 @@ export function buildProp(type) {
         for (const sx of [1, -1]) {
           const fx = sx * 2.02;
           // وصمة رطوبة أسفل الحيطة
-          g.add(mesh(B(.02, .95, 9.7), damp, fx, .48, 0));
+          push(B(.02, .95, 9.7), damp, fx, .48, 0);
           if (idx === 0) {          // باب خشب
-            g.add(mesh(B(.07, 2.25, 1.12), wood, fx, 1.13, 2.1));
-            g.add(mesh(B(.12, .12, 1.34), steel, fx, 2.32, 2.1));
+            push(B(.07, 2.25, 1.12), wood, fx, 1.13, 2.1);
+            push(B(.12, .12, 1.34), steel, fx, 2.32, 2.1);
           } else if (idx === 1) {   // شبابيك بشيش خشب
             for (const z of [-2.4, 1.2]) {
-              g.add(mesh(B(.06, 1.05, .62), wood, fx, 4.15, z));
-              g.add(mesh(B(.06, 1.05, .62), wood, fx, 4.15, z + .66));
+              push(B(.06, 1.05, .62), wood, fx, 4.15, z);
+              push(B(.06, 1.05, .62), wood, fx, 4.15, z + .66);
             }
           } else if (idx === 2) {   // تكييف
-            g.add(mesh(B(.44, .38, .52), steel, fx + sx * .22, 4.5, -1.8));
-            g.add(mesh(B(.5, .05, .1), dark, fx + sx * .22, 4.28, -1.8));
+            push(B(.44, .38, .52), steel, fx + sx * .22, 4.5, -1.8);
+            push(B(.5, .05, .1), dark, fx + sx * .22, 4.28, -1.8);
           } else {                  // ماسورة نازلة
-            const pipe = mesh(C(.042, .042, 5.4, 8), mat('#3a3e42', { metalness: .35, roughness: .7 }), fx + sx * .05, 2.7, 4.2);
-            g.add(pipe);
+            push(C(.042, .042, 5.4, 8), mat('#3a3e42', { metalness: .35, roughness: .7 }), fx + sx * .05, 2.7, 4.2);
           }
         }
       }
+      // دمج هندسة المبنى في مجسم واحد لكل خامة — بيقلل نداءات الرسم كتير
+      try { mergeParts(g, parts); }
+      catch (e) { for (const pt of parts) g.add(mesh(pt.geo, pt.material, pt.x, pt.y, pt.z)); }
       break;
     }
     case 'signShop': { g.add(buildSign('بقالة', '#d8c26a', '#241a08')); break; }
