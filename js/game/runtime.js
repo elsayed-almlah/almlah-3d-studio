@@ -1132,7 +1132,7 @@ export class GameRuntime {
       const wsOf = (b) => { body0.updateWorldMatrix(true, true); const v = new THREE.Vector3(); b.getWorldScale(v); return v.x || 1; };
       if (chestB) {
         const band = new THREE.Mesh(
-          new THREE.BoxGeometry(.40, .13, .30),
+          new THREE.BoxGeometry(.42, .13, .42),
           new THREE.MeshStandardMaterial({ color: '#8e1414', emissive: '#e0261c', emissiveIntensity: 1.5, roughness: .6 })
         );
         band.layers.enable(1);
@@ -2315,7 +2315,6 @@ export class GameRuntime {
           e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
           const local = e.root.worldToLocal(this._tmpV.clone());
           local.y -= .16;
-          local.z += .12;
           ud.band.position.copy(local);
           ud.band.quaternion.identity();
         }
