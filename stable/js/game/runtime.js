@@ -782,9 +782,10 @@ export class GameRuntime {
         const nm = String(clip.name).split('|').pop();
         this.playerActs[nm] = this.playerMixer.clipAction(clip);
         // أسماء بديلة عشان الكود يلاقي اللي بيدوّر عليه
+        // مطابقة بالاسم الظبط عشان ما ناخدش Run_Shoot أو Idle_Gun بالغلط
         if (/^idle$/i.test(nm)) this.playerActs.Idle = this.playerActs[nm];
-        if (/^walk/i.test(nm)) this.playerActs.Walk = this.playerActs[nm];
-        if (/^run/i.test(nm)) this.playerActs.Run = this.playerActs[nm];
+        if (/^walk$/i.test(nm)) this.playerActs.Walk = this.playerActs[nm];
+        if (/^run$/i.test(nm)) this.playerActs.Run = this.playerActs[nm];
       }
       this.playPlayer('Idle');
       try {
