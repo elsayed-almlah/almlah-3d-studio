@@ -3196,9 +3196,14 @@ export class GameRuntime {
         const dxp = e.root.position.x - p.x, dzp = e.root.position.z - p.z;
         const ddp = Math.hypot(dxp, dzp);
         const minP = Math.max(e.radius || .4, e.root.userData.foot || 0) + .75;
-        if (ddp > 1e-4 && ddp < minP) {
-          e.root.position.x = p.x + (dxp / ddp) * minP;
-          e.root.position.z = p.z + (dzp / ddp) * minP;
+        if (ddp < minP) {
+          // لو العدو على اللاعب بالظبط، القسمة على مسافة قرّبت من الصفر كانت بتقذفه
+          // لمئات الأمتار (ده سبب «العدو واقف على ٤٠ متر ومش بيتحرك»)
+          let ux, uz;
+          if (ddp < .01) { const a = Math.random() * Math.PI * 2; ux = Math.cos(a); uz = Math.sin(a); }
+          else { ux = dxp / ddp; uz = dzp / ddp; }
+          e.root.position.x = p.x + ux * minP;
+          e.root.position.z = p.z + uz * minP;
         }
       }
 
