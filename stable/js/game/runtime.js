@@ -1185,7 +1185,7 @@ export class GameRuntime {
 
   async spawnEnemy(def) {
     const t = ENEMY_TYPES[def.type] || ENEMY_TYPES.soldier;
-    const scale = def.scale || (def.type === 'dragon' ? 1.15 : def.type === 'monster' ? 1.1 : 1);
+    const scale = def.scale || (def.type === 'dragon' ? 1.15 : def.type === 'monster' ? 1.1 : def.type === 'shield' ? 1.18 : def.type === 'thrower' ? 1.08 : def.type === 'rusher' ? .92 : 1);
     // تحميل التنين الحقيقي عند الحاجة فقط (مش في كل لعبة)
     if ((t.model === 'dragon' || t.model === 'monster') && !this.creatureModel && !this.creatureTried) {
       this.creatureTried = true;
@@ -1510,6 +1510,17 @@ export class GameRuntime {
       });
     }
     this.scene.add(root);
+    // لمعة تحذير قبل الضربة البعيدة — العدو اللي بيرمي من غير تحذير بيبقى ظلم مش صعوبة
+    let tell = null;
+    if (t.proj) {
+      try {
+        const tmat = new THREE.MeshBasicMaterial({ color: 0xffb43a, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false });
+        tell = new THREE.Mesh(new THREE.SphereGeometry(.17, 8, 8), tmat);
+        tell.position.set(0, 1.5, 0);
+        tell.visible = false;
+        root.add(tell);
+      } catch (e) { tell = null; }
+    }
     // قياس حقيقي للمجسم: عرضه (عشان الأعداء ما يدخلوش جوه اللاعب) وطوله
     try {
       const bb = new THREE.Box3().setFromObject(root);
@@ -1537,7 +1548,7 @@ export class GameRuntime {
       radius: t.radius || .55, dead: false, cool: rnd(.3, 1.2), wind: 0, aggro: false,
       proj: t.proj || null, projDmg: (t.projDmg || 6) * dmgMulAll, projRange: t.projRange || 20, projSpeed: t.projSpeed || 30, projRate: t.projRate || 2.5, projCool: rnd(.5, 1.5), pending: null, keep: t.keep || 0,
       hurtT: 0, growlT: rnd(0, 2), strafe: Math.random() < .5 ? -1 : 1, strafeT: rnd(1, 3),
-      mixer: null, acts: {}, floating: t.model === 'ghost'
+      mixer: null, acts: {}, floating: t.model === 'ghost', tell
     };
     if (root.userData.body && this.enemyHF && this.enemyHF.clipList && this.enemyHF.clipList.length) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.body);
@@ -3186,9 +3197,18 @@ export class GameRuntime {
       e.cool -= dt;
       if (e.wind > 0) {
         e.wind -= dt;
+        if (e.tell) {
+          if (e.pending === 'ranged') {
+            e.tell.visible = true;
+            const k = 1 + Math.sin((1 - Math.max(0, e.wind) / .7) * Math.PI * 3) * .45;
+            e.tell.scale.setScalar(k);
+            e.tell.material.opacity = .45 + .45 * Math.abs(Math.sin(t * 18));
+          } else e.tell.visible = false;
+        }
         e.root.position.y = (e.gy || 0) + Math.sin((1 - Math.max(0, e.wind) / .45) * Math.PI) * .16;
         if (e.wind <= 0) {
           e.root.position.y = e.gy || 0;
+          if (e.tell) e.tell.visible = false;
           if (e.pending === 'ranged') {
             this.fireProj(e);
             e.cool = e.projRate;
@@ -3208,7 +3228,7 @@ export class GameRuntime {
         }
       } else if (e.cool <= 0 && !blocked) {
         if (d <= e.range) { e.wind = .3; e.pending = 'melee'; if (e.growlT <= 0) { this.sfx.growl(); e.growlT = 2.6; } }
-        else if (e.proj && d <= e.projRange) { e.wind = .45; e.pending = 'ranged'; }
+        else if (e.proj && d <= e.projRange) { e.wind = .7; e.pending = 'ranged'; }
       }
       e.growlT -= dt;
 
