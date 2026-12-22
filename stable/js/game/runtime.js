@@ -572,10 +572,21 @@ export class GameRuntime {
         });
       } } catch (e) {}
       // القياس من عضم الهيكل نفسه (صندوق الرسم على SkinnedMesh بيرجّع رقم غلط)
-      body.updateWorldMatrix(true, true);
-      let by0 = 1e9, by1 = -1e9;
-      body.traverse(o => { if (o.isBone) { const v = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); by0 = Math.min(by0, v.y); by1 = Math.max(by1, v.y); } });
-      const ch0 = Math.max(.01, by1 - by0);
+      const boneSpan = () => {
+        body.updateWorldMatrix(true, true);
+        const v = new THREE.Vector3(); let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+        body.traverse(o => { if (o.isBone) { v.setFromMatrixPosition(o.matrixWorld); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); } });
+        return { y: y1 - y0, z: z1 - z0 };
+      };
+      // بعض ملفات Mixamo عضمها Z-up فالمجسم بينام على الأرض — نلفّه ونختار الوضع اللي بيوقف صح
+      let sp = boneSpan();
+      if (sp.z > sp.y * 1.2) {
+        body.rotation.x = -Math.PI / 2; const a = boneSpan().y;
+        body.rotation.x = Math.PI / 2; const b2 = boneSpan().y;
+        body.rotation.x = a >= b2 ? -Math.PI / 2 : Math.PI / 2;
+        sp = boneSpan();
+      }
+      const ch0 = Math.max(.01, sp.y);
       body.scale.multiplyScalar(1.82 / ch0);
       const cbb = new THREE.Box3().setFromObject(body);
       body.position.y -= cbb.min.y;
