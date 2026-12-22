@@ -516,7 +516,7 @@ export class GameRuntime {
     if (pbMatch) {
       try {
         hfBody = await new Promise((res, rej) => {
-          new GLTFLoader().load(new URL(`../../assets/people/${pbMatch}.glb`, import.meta.url).href, g => res(g.scene), undefined, rej);
+          new GLTFLoader().load(new URL(`people/${pbMatch}.glb`, SOLDIER_URL).href, g => res(g.scene), undefined, rej);
         });
       } catch (e) { hfBody = null; }
     }
