@@ -29,7 +29,7 @@ export async function startGame(host, cfg) {
     load.className = 'g-load';
     load.innerHTML = '<div class="lg">الملاح</div><div class="sub">' + (cfg.name || 'لعبة') + '</div>'
       + '<div class="bar"><i></i></div><div class="pct">جاري التحميل… 0%</div>';
-    stage.appendChild(load);
+    host.appendChild(load);
     const bar = load.querySelector('.bar i'), pct = load.querySelector('.pct');
     let p = 0, done = false;
     const t0 = performance.now();
