@@ -2153,7 +2153,9 @@ export class GameRuntime {
 
   drainSpawnQueue() {
     if (!this.spawnQueue || !this.spawnQueue.length) return;
-    const cap = 10;
+    // سقف الأعداء في الميدان في نفس اللحظة: ١٠ كان مستحيل على الموبايل —
+    // الموجة التالتة كانت بتنزل ٥ وحوش hp 368 حوالين اللاعب فيموت قبل ما يخلصهم.
+    const cap = this.waveTotal ? 4 : 10;
     const alive = this.enemies.filter(e => !e.dead).length;
     if (alive >= cap) return;
     const d = this.spawnQueue.shift();
