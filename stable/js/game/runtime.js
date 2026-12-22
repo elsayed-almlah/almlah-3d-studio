@@ -184,6 +184,52 @@ const TEX_FILES = {
   conN: new URL('../../../assets/tex/ph_concrete_floor_02_nor_gl.jpg', import.meta.url).href,
   conR: new URL('../../../assets/tex/ph_concrete_floor_02_rough.jpg', import.meta.url).href
 };
+// واجهة مبنى بشبابيك مولّعة: بتخلي الكتلة تقرا مدينة بالغروب
+// (مبنى بلا شبابيك = كتلة سودة، مهما كان لونها)
+let _facadeCache = null;
+function facadeMaps() {
+  if (_facadeCache) return _facadeCache;
+  const N = 512;
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+  const dc = mk(), ec = mk();
+  const d = dc.getContext('2d'), e = ec.getContext('2d');
+  // قاعدة الطوب
+  d.fillStyle = '#6d5a45'; d.fillRect(0, 0, N, N);
+  for (let y = 0; y < N; y += 16) {
+    const off = (y / 16) % 2 ? 16 : 0;
+    for (let x = -16; x < N; x += 32) {
+      const l = 78 + Math.random() * 34;
+      d.fillStyle = `rgb(${l + 18},${l - 2},${l - 22})`;
+      d.fillRect(x + off + 1, y + 1, 30, 14);
+    }
+  }
+  e.fillStyle = '#000'; e.fillRect(0, 0, N, N);
+  // شبابيك: ٥ أعمدة × ٧ صفوف
+  const cols = 5, rows = 7, wW = 58, wH = 40;
+  const gx = (N - cols * wW) / (cols + 1), gy = (N - rows * wH) / (rows + 1);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = gx + c * (wW + gx), y = gy + r * (wH + gy);
+      const lit = Math.random() < .34;
+      d.fillStyle = lit ? '#ffd79a' : '#171310';
+      d.fillRect(x, y, wW, wH);
+      d.strokeStyle = 'rgba(0,0,0,.55)'; d.lineWidth = 2;
+      d.strokeRect(x, y, wW, wH);
+      if (lit) {
+        const g2 = e.createLinearGradient(x, y, x, y + wH);
+        g2.addColorStop(0, 'rgba(255,214,150,1)');
+        g2.addColorStop(1, 'rgba(255,176,96,.85)');
+        e.fillStyle = g2; e.fillRect(x, y, wW, wH);
+      }
+    }
+  }
+  const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace;
+  const et = new THREE.CanvasTexture(ec); et.colorSpace = THREE.SRGBColorSpace;
+  for (const t of [dt, et]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
+  _facadeCache = { d: dt, e: et };
+  return _facadeCache;
+}
+
 const _texCache = new Map();
 function loadTex(url, repeat, srgb) {
   const key = url + '|' + repeat + '|' + (srgb ? 's' : 'l');
@@ -2505,13 +2551,13 @@ export class GameRuntime {
       c.multiplyScalar(k);
       // الشمس ورا المباني، فكانت بتطلع سودة تمامًا (سيلويت). إضاءة ذاتية خفيفة
       // من نفس لون الطوب بتخليها تقرا مبانٍ مش كتل سودة.
+      // واجهة بشبابيك مولّعة: تفاصيل من غير ضوء حقيقي في المشهد (رخيص على الموبايل)
+      const fm = facadeMaps();
       return new THREE.MeshStandardMaterial({
         color: c, roughness: .96, metalness: 0,
-        map: loadTex(TEX_FILES.wallD, 2, true),
-        normalMap: loadTex(TEX_FILES.wallN, 2, false),
+        map: fm.d, normalMap: loadTex(TEX_FILES.wallN, 2, false),
         roughnessMap: loadTex(TEX_FILES.wallR, 2, false),
-        emissive: c.clone().multiplyScalar(.42),
-        emissiveMap: loadTex(TEX_FILES.wallD, 2, true)
+        emissive: new THREE.Color('#ffffff'), emissiveMap: fm.e, emissiveIntensity: .95
       });
     };
     const o = 6;
