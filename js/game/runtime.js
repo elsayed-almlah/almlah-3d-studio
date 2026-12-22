@@ -1419,6 +1419,18 @@ export class GameRuntime {
     const pos = def.pos || [rnd(-20, 20), rnd(-20, 20)];
     root.position.set(pos[0], 0, pos[1]);
     root.userData.enemyType = def.type;
+    // تلوين الأعداء: مجسمات GLB الفاتحة كانت بتطلع بيضا تمامًا وتقرا تماثيل مش أعداء
+    if (t.model !== 'ghost') {
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) {
+          if (!m || !m.color || m.map || (m.userData && m.userData.ghost)) continue;
+          const c = m.color;
+          if ((c.r + c.g + c.b) / 3 > .55) c.multiplyScalar(.42);
+        }
+      });
+    }
     this.scene.add(root);
     // قياس حقيقي للمجسم: عرضه (عشان الأعداء ما يدخلوش جوه اللاعب) وطوله
     try {
