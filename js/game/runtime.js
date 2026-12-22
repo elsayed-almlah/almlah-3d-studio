@@ -965,7 +965,7 @@ export class GameRuntime {
         body.traverse(o => { if (o.isBone) { any = true; v.setFromMatrixPosition(o.matrixWorld); a = Math.min(a, v.y); b = Math.max(b, v.y); } });
         return any ? { lo: a, hi: b } : null;
       };
-      const targetH = (t.model === 'dragon' ? 2.2 : 2.5) * scale;
+      const targetH = (t.model === 'dragon' ? 1.65 : 1.9) * scale;
       let sy = boneY();
       if (sy && sy.hi - sy.lo > .02) {
         body.scale.multiplyScalar(targetH / (sy.hi - sy.lo));
