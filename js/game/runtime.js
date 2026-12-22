@@ -2566,8 +2566,15 @@ export class GameRuntime {
   // المشهد بيسأل المحرك: هل محتاج سور مبانٍ؟
   // لو اللعبة عندها سورها بنفسها (مقبرة، ساحة مسوّرة) أو صف مبانٍ في props،
   // الحلقة بتزوّد مبانٍ مدينة في مكان مش بتاعها. القرار من بيانات المشهد مش من اسم القالب.
+  // القالب يقدر يعلن الحدود بنفسه بدل ما يعتمد على تخمين عدد المجسمات:
+  // perimeter: 'own'    = القالب عنده سوره (مقبرة/ساحة مسوّرة) — المحرك مايزوّدش
+  // perimeter: 'engine' = القالب عايز المحرك يرسم الصف والساتر مهما كان عدد المجسمات
+  // مفيش إعلان = التخمين القديم من بيانات المشهد
   hasOwnPerimeter() {
     try {
+      const decl = this.cfg && this.cfg.perimeter;
+      if (decl === 'own') return true;
+      if (decl === 'engine') return false;
       const ps = (this.cfg && this.cfg.props) || [];
       let fence = 0, bld = 0;
       for (const pr of ps) {
@@ -2691,7 +2698,9 @@ export class GameRuntime {
     if (this._coverDone) return;
     this._coverDone = true;
     // مشهد مليان مجسمات بنفسه (مقبرة/سوق) — الساتر هيدفن تفاصيله
-    if (this.hasOwnPerimeter() || ((this.cfg && this.cfg.props) || []).length >= 30) return;
+    const decl = this.cfg && this.cfg.perimeter;
+    const dense = ((this.cfg && this.cfg.props) || []).length >= 30;
+    if (this.hasOwnPerimeter() || (dense && decl !== 'engine')) return;
     const b = this.playBounds();
     const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
     const sp = (this.cfg && this.cfg.player && this.cfg.player.pos) || [cx, cz];

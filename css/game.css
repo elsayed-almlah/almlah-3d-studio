@@ -248,3 +248,20 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; height: 100dvh;
 .g-end h2, .g-end p { background: rgba(6,8,14,.72); padding: 6px 16px; border-radius: 10px; display: inline-block; max-width: calc(100% - 18px); box-sizing: border-box; }
 @media (max-width: 430px){ .g-end .score { font-size: .82rem; padding: 6px 10px; } }
 .g-end h2 { padding: 8px 22px; }
+
+/* ألعاب جاهزة: تلات ألعاب كاملة تتلعب من الرابط الثابت على طول */
+#readyGames { position: absolute; z-index: 7; top: 56px; left: 12px; right: 12px; pointer-events: none; }
+#vGame.playing #readyGames { display: none; }
+body.game-only #readyGames { display: none !important; }
+#readyGames .rg-h { color: #f3d97a; font-size: .8rem; font-weight: bold; margin-bottom: 6px; text-shadow: 0 1px 3px #000; }
+#readyGames .rg-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 720px; pointer-events: auto; }
+#readyGames button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: right; min-height: 52px; padding: 8px 10px; background: linear-gradient(145deg, #1d1a12, #111); border: 1px solid #51411a; border-radius: 10px; }
+#readyGames button:active { background: linear-gradient(145deg, #2a2416, #171); }
+#readyGames b { color: #f5e6b4; font-size: .86rem; }
+#readyGames small { color: #b9b39c; font-size: .66rem; }
+@media (max-width: 620px) {
+  #readyGames { top: 50px; left: 10px; right: 10px; }
+  #readyGames .rg-row { grid-template-columns: 1fr; gap: 6px; max-width: none; }
+  #readyGames button { min-height: 44px; padding: 6px 10px; flex-direction: row; align-items: center; justify-content: space-between; }
+  #readyGames b { font-size: .84rem; }
+}
