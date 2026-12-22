@@ -2107,7 +2107,10 @@ export class GameRuntime {
     const med = arr => arr.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]))[Math.floor(arr.length / 2)];
     const cols = [.1, .22, .5, .78, .9];
     let done = 0;
-    for (let it = 0; it < 7; it++) {
+    // مشهد ليلي: سما الأفق شبه سودة، فمعايرة الضباب بتضرب في ٤ كل لفة وتطلع شريط سماوي
+    // فاتح عند الأفق (كان بيبان في المقبرة). الليل بياخد لون أفقه من الإعداد نفسه.
+    const nightish = ((this.cfg.env && (this.cfg.env.light === 'night' || this.cfg.env.light === 'alley')) || (this.cfg.rules && this.cfg.rules.dark));
+    for (let it = 0; it < (nightish ? 0 : 7); it++) {
       r.render(this.scene, cam);
       const hy = horizonY();
       const sky = med(cols.map(fx => read(fx * W, hy - 6)));
