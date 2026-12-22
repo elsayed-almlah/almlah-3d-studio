@@ -130,9 +130,10 @@ function blobTex() {
 // تكستشرات حقيقية من assets/tex (كانت في المشروع من الأول ومش مستخدمة،
 // واللعبة كلها كانت بتشتغل بألوان مسطحة + خرائط مرسومة بالكود)
 // الليل والنهار: تعريف واحد بدل 3 نسخ متفرقة
-export const isNight = (env, rules) => !!((env && env.light === 'night') || (rules && rules.dark));
+// env.dark هو المكان الصح؛ rules.dark بيتقرا كمان عشان اللينكات القديمة اللي في إيد اللاعبين
+export const isNight = (env, rules) => !!((env && (env.light === 'night' || env.dark)) || (rules && rules.dark));
 // نسخة أوسع: الزق والليل — للضباب ومعايرة الظل بس
-export const isDim = (env, rules) => !!((env && (env.light === 'night' || env.light === 'alley')) || (rules && rules.dark));
+export const isDim = (env, rules) => !!((env && (env.light === 'night' || env.light === 'alley' || env.dark)) || (rules && rules.dark));
 // مقاس الساحة الافتراضي: رقم واحد بدل 5 نسخ من || 70
 const ENV_SIZE_DEFAULT = 70;
 export const arenaSize = env => (env && env.size) || ENV_SIZE_DEFAULT;
