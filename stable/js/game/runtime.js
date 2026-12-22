@@ -945,7 +945,7 @@ export class GameRuntime {
     scene.add(camera);
     this.camera = camera;
     // كشاف ملازم للكاميرا: اللاعب لازم يبان على أي أرضية (رملة فاتحة أو أسفلت غامق)
-    const camLight = new THREE.PointLight('#ffe6c4', 34, 13, 2);
+    const camLight = new THREE.PointLight('#ffe6c4', 16, 24, 2);
     camLight.position.set(.8, .4, 1.2);
     camera.add(camLight);
     this.camLight = camLight;
