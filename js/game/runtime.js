@@ -1149,7 +1149,7 @@ export class GameRuntime {
         if (!chestB && /^chest$/i.test(n)) chestB = o;
         if (!armB && /lowerarm\.?r/i.test(n)) armB = o;
       });
-      const wsOf = (b) => { const v = new THREE.Vector3(); b.getWorldScale(v); return v.x || 1; };
+      const wsOf = (b) => { body0.updateWorldMatrix(true, true); const v = new THREE.Vector3(); b.getWorldScale(v); return v.x || 1; };
       if (chestB) {
         const ws = wsOf(chestB);
         const band = new THREE.Mesh(
