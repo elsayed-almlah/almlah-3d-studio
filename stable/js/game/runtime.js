@@ -3295,7 +3295,21 @@ export class GameRuntime {
       if (e.boss && !e.phase2 && e.hp > 0 && e.hp <= e.maxHp * .5) {
         e.phase2 = true;
         e.speed *= 1.4; e.rate *= .65; e.projRate *= .65; e.dmg *= 1.25;
-        try { e.root.scale.multiplyScalar(1.08); this.sfx.growl(); } catch (err) { }
+        try {
+          e.root.scale.multiplyScalar(1.12);
+          // علامة بصرية للغضب: لمعة حمرا على جسم الزعيم + هالة فوقه
+          e.root.traverse(o => {
+            if (!o.isMesh) return;
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            for (const m of mats) {
+              if (!m || !m.emissive) continue;
+              m.emissive = new THREE.Color('#7a1508');
+              m.emissiveIntensity = .85;
+            }
+          });
+          if (e.tell) { e.tell.visible = true; e.tell.material.color = new THREE.Color('#ff3b1f'); e.tell.position.y = 2.0; }
+          this.sfx.growl();
+        } catch (err) { }
       }
       e.growlT -= dt;
 
