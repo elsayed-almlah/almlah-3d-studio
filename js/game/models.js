@@ -480,15 +480,16 @@ export function buildProp(type) {
         c.width = c.height = 128;
         const x = c.getContext('2d');
         const gr = x.createRadialGradient(64, 64, 2, 64, 64, 62);
-        gr.addColorStop(0, 'rgba(255,196,120,.95)');
-        gr.addColorStop(.45, 'rgba(255,170,90,.42)');
+        gr.addColorStop(0, 'rgba(255,214,150,1)');
+        gr.addColorStop(.35, 'rgba(255,182,104,.72)');
+        gr.addColorStop(.72, 'rgba(255,158,80,.24)');
         gr.addColorStop(1, 'rgba(255,150,60,0)');
         x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
         cachePoolTex = new THREE.CanvasTexture(c);
       }
       const pool = new THREE.Mesh(
-        new THREE.PlaneGeometry(7.4, 7.4).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ map: cachePoolTex, transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending })
+        new THREE.PlaneGeometry(6.4, 6.4).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ map: cachePoolTex, transparent: true, opacity: .95, depthWrite: false })
       );
       pool.position.set(.45, .035, 0);
       pool.renderOrder = 2;
