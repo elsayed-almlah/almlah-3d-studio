@@ -2734,6 +2734,8 @@ export class GameRuntime {
           d.clampWhenFinished = true;
           d.fadeIn(.12).play();
           e.curAct = d;
+          // الجسم بيرقد على الأرض: نرفعه شوية عشان ما يغرقش في البلاط
+          e.root.position.y += .45;
         } catch (err) {}
       }
       if (this.objective === 'kill_all' && this.enemies.every(x => x.dead)) {
