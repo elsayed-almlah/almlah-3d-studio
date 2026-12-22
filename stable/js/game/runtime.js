@@ -3254,7 +3254,8 @@ export class GameRuntime {
         const nxt = this.groundHeightAt(ngx, ngz);
         // على المنحدر: ممنوع ينزل منه بالجنب (كان بيترمى بره ويفضل يترجّع)
         const edge = hNow > .25 && nxt < hNow - (hNow > 2.2 ? .8 : .45);
-        if (!edge) { e.root.position.x = ngx; e.root.position.z = ngz; }
+        // خطوة أكبر من ١.٥ متر في فريم واحد = قيمة مجنونة مش حركة (شوفنا أعداء بيتقذفوا لمئات الأمتار)
+        if (!edge && Math.hypot(ngx - px0, ngz - pz0) <= 1.5) { e.root.position.x = ngx; e.root.position.z = ngz; }
         this.pushOutOfProps(e.root, e.radius);
         e.root.position.x = clamp(e.root.position.x, -lim, lim);
         e.root.position.z = clamp(e.root.position.z, -lim, lim);
