@@ -2791,6 +2791,8 @@ export class GameRuntime {
       if (o.userData.walk && obj.position.y > o.userData.walk.top - .55) continue;
       // المنصة: التصادم على سطحها بس، مش على المنحدر
       const box = o.userData.walk ? { hx: o.userData.walk.hx, hz: o.userData.walk.hz } : this.propBox(o);
+      // مجسم ضخم (أفق المدينة/أرضية) مش عائق: دفع الكائن لطرفه كان بيرميه مئات الأمتار
+      if (box.hx > 30 || box.hz > 30) continue;
       const dx = obj.position.x - o.position.x, dz = obj.position.z - o.position.z;
       const c = Math.cos(-o.rotation.y), sn = Math.sin(-o.rotation.y);
       const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
@@ -2806,8 +2808,12 @@ export class GameRuntime {
         else { px = lx; pz = (lz >= 0 ? 1 : -1) * (box.hz + radius); }
       }
       const c2 = Math.cos(o.rotation.y), s2 = Math.sin(o.rotation.y);
-      obj.position.x = o.position.x + px * c2 - pz * s2;
-      obj.position.z = o.position.z + px * s2 + pz * c2;
+      const nxw = o.position.x + px * c2 - pz * s2;
+      const nzw = o.position.z + px * s2 + pz * c2;
+      // سقف للدفعة: أكتر من ٣ متر في فريم واحد = خطأ حساب مش تصادم
+      if (Math.hypot(nxw - obj.position.x, nzw - obj.position.z) > 3) continue;
+      obj.position.x = nxw;
+      obj.position.z = nzw;
     }
   }
 
