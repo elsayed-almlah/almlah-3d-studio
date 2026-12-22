@@ -1990,7 +1990,7 @@ export class GameRuntime {
 
       // استشعار: العدو بيصحى لما اللاعب يقرب أو لما يتضرب
       if (e.hurtT > 0) e.hurtT -= dt;
-      if (!e.aggro && (d < e.sight || e.hurtT > 0)) {
+      if (!e.aggro && (d < e.sight || e.hurtT > 0 || this.waveTotal > 0)) {
         e.aggro = true;
         if (d < 26) this.sfx.growl();
       }
