@@ -44,7 +44,9 @@ header .brand { min-width: 0; }
 .g-ammo { position: absolute; left: 16px; bottom: 16px; color: #f3d97a; background: #000b; padding: 6px 12px; border-radius: 9px; font-size: .9rem; direction: ltr; }
 .g-perf { position: absolute; left: 10px; top: 52px; background: #000c; color: #9fe8b0; font-size: .68rem; padding: 4px 8px; border-radius: 8px; direction: rtl; pointer-events: none; z-index: 12; }
 .g-flash { position: absolute; inset: 0; opacity: 0; transition: opacity .12s; background: radial-gradient(circle, rgba(255, 240, 200, .5), rgba(255, 220, 120, .1)); }
-.g-center { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); color: #f3d97a; font-size: .9rem; text-shadow: 0 1px 3px #000; }
+.g-center { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); color: #f3d97a; font-size: .9rem; text-shadow: 0 1px 3px #000;
+  /* من غير عرض محدد الحاوية بتتقلّص لعرض صفر، ورسالة اللعب بتتزنق في شريط رأسي على الموبايل */
+  width: min(92vw, 560px); }
 .g-touch { position: absolute; inset: 0; }
 .g-stick { position: absolute; left: 18px; bottom: 74px; width: 108px; height: 108px; border-radius: 50%; background: rgba(0, 0, 0, .35); border: 2px solid rgba(243, 217, 122, .45); pointer-events: auto; touch-action: none; }
 .g-stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(243, 217, 122, .75); transition: transform .05s; }
@@ -197,7 +199,7 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
   position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
   background: rgba(12,14,20,.86); color: #f3d97a; border: 1px solid rgba(243,217,122,.45);
   padding: 10px 16px; border-radius: 12px; font-size: .95rem; font-weight: 700;
-  max-width: 84vw; text-align: center; pointer-events: none; z-index: 30;
+  width: max-content; max-width: 92vw; text-align: center; pointer-events: none; z-index: 30;
   animation: gToastIn .18s ease-out;
 }
 @keyframes gToastIn { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
