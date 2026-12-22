@@ -2722,14 +2722,16 @@ export class GameRuntime {
 
       // اللاعب فوق منصة والعدو تحت: يتجه لمدخل المنحدر بدل ما يلف تحت
       const pg = this.groundHeightAt(p.x, p.z);
-      if (pg > 1.2 && (e.gy || 0) < pg - .5 && !e.floating) {
+      if (pg > 1.2 && (e.gy || 0) < pg - .3 && !e.floating) {
         const rp = this.rampPoint(p.x, p.z);
         if (rp) {
-          // نقطتين: مدخل المنحدر، وبعدها أعلاه — من غير منطقة ميتة
-          const dbx = rp.bx - e.root.position.x, dbz = rp.bz - e.root.position.z;
-          const db = Math.hypot(dbx, dbz);
-          if (db > 1.1) { mx = dbx / db; mz = dbz / db; }
-          else {
+          // على المنحدر؟ كمّل لفوق. على الأرض؟ روح لمدخل المنحدر الأول
+          const onRamp = (e.gy || 0) > .3;
+          const gx = onRamp ? rp.tx : rp.bx, gz = onRamp ? rp.tz : rp.bz;
+          const ddx = gx - e.root.position.x, ddz = gz - e.root.position.z;
+          const dd2 = Math.hypot(ddx, ddz);
+          if (dd2 > .15) { mx = ddx / dd2; mz = ddz / dd2; }
+          else if (!onRamp) {
             const dtx = rp.tx - e.root.position.x, dtz = rp.tz - e.root.position.z, dtp = Math.hypot(dtx, dtz) || 1;
             mx = dtx / dtp; mz = dtz / dtp;
           }
@@ -2746,7 +2748,9 @@ export class GameRuntime {
         const ngx = px0 + mx * sp, ngz = pz0 + mz * sp;
         // العدو على منصة مينزلش من الحافة — يقف فوق ويضرب من علو
         const hNow = this.groundHeightAt(px0, pz0);
-        const edge = hNow > .6 && this.groundHeightAt(ngx, ngz) < hNow - .8;
+        const nxt = this.groundHeightAt(ngx, ngz);
+        // على المنحدر: ممنوع ينزل منه بالجنب (كان بيترمى بره ويفضل يترجّع)
+        const edge = hNow > .25 && nxt < hNow - (hNow > 2.2 ? .8 : .45);
         if (!edge) { e.root.position.x = ngx; e.root.position.z = ngz; }
         this.pushOutOfProps(e.root, e.radius);
         e.root.position.x = clamp(e.root.position.x, -lim, lim);
