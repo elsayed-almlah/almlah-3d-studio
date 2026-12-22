@@ -18,9 +18,9 @@ export const MONSTER_URL = new URL('../../../assets/people/monster_scary.glb', i
 
 // الأرقام لاتينية في كل حاجة (قاعدة المستخدم): العداد والنقط والموجة والذخيرة كلهم لاتيني،
 // فلو الأرقام في النصوص كانت عربية-هندية بيبقى فيه خليط. الدالة سايبينها بنفس الاسم.
+// أرقام لاتينية في كل اللعبة: ٥ العربي بيتلخبط مع ٠ على شاشة صغيرة
 function arNum(n) {
-  const d = '٠١٢٣٤٥٦٧٨٩';
-  return String(n).replace(/[0-9]/g, c => d[+c]);
+  return String(n);
 }
 
 const USE_GHOST_MODEL = false; // مجسم mage اتراجع: شكله مش إنسان واقف واضح
@@ -37,45 +37,6 @@ export const WEAPONS = {
 // جداول الموجات: في المحرك مش في اللينك.
 // اللينك القديم فيه نسخة متشفّرة من الجدول، فأي تعديل كان بيحتاج لينك جديد —
 // وسيد طالب اللينك يفضل ثابت. الجدول هنا بياخد الأولوية، فاللينك يبقى معرّف لعبة بس.
-// الترتيب بعلّم: موجة ١ نوع واحد → ٢ يدخل السريع → ٣ يدخل اللي بيرمي → ٤ خليط → ٥ زعيم.
-export const WAVE_TABLES = {
-  mythic: {
-    1: { monster: 2 },
-    2: { monster: 2, ghost: 1 },
-    3: { monster: 1, ghost: 1, dragon: 1 },
-    4: { monster: 2, ghost: 1, dragon: 1 },
-    5: { dragon: 1, monster: 1 }
-  },
-  horror: {
-    1: { zombie: 2 },
-    2: { zombie: 2, ghost: 1 },
-    3: { zombie: 1, ghost: 2 },
-    4: { zombie: 2, ghost: 2 },
-    5: { ghost: 2, zombie: 1 }
-  },
-  city: {
-    1: { soldier: 3 },
-    2: { soldier: 2, rusher: 1 },
-    3: { soldier: 2, rusher: 1, thrower: 1 },
-    4: { soldier: 2, rusher: 1, thrower: 1 },
-    5: { soldier: 1, rusher: 1, shield: 1 }
-  },
-  action: {
-    1: { soldier: 3 },
-    2: { soldier: 2, rusher: 1 },
-    3: { soldier: 2, rusher: 1, thrower: 1 },
-    4: { soldier: 2, rusher: 1, sniper: 1 },
-    5: { soldier: 1, shield: 1, rusher: 1 }
-  },
-  shooter: {
-    1: { soldier: 3 },
-    2: { soldier: 2, rusher: 1 },
-    3: { soldier: 2, thrower: 1, rusher: 1 },
-    4: { soldier: 2, thrower: 1, sniper: 1 },
-    5: { soldier: 1, shield: 1, thrower: 1 }
-  }
-};
-
 export const ENEMY_TYPES = {
   soldier: { name: 'جندي', hp: 130, speed: 2.6, dmg: 4, range: 1.9, rate: 1.6, sight: 34, radius: .5, tint: null, model: 'soldier', proj: 'bullet', projDmg: 4, projRange: 24, projSpeed: 34, projRate: 2.4 },
   zombie: { name: 'زومبي', hp: 200, speed: 1.95, dmg: 4, range: 1.8, rate: 1.9, sight: 26, radius: .55, tint: '#59604e', model: 'soldier' },
@@ -773,6 +734,8 @@ export class GameRuntime {
       obj.rotation.y = (p.rot || 0) * Math.PI / 180;
       if (p.s) obj.scale.set(p.s[0], p.s[1], p.s[2]);
       else obj.scale.setScalar(p.scale || 1);
+      // غطس: نسبة من ارتفاع الجسم بتدخل تحت الأرض — الحجر يبان طالع من الأرض مش كورة واقفة عليها
+      if (p.sink) { try { const bbS = new THREE.Box3().setFromObject(obj); obj.position.y -= Math.max(.02, bbS.max.y - bbS.min.y) * p.sink; } catch (e) { } }
       if (obj.userData.lamp && (this.lampCount || 0) < 8) {
         this.lampCount = (this.lampCount || 0) + 1;
         const pl = new THREE.PointLight('#ffa54a', 38, 13, 2);
@@ -1271,7 +1234,10 @@ export class GameRuntime {
     if (this.el && this.el.weap) this.el.weap.textContent = 'السلاح: ' + this.weapon.name;
     this.state.ammo = this.weapon.ammo;
     // لعبة كاملة محتاجة محتوى: ٣ موجات بتخلص في ثواني — أقل حاجة ٥ موجات
-    this.waveTotal = rules.waves ? Math.max(5, Math.min(10, Math.round(rules.waves))) : 0;
+    // عدد الموجات: الجدول في القالب هو المصدر، وrules.waves احتياطي — مفيش clamp بيقصّ لـ5 ويحدّ لـ5
+    const wtn = rules.waveTable ? Object.keys(rules.waveTable).length : 0;
+    const wnum = wtn || Math.round(rules.waves || 0);
+    this.waveTotal = wnum ? Math.max(1, Math.min(12, wnum)) : 0;
     this.wave = 1;
     this.waveBase = (cfg.enemies || []).map(e => ({ type: e.type }));
     this.state.health = rules.health || 100;
@@ -2301,7 +2267,7 @@ export class GameRuntime {
   waveComposition(w) {
     // جدول المحرك (مفتاحه القالب) بياخد الأولوية على أي جدول مدفون في اللينك
     const tplKey = this.cfg && this.cfg._tpl;
-    const ownTable = (tplKey && WAVE_TABLES[tplKey]) || (this.cfg && this.cfg.rules && this.cfg.rules.waveTable);
+    const ownTable = this.cfg && this.cfg.rules && this.cfg.rules.waveTable;
     if (ownTable) {
       const keys = Object.keys(ownTable).map(Number).sort((a, b) => a - b);
       const lastW = keys[keys.length - 1];

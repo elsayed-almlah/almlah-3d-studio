@@ -69,7 +69,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [-9, -6] }, { type: 'soldier', pos: [9, -14] }
     ],
     player: { pos: [0, 22], outfit: '#33402c' },
-    rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 5, enemyHpMul: .72, enemyDmgMul: .9 }
+    rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 5, enemyHpMul: .72, enemyDmgMul: .9, waveTable: { 1: { soldier: 3 }, 2: { soldier: 2, rusher: 1 }, 3: { soldier: 2, rusher: 1, thrower: 1 }, 4: { soldier: 2, rusher: 1, sniper: 1 }, 5: { soldier: 1, shield: 1, rusher: 1 } } }
   },
   horror: {
     name: 'رعب — اصمد في الضباب',
@@ -197,7 +197,7 @@ export const TEMPLATES = {
     ],
     // نقطة البداية بعيدة عن السدّ الخلفي — الكاميرا كانت بتدخل جوه الحيطة
     player: { pos: [0, 17], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 4, enemyDmgMul: 1.8 }
+    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 5, enemyDmgMul: 1.8, waveTable: { 1: { soldier: 3 }, 2: { soldier: 2, rusher: 1 }, 3: { soldier: 2, thrower: 1, rusher: 1 }, 4: { soldier: 2, thrower: 1, sniper: 1 }, 5: { soldier: 1, shield: 1, thrower: 1 } } }
   },
   city: {
     name: 'مدينة — زق وميدان',
@@ -261,7 +261,7 @@ export const TEMPLATES = {
     ],
     player: { pos: [0, 22], outfit: '#8a7255' },
     rules: {
-      objective: 'kill_all', time: 300, health: 300, weapon: 'rifle', speed: 6, waves: 4, enemySpeedMul: .8, enemyHpMul: .85, enemyDmgMul: 1.1,
+      objective: 'kill_all', time: 300, health: 300, weapon: 'rifle', speed: 6, waves: 6, enemySpeedMul: .8, enemyHpMul: .85, enemyDmgMul: 1.1,
       waveTable: {
         1: { soldier: 2, rusher: 1 },
         2: { soldier: 2, rusher: 2, thrower: 1 },
@@ -295,17 +295,17 @@ export const TEMPLATES = {
       { type: 'platformStone', pos: [-13, -18], rot: 0, scale: 1 },
       { type: 'platformStone', pos: [12, -6], rot: 0, scale: 1 },
       // حاجة في المقدمة عشان الكادر ما يبقاش أرض فاضية: حجرين على جنب المسار
-      { type: 'rock', pos: [-6.5, 15], rot: 22, scale: 1.6 },
-      { type: 'rock', pos: [7, 11.5], rot: -14, scale: 1.9 },
+      { type: 'rock', pos: [-6.5, 15], rot: 22, scale: 1.6, sink: .22 },
+      { type: 'rock', pos: [7, 11.5], rot: -14, scale: 1.9, sink: .24 },
       { type: 'coverLowStone', pos: [0, 6.5], rot: 12, scale: .9 },
       // حجرين قريبين من الكاميرا: المقدمة تبقى فيها حاجة تقرا المسافة
-      { type: 'rock', pos: [-2.9, 17], rot: 8, scale: 1.2 },
-      { type: 'rock', pos: [7.2, 16.5], rot: -20, scale: 1.0 },
-      { type: 'rock', pos: [1.2, 19.5], rot: 30, scale: .8 },
+      { type: 'rock', pos: [-2.9, 17], rot: 8, scale: 1.2, sink: .25 },
+      { type: 'rock', pos: [7.2, 16.5], rot: -20, scale: 1.0, sink: .25 },
+      { type: 'rock', pos: [1.2, 19.5], rot: 30, scale: .8, sink: .2 },
       // التلت اللي تحت في كادر الموبايل: حجرين قريبين يمين وشمال مش في نص الشاشة
-      { type: 'rock', pos: [-1.9, 16.2], rot: 14, scale: 1.0 },
-      { type: 'rock', pos: [2.0, 15.4], rot: -22, scale: .85 },
-      { type: 'rock', pos: [0.6, 17.4], rot: 40, scale: .55 }
+      { type: 'rock', pos: [-2.1, 16.2], rot: 14, scale: 1.55, sink: .3 },
+      { type: 'rock', pos: [2.3, 15.2], rot: -22, scale: .95, sink: .26 },
+      { type: 'rock', pos: [0.5, 17.6], rot: 40, scale: .5, sink: .22 }
     ],
     enemies: [
       { type: 'monster', pos: [-10, -6], scale: 1.1 },
