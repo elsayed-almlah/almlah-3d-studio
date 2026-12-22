@@ -197,7 +197,20 @@ export const TEMPLATES = {
     ],
     // نقطة البداية بعيدة عن السدّ الخلفي — الكاميرا كانت بتدخل جوه الحيطة
     player: { pos: [0, 17], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 5, enemyDmgMul: 1.8, waveTable: { 1: { soldier: 3 }, 2: { soldier: 2, rusher: 1 }, 3: { soldier: 2, thrower: 1, rusher: 1 }, 4: { soldier: 2, thrower: 1, sniper: 1 }, 5: { soldier: 1, shield: 1, thrower: 1 } } }
+    rules: { objective: 'kill_all', time: 420, health: 160, weapon: 'rifle', speed: 6, waves: 8, enemyDmgMul: 1.8,
+      // الميدان بقى ٨ موجات: التنويع بيدخل بالتدريج والعدد بيزيد، والزعيم في الآخر.
+      // waveCap: ٥ أعداء في الموجة (المحرك الافتراضي ٣) — الميدان واسع ويستحمل.
+      waveCap: 5,
+      waveTable: {
+        1: { soldier: 3 },
+        2: { soldier: 2, rusher: 1 },
+        3: { soldier: 2, rusher: 2 },
+        4: { soldier: 2, thrower: 1, rusher: 1 },
+        5: { soldier: 2, thrower: 1, sniper: 1, rusher: 1 },
+        6: { soldier: 2, shield: 1, thrower: 1, rusher: 1 },
+        7: { soldier: 2, shield: 1, sniper: 1, thrower: 1, rusher: 1 },
+        8: { soldier: 2, shield: 1, thrower: 1 }
+      } }
   },
   city: {
     name: 'مدينة — زق وميدان',

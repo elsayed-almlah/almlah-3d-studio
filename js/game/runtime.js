@@ -2368,8 +2368,10 @@ export class GameRuntime {
     // مش من عدو واحد بـ٥٠٢ صحة اللاعب بيقف يضربه نص دقيقة (الموجة ٣ كانت كده).
     if (this.waveTotal) {
       defs = defs.map(d => ({ ...d, hpCap: 240 }));
-      // ٣ أعداء كحد أقصى في الموجة: ٤ على ٣٠ متر كانوا بيقتلوا اللاعب في الموجة ٢ كل مرة
-      defs = defs.slice(0, 3);
+      // سقف الأعداء في الموجة: الافتراضي ٣ (٤ على ٣٠ متر كانوا بيقتلوا اللاعب في الموجة ٢ كل مرة).
+      // القالب الواسع يرفعه من rules.waveCap — القرار من بيانات القالب مش من اسمه.
+      const capN = Math.max(1, Math.min(8, (((this.cfg && this.cfg.rules) || {}).waveCap || 3)));
+      defs = defs.slice(0, capN);
       // زعيم الموجة الأخيرة: صحته مش مسقوفة، وبيغضب لما ينزل نصها
       if (this.wave === this.waveTotal && defs.length) {
         const ownTypes = (this.waveBase || []).map(b => b.type);
