@@ -388,6 +388,19 @@ export class GameEditor {
     const $ = s => document.querySelector(s);
     const cfg = this.cfg;
 
+    // ألعاب جاهزة: زرار واحد = القالب بيتجهّز واللعب بيبدأ على طول
+    const READY = { horror: 'الملاح والمقبرة', shooter: 'ميدان الملاح', mythic: 'الملاح ووحوش الليل' };
+    document.querySelectorAll('[data-ready]').forEach(b => b.onclick = async () => {
+      const key = b.dataset.ready;
+      if (!TEMPLATES[key] || this.playing) return;
+      Object.assign(this.cfg, cloneTemplate(key));
+      this.cfg.name = READY[key] || TEMPLATES[key].name;
+      this.sel = null;
+      this.syncForm();
+      await this.rebuild();
+      await this.play();
+    });
+
     document.querySelectorAll('.tpl').forEach(b => b.onclick = async () => {
       const key = b.dataset.tpl;
       Object.assign(this.cfg, cloneTemplate(key));
