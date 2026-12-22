@@ -716,6 +716,8 @@ export class GameRuntime {
 
     step(52);
     this.buildNav();
+    // سور حوالين حدود اللعب: اللاعب ما يشوفش أفق فاضي مهما مشي (كان بيوصل لحافة الملعب ويبص على فراغ)
+    try { this.buildArenaRing(); } catch (e) { }
 
     // اللاعب
     const player = new THREE.Group();
@@ -2427,6 +2429,34 @@ export class GameRuntime {
     } catch (err) { }
     this._bounds = { minX, maxX, minZ, maxZ };
     return this._bounds;
+  }
+
+  // سور الملعب: كتل حجرية على حدود اللعب من جوه، بارتفاعات مختلفة
+  buildArenaRing() {
+    if (this._ringDone) return;
+    this._ringDone = true;
+    const b = this.playBounds();
+    const mat = new THREE.MeshStandardMaterial({ color: '#6a5946', roughness: .96, metalness: 0 });
+    const dark = new THREE.MeshStandardMaterial({ color: '#544738', roughness: .97, metalness: 0 });
+    const t = 1.4, stepX = 5.2;
+    const put = (x, z, w, d, h) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), Math.random() < .35 ? dark : mat);
+      m.position.set(x, h / 2, z);
+      m.receiveShadow = true; m.castShadow = false;
+      m.userData.blocks = true;
+      this.scene.add(m);
+      this.props.push(m);
+    };
+    for (let x = b.minX; x <= b.maxX + .01; x += stepX) {
+      const h1 = 2.6 + Math.random() * 1.8, h2 = 2.6 + Math.random() * 1.8;
+      put(x, b.minZ, stepX * 1.04, t, h1);
+      put(x, b.maxZ, stepX * 1.04, t, h2);
+    }
+    for (let z = b.minZ; z <= b.maxZ + .01; z += stepX) {
+      const h1 = 2.6 + Math.random() * 1.8, h2 = 2.6 + Math.random() * 1.8;
+      put(b.minX, z, t, stepX * 1.04, h1);
+      put(b.maxX, z, t, stepX * 1.04, h2);
+    }
   }
 
   updatePlayer(dt) {
