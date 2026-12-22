@@ -2734,8 +2734,16 @@ export class GameRuntime {
           d.clampWhenFinished = true;
           d.fadeIn(.12).play();
           e.curAct = d;
-          // الجسم بيرقد على الأرض: نرفعه شوية عشان ما يغرقش في البلاط
-          e.root.position.y += .45;
+          // الجسم بيرقد على الأرض: بعد ما الوضعية تستقر ننزّله/نرفعه لأرضية البلاط بالظبط
+          setTimeout(() => {
+            try {
+              if (!e.root || !e.root.parent) return;
+              e.root.updateWorldMatrix(true, true);
+              let low = 1e9; const vv = new THREE.Vector3();
+              e.root.traverse(o => { if (o.isBone) { o.getWorldPosition(vv); low = Math.min(low, vv.y); } });
+              if (isFinite(low) && low < 1e8) e.root.position.y -= (low - 0.03);
+            } catch (er) {}
+          }, 1300);
         } catch (err) {}
       }
       if (this.objective === 'kill_all' && this.enemies.every(x => x.dead)) {
