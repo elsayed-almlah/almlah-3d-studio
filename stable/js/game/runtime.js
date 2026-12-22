@@ -2534,7 +2534,9 @@ export class GameRuntime {
           a = Math.min(a, pr.pos[0]); b = Math.max(b, pr.pos[0]);
           c = Math.min(c, pr.pos[1]); e = Math.max(e, pr.pos[1]);
         }
-        const m = 7;
+        // مشهد مسوّر بنفسه (مقبرة): الحدود هي السور نفسه مش +7 متر بره،
+        // وإلا اللاعب بيخرج من البوابة ويمشي في الفراغ بره العالم (وصل x=31 والسور عند 26).
+        const m = this.hasOwnPerimeter() ? -.5 : 7;
         if (b - a > 18) { minX = Math.max(minX, a - m); maxX = Math.min(maxX, b + m); }
         if (e - c > 18) { minZ = Math.max(minZ, c - m); maxZ = Math.min(maxZ, e + m); }
       }
