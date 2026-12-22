@@ -51,16 +51,35 @@ export const ENEMY_TYPES = {
 // أسماء عضم Mixamo بتيجي بأشكال مختلفة (mixamorig:Hips / mixamorig_Hips / mixamorigHips)
 function normBone(n) { return String(n || '').replace(/^mixamorig[:_]?/i, '').toLowerCase(); }
 
-function bindClipsTo(body, clips, rotOnly) {
+function bindClipsTo(body, clips, rotOnly, srcBody) {
   const out = [];
   const boneIndex = {};
   body.traverse(o => { if (o.name) { const k = normBone(o.name); if (!(k in boneIndex)) boneIndex[k] = o; } });
+  const srcIndex = {};
+  if (srcBody) srcBody.traverse(o => { if (o.name) { const k = normBone(o.name); if (!(k in srcIndex)) srcIndex[k] = o; } });
   for (const clip of clips) {
     const tracks = [];
     for (const t of clip.tracks) {
       // إعادة الاستهداف: ناخد الدوران بس ونرمي الإزاحة والمقاس،
       // وإلا عضم الهيكل التاني بيتفرّق على عشرات الأمتار
       if (rotOnly && !/\.quaternion$/.test(t.name)) continue;
+      if (rotOnly && srcBody) {
+        // تعويض وضع الراحة: الهيكل التاني مش بنفس اتجاهات العضم،
+        // فبنلفّ الكليب بفرق وضع الراحة بين الهيكلين بدل ما نحطه خام
+        const node0 = body.getObjectByName(nodeName) || boneIndex[normBone(nodeName)];
+        const src0 = srcBody.getObjectByName(nodeName) || srcIndex[normBone(nodeName)];
+        if (node0 && src0) {
+          const delta = node0.quaternion.clone().multiply(src0.quaternion.clone().invert());
+          const nt = t.clone();
+          const q = new THREE.Quaternion();
+          for (let i = 0; i < nt.values.length; i += 4) {
+            q.fromArray(nt.values, i).premultiply(delta).toArray(nt.values, i);
+          }
+          nt.name = node0.uuid + '.quaternion';
+          tracks.push(nt);
+        }
+        continue;
+      }
       const parts = t.name.split('.');
       const nodeName = parts.shift();
       const node = body.getObjectByName(nodeName) || boneIndex[normBone(nodeName)];
@@ -666,7 +685,7 @@ export class GameRuntime {
       body.position.y -= gb.min.y;
       player.add(body);
       this.playerBody = body;
-      const hclips = bindClipsTo(body, soldier.animations || [], true);
+      const hclips = bindClipsTo(body, soldier.animations || [], true, soldier.scene);
       this.playerMixer = new THREE.AnimationMixer(body);
       this.playerActs = {};
       for (const c of hclips) this.playerActs[c.name] = this.playerMixer.clipAction(c);
