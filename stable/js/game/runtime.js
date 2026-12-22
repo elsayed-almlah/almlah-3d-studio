@@ -2431,34 +2431,71 @@ export class GameRuntime {
     return this._bounds;
   }
 
-  // سور الملعب: كتل حجرية على حدود اللعب من جوه، بارتفاعات مختلفة
+  // حدود الملعب: صف مبانٍ بارتفاعات مختلفة (٤–٨ متر) بمواد المباني نفسها،
+  // مش حيطة واحدة مستقيمة — عين اللاعب بتقرا التنويع كمدينة والاستمرارية كسور.
   buildArenaRing() {
     if (this._ringDone) return;
     this._ringDone = true;
     const b = this.playBounds();
-    const mat = new THREE.MeshStandardMaterial({ color: '#6a5946', roughness: .96, metalness: 0 });
-    const dark = new THREE.MeshStandardMaterial({ color: '#544738', roughness: .97, metalness: 0 });
-    const t = 1.4, stepX = 5.2;
+    const palette = [];
+    try {
+      for (const pr of this.props || []) {
+        if (!pr || !pr.traverse) continue;
+        pr.traverse(o => {
+          if (palette.length >= 10) return;
+          if (o.isMesh && o.material && o.material.color && !(o.material.map)) palette.push(o.material.color.clone());
+        });
+      }
+    } catch (e) { }
+    if (!palette.length) palette.push(new THREE.Color('#6a5946'), new THREE.Color('#5c4b3a'));
+    const pick = () => {
+      const c = palette[Math.floor(Math.random() * palette.length)].clone();
+      const k = .82 + Math.random() * .42;
+      c.multiplyScalar(k);
+      return new THREE.MeshStandardMaterial({ color: c, roughness: .96, metalness: 0 });
+    };
+    const o = 2.5;
     const put = (x, z, w, d, h) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), Math.random() < .35 ? dark : mat);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pick());
       m.position.set(x, h / 2, z);
+      m.rotation.y = (Math.random() - .5) * .06;
       m.receiveShadow = true; m.castShadow = false;
       m.userData.blocks = true;
       this.scene.add(m);
       this.props.push(m);
+      // حافة سطح بارزة على بعض المباني: تكسر الخط المستقيم
+      if (Math.random() < .55) {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 1.06, .35, d * 1.12), pick());
+        cap.position.set(x, h + .17, z);
+        cap.userData.blocks = true;
+        this.scene.add(cap);
+        this.props.push(cap);
+      }
+      // جزء أعلى أصغر على بعضها: شكل مبنى مش صندوق
+      if (Math.random() < .35) {
+        const up = new THREE.Mesh(new THREE.BoxGeometry(w * .6, 1.2 + Math.random() * 1.6, d * .7), pick());
+        up.position.set(x + (Math.random() - .5) * w * .25, h + .9, z);
+        up.userData.blocks = true;
+        this.scene.add(up);
+        this.props.push(up);
+      }
     };
-    // السور بره حدود اللاعب بـ٢.٥ متر: اللاعب يقف قدامه مش لازق فيه
-    const o = 2.5;
-    for (let x = b.minX - o; x <= b.maxX + o + .01; x += stepX) {
-      const h1 = 3.2 + Math.random() * 2.4, h2 = 3.2 + Math.random() * 2.4;
-      put(x, b.minZ - o, stepX * 1.04, t, h1);
-      put(x, b.maxZ + o, stepX * 1.04, t, h2);
-    }
-    for (let z = b.minZ - o; z <= b.maxZ + o + .01; z += stepX) {
-      const h1 = 3.2 + Math.random() * 2.4, h2 = 3.2 + Math.random() * 2.4;
-      put(b.minX - o, z, t, stepX * 1.04, h1);
-      put(b.maxX + o, z, t, stepX * 1.04, h2);
-    }
+    const runEdge = (from, to, fixed, axis, side) => {
+      let t = from;
+      while (t <= to + .01) {
+        const w = 5 + Math.random() * 3.4;          // ٥–٨.٤ متر عرض
+        const d = 2.6 + Math.random() * 1.4;
+        const h = 4 + Math.random() * 4;            // ٤–٨ متر ارتفاع
+        const jitter = (Math.random() - .5) * 1.2;  // يكسر استقامة الحد
+        if (axis === 'x') put(t + w / 2, fixed + jitter + side * o, w, d, h);
+        else put(fixed + jitter + side * o, t + w / 2, d, w, h);
+        t += w + .4 + Math.random() * .8;
+      }
+    };
+    runEdge(b.minX - 3, b.maxX + 3, b.minZ, 'x', -1);
+    runEdge(b.minX - 3, b.maxX + 3, b.maxZ, 'x', 1);
+    runEdge(b.minZ - 3, b.maxZ + 3, b.minX, 'z', -1);
+    runEdge(b.minZ - 3, b.maxZ + 3, b.maxX, 'z', 1);
   }
 
   updatePlayer(dt) {
