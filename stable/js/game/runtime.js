@@ -1159,6 +1159,10 @@ export class GameRuntime {
         band.position.y = .10 / ws;
         band.layers.enable(1);
         chestB.add(band);
+        // تصحيح المقاس بالعين: نقيس الحجم الحقيقي في العالم ونظبطه لعرض ٥٢ سم
+        body0.updateWorldMatrix(true, true);
+        const bsz = new THREE.Vector3(); new THREE.Box3().setFromObject(band).getSize(bsz);
+        if (bsz.x > .0005) band.scale.multiplyScalar(.52 / bsz.x);
       }
       if (armB) {
         const ws = wsOf(armB);
@@ -1175,6 +1179,9 @@ export class GameRuntime {
         gun.traverse(o => { if (o.isMesh) o.layers.enable(1); });
         gun.position.y = -foreLen / ws;
         armB.add(gun);
+        body0.updateWorldMatrix(true, true);
+        const gsz = new THREE.Vector3(); new THREE.Box3().setFromObject(gun).getSize(gsz);
+        if (gsz.y > .0005) gun.scale.multiplyScalar(.42 / gsz.y);
       }
       root.userData.body = body0;
       root.userData.clips = this.humanModel.animations || [];
