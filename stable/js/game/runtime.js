@@ -400,7 +400,12 @@ export class GameRuntime {
           'void main(){ float h = normalize(vP).y;' +
           ' vec3 c = mix(hor, mid, smoothstep(0.0, 0.55, h));' +
           ' c = mix(c, top, smoothstep(0.50, 1.0, h));' +
-          ' gl_FragColor = vec4(c, 1.0); }'
+          ' gl_FragColor = vec4(c, 1.0);' +
+          // السما لازم تعدي نفس معالجة الألوان بتاعة المشهد (ACES + sRGB) — كانت بتطلع خام
+          // فالأفق في السما كان أغمق/أنقى من نفس اللون في الضباب، وده كان بيعمل شريط عند الأفق
+          ' #include <tonemapping_fragment>' +
+          ' #include <colorspace_fragment>' +
+          ' }'
       });
       const skyDome = new THREE.Mesh(new THREE.SphereGeometry((env.size || 70) * 3, 32, 16), skyMat);
       skyDome.renderOrder = -10;
@@ -441,7 +446,8 @@ export class GameRuntime {
     // الضباب يميل أكتر للون الأفق: الأرض البعيدة تدوب في السما بدل ما يبان خط حاد بينهم
     // لون الضباب = لون الأفق بالظبط، والمدى أقصر من حرف الأرض — الأرض تدوب في السما ومفيش خط
     // الضباب = خليط الأفق والسما الوسطانية: الأرض تدوب في لون السما اللي فوقها مش في شريط فاتح
-    const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : skyHorC.clone().lerp(skyMidC, .55);
+    // لون الضباب = لون السما بالظبط عند خط الأفق (من غير أي خلط)
+    const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : skyHorC.clone();
     scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .18)), Math.max(20, far * (isCityScene ? 1 : .92)));
 
     const lmul = (this.cfg.env && this.cfg.env.lightMul) || 1;
