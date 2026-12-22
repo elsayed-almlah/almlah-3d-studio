@@ -107,6 +107,27 @@ function skyGradient(L) {
   return t;
 }
 
+function detailTex() {
+  // طبقة تفاوت كبيرة فوق الأرض: بتكسر تكرار البلاط/الشقوق بشبكة تانية مختلفة المقاس
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 256, 256);
+  for (let i = 0; i < 46; i++) {
+    const dark = Math.random() > .45;
+    const x = Math.random() * 256, y = Math.random() * 256, r = 14 + Math.random() * 62;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const a = .05 + Math.random() * .13;
+    gr.addColorStop(0, dark ? `rgba(20,16,12,${a})` : `rgba(255,250,238,${a})`);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function groundTexture(kind) {
   const base = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' }[kind] || '#b9a479';
   const c = document.createElement('canvas'); c.width = c.height = 512;
@@ -412,7 +433,7 @@ export class GameRuntime {
     const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : new THREE.Color(L.fog).lerp(skyHorC, .2);
     scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .25)), Math.max(20, far));
 
-    const hemi = new THREE.HemisphereLight(L.sunColor, '#20242c', L.hemi);
+    const hemi = new THREE.HemisphereLight(L.sunColor, '#5c5348', L.hemi * 1.15);
     scene.add(hemi);
     const sun = new THREE.DirectionalLight(L.sunColor, L.sun);
     sun.position.set(28, 46, 18);
@@ -433,7 +454,7 @@ export class GameRuntime {
     const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0 });
     {
       const tx = gInfo.tex ? streetTex() : groundTexture(env.ground);
-      tx.repeat.set(size * (gInfo.tex ? 2 : .38), size * (gInfo.tex ? 2 : .38));
+      tx.repeat.set(size * (gInfo.tex ? .42 : .38), size * (gInfo.tex ? .42 : .38));
       // بلاط مكرر بشكل باين في القوالب المفتوحة: مرايا بدل تكرار حاد + أنيسوتروبي
       if (!gInfo.tex) { tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.anisotropy = 8; }
       gMat.map = tx;
@@ -444,6 +465,17 @@ export class GameRuntime {
     );
     ground.receiveShadow = true;
     scene.add(ground);
+    // طبقة تفاوت بمقاس مختلف فوق الأرض — بتكسر أي تكرار باين
+    {
+      const dTex = detailTex();
+      dTex.repeat.set(3.6, 3.6);
+      const dMat = new THREE.MeshBasicMaterial({ map: dTex, transparent: true, opacity: .62, depthWrite: false });
+      const dl = new THREE.Mesh(new THREE.PlaneGeometry(size * 4, size * 4).rotateX(-Math.PI / 2), dMat);
+      dl.position.y = .012;
+      dl.renderOrder = 1;
+      dl.receiveShadow = false;
+      scene.add(dl);
+    }
     const grid = new THREE.GridHelper(size * 4, Math.round(size * 2), 0xffffff, 0xffffff);
     grid.material.opacity = .03; grid.material.transparent = true;
     grid.position.y = .01;
