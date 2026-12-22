@@ -2157,8 +2157,7 @@ export class GameRuntime {
     try {
       const sz = (this.cfg.env && this.cfg.env.size) || 60;
       const a1 = Math.random() * Math.PI * 2;
-      this.spawnHealthPack(Math.cos(a1) * sz * .5, Math.sin(a1) * sz * .5, 130);
-      this.spawnHealthPack(Math.cos(a1 + Math.PI) * sz * .5, Math.sin(a1 + Math.PI) * sz * .5, 130);
+      this.spawnHealthPack(Math.cos(a1) * sz * .5, Math.sin(a1) * sz * .5, 110);
     } catch (e) { }
     this.drainSpawnQueue();
     setTimeout(() => { if (this.el.center.textContent.indexOf('الموجة') === 0) this.el.center.textContent = ''; }, 2000);
@@ -3422,7 +3421,7 @@ export class GameRuntime {
       e.speed = 0;
       // فرصة إن العدو يسقط علبة صحة مكانه
       try {
-        if (Math.random() < .35 && e.root) this.spawnHealthPack(e.root.position.x, e.root.position.z, 120);
+        if (Math.random() < .25 && e.root) this.spawnHealthPack(e.root.position.x, e.root.position.z, 110);
       } catch (er) { }
       this.state.kills++;
       this.state.score += 100 + (e.maxHp || 100);
