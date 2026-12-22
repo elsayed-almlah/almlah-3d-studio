@@ -45,14 +45,19 @@ export const ENEMY_TYPES = {
 
 // بعض المجسمات بتترّكب عظامها بأسماء من غير بادئة، فالميكسر مابيلاقيهاش بالاسم.
 // بنعيد كتابة مسار كل تراك على UUID العظمة نفسها — ده بيلزم الربط ويخلي الأنيميشن يشتغل.
+// أسماء عضم Mixamo بتيجي بأشكال مختلفة (mixamorig:Hips / mixamorig_Hips / mixamorigHips)
+function normBone(n) { return String(n || '').replace(/^mixamorig[:_]?/i, '').toLowerCase(); }
+
 function bindClipsTo(body, clips) {
   const out = [];
+  const boneIndex = {};
+  body.traverse(o => { if (o.name) { const k = normBone(o.name); if (!(k in boneIndex)) boneIndex[k] = o; } });
   for (const clip of clips) {
     const tracks = [];
     for (const t of clip.tracks) {
       const parts = t.name.split('.');
       const nodeName = parts.shift();
-      const node = body.getObjectByName(nodeName);
+      const node = body.getObjectByName(nodeName) || boneIndex[normBone(nodeName)];
       if (!node) { tracks.push(t); continue; }
       const nt = t.clone();
       nt.name = node.uuid + '.' + parts.join('.');
