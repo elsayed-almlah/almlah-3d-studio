@@ -814,7 +814,7 @@ export function buildProp(type) {
 // الشبح: مادة داكنة مش مضيئة — بيبان من شكله وحركته في الضلمة، مش من لونه
 const ghostMat = () => {
   const m = new THREE.MeshStandardMaterial({
-    color: '#c3cfe2', transparent: true, opacity: .62, roughness: 1,
+    color: '#a9b7c9', transparent: true, opacity: .40, roughness: 1,
     metalness: 0, depthWrite: false
   });
   m.userData.ghost = true;
@@ -841,10 +841,10 @@ export function buildGhost() {
     g.add(arm);
   }
   // ذيل بيتلاشى تحت + هالة ناعمة واحدة — مش كورة زرقا
-  const wisp = mesh(new THREE.ConeGeometry(.52, 1.5, 16, 1, true), ghostHaloMat(.10), 0, .78, 0);
+  const wisp = mesh(new THREE.ConeGeometry(.52, 1.5, 16, 1, true), ghostHaloMat(.07), 0, .78, 0);
   wisp.rotation.x = Math.PI;
   g.add(wisp);
-  const aura = mesh(new THREE.SphereGeometry(.56, 16, 12), ghostHaloMat(.045), 0, 1.2, 0);
+  const aura = mesh(new THREE.SphereGeometry(.56, 16, 12), ghostHaloMat(.03), 0, 1.2, 0);
   aura.scale.set(1, 1.2, 1);
   g.add(aura);
   g.userData.floats = true;
