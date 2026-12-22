@@ -900,7 +900,7 @@ export class GameRuntime {
     player.add(rim);
     this.rimLight = rim;
     // نور خفيف من ناحية الكاميرا عشان ضهر اللاعب يبان مش كتلة سودة
-    const fill = new THREE.PointLight('#dfe9ff', 9, 6.5, 2);
+    const fill = new THREE.PointLight('#dfe9ff', 16, 7.5, 2);
     fill.position.set(.6, 2.3, 2.2);
     player.add(fill);
     this.fillLight = fill;
@@ -918,6 +918,11 @@ export class GameRuntime {
     const camera = new THREE.PerspectiveCamera(62, 1, .1, 600);
     scene.add(camera);
     this.camera = camera;
+    // كشاف ملازم للكاميرا: اللاعب لازم يبان على أي أرضية (رملة فاتحة أو أسفلت غامق)
+    const camLight = new THREE.PointLight('#ffe6c4', 14, 11, 2);
+    camLight.position.set(.8, .4, 1.2);
+    camera.add(camLight);
+    this.camLight = camLight;
     if (/[?&]dbg=1/.test(location.search)) window.__dbg = this;
     this.yaw = 0; this.pitch = -.06;
     this.camDist = 6.6;
