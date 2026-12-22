@@ -1160,8 +1160,8 @@ export class GameRuntime {
         const dark = new THREE.MeshStandardMaterial({ color: '#7d858d', roughness: .6, metalness: .2, emissive: '#3d434a', emissiveIntensity: .8 });
         const barrel = new THREE.Mesh(new THREE.BoxGeometry(.11, .15, .48), mat);
         barrel.position.z = .22;
-        const barrel2 = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, .26), mat);
-        barrel2.position.z = .56;
+        const barrel2 = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, .16), mat);
+        barrel2.position.z = .50;
         const stock = new THREE.Mesh(new THREE.BoxGeometry(.10, .17, .28), dark);
         stock.position.set(0, -.01, -.16);
         const grip = new THREE.Mesh(new THREE.BoxGeometry(.08, .20, .10), dark);
@@ -2350,11 +2350,12 @@ export class GameRuntime {
           handPos = this._tmpV.clone().add(dirv);
         }
         ud.gun.position.copy(e.root.worldToLocal(handPos));
-        // السلاح بيتوجه مع اتجاه الجسم (مش مع عظمة الساعد) — الماسورة لقدام
-        const qBody = new THREE.Quaternion();
-        if (ud.bodyRef) ud.bodyRef.getWorldQuaternion(qBody); else qBody.identity();
-        const qTilt = new THREE.Quaternion();
-        ud.gun.quaternion.copy(this._tmpQ2.clone().invert().multiply(qBody).multiply(qTilt));
+        // الماسورة بتتوجه ناحية اللاعب في المستوى الأفقي — مش مع اتجاه عظمة ولا اتجاه الموديل
+        const pl = this.player.position;
+        const dirW = new THREE.Vector3(pl.x - handPos.x, 0, pl.z - handPos.z);
+        if (dirW.lengthSq() < 1e-6) dirW.set(0, 0, 1); else dirW.normalize();
+        const dirL = dirW.applyQuaternion(this._tmpQ2.clone().invert());
+        ud.gun.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dirL);
       }
     } catch (err) {}
   }
