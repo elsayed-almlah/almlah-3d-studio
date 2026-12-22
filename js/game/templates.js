@@ -161,7 +161,8 @@ export const TEMPLATES = {
   },
   shooter: {
     name: 'إطلاق نار — ميدان',
-    env: { ground: 'asphalt', light: 'dusk', fog: .2, size: 80 },
+    // إضاءة أعلى من الغروب العادي: الساتر لازم يبان من مسافة في لعبة إطلاق نار
+    env: { ground: 'asphalt', light: 'dusk', fog: .2, size: 80, lightMul: 2.1 },
     props: [
       { type: 'wall', pos: [-8, -6], rot: 0, scale: 1 },
       { type: 'wall', pos: [8, -6], rot: 0, scale: 1 },

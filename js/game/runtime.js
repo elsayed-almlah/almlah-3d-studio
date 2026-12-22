@@ -439,9 +439,10 @@ export class GameRuntime {
     const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : new THREE.Color(L.fog).lerp(skyHorC, .2);
     scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .25)), Math.max(20, far));
 
-    const hemi = new THREE.HemisphereLight(L.sunColor, '#5c5348', L.hemi * 1.15);
+    const lmul = (this.cfg.env && this.cfg.env.lightMul) || 1;
+    const hemi = new THREE.HemisphereLight(L.sunColor, '#5c5348', L.hemi * 1.15 * lmul);
     scene.add(hemi);
-    const sun = new THREE.DirectionalLight(L.sunColor, L.sun);
+    const sun = new THREE.DirectionalLight(L.sunColor, L.sun * (lmul > 1 ? 1 + (lmul - 1) * .45 : lmul));
     sun.position.set(28, 46, 18);
     sun.castShadow = true;
     if (sun.castShadow) {
