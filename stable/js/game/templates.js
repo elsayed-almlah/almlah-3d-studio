@@ -249,7 +249,7 @@ export const TEMPLATES = {
       { type: 'ghost', pos: [-6, -13] }, { type: 'ghost', pos: [6, -13] }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
-    rules: { objective: 'kill_all', time: 300, health: 320, weapon: 'rifle', speed: 6, waves: 3, enemyDmgMul: 1, enemyHpMul: .8 }
+    rules: { objective: 'kill_all', time: 300, health: 420, weapon: 'rifle', speed: 6, waves: 3, enemyDmgMul: .6, enemyHpMul: .55 }
   }
 };
 
