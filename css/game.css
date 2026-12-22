@@ -210,3 +210,9 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
   .g-stick i { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
   .g-hint { top: 88px; max-width: 62%; font-size: .8rem; }
 }
+
+/* مؤشر اتجاه العدو البعيد: سهم بيلف ناحية العدو + المسافة */
+.g-foe { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
+  background: #000a; color: #ffd166; border: 1px solid #ffd16666; border-radius: 999px; padding: 3px 10px; font-size: .74rem; z-index: 11; pointer-events: none; }
+.g-foe b { display: inline-block; font-size: .9rem; line-height: 1; transition: transform .12s linear; }
+.g-foe[hidden] { display: none; }
