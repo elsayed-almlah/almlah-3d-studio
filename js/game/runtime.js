@@ -108,20 +108,56 @@ function skyGradient(L) {
   return t;
 }
 
+let blobTexShared = null;
+function blobTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(0,0,0,1)');
+  gr.addColorStop(.55, 'rgba(0,0,0,.55)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function detailTex() {
   // طبقة تفاوت كبيرة فوق الأرض: بتكسر تكرار البلاط/الشقوق بشبكة تانية مختلفة المقاس
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
   g.clearRect(0, 0, 256, 256);
-  for (let i = 0; i < 90; i++) {
-    const dark = Math.random() > .45;
-    const x = Math.random() * 256, y = Math.random() * 256, r = 5 + Math.random() * 17;
+  // بقع غامقة أغمق من الأرض = تفاصيل سطح العين تمسكها
+  for (let i = 0; i < 70; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, r = 4 + Math.random() * 13;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    const a = .025 + Math.random() * .055;
-    gr.addColorStop(0, dark ? `rgba(20,16,12,${a})` : `rgba(255,250,238,${a})`);
+    const a = .05 + Math.random() * .07;
+    gr.addColorStop(0, `rgba(18,14,10,${a})`);
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr;
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  // بقع فاتحة: نص شفافيتها تاني (كانت بتقرا بقع مسطحة)
+  for (let i = 0; i < 40; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, r = 4 + Math.random() * 12;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const a = .012 + Math.random() * .026;
+    gr.addColorStop(0, `rgba(255,250,238,${a})`);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  // خطوط/حواف خفيفة: تكسر السطح الواحد
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256;
+    const len = 12 + Math.random() * 46, ang = Math.random() * Math.PI;
+    g.strokeStyle = `rgba(24,18,12,${.03 + Math.random() * .035})`;
+    g.lineWidth = .8 + Math.random() * 1.4;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    g.stroke();
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -591,6 +627,25 @@ export class GameRuntime {
         if (Math.min(sx, sy, sz) < .16) o.castShadow = false;
       });
       scene.add(obj);
+      // ظل تلامس خفيف: بيخلّي الجسم يبان واقف على الأرض مش طاير
+      try {
+        if (obj.userData.blocks) {
+          const bb = new THREE.Box3().setFromObject(obj);
+          const sx = Math.max(.5, (bb.max.x - bb.min.x) * 1.15);
+          const sz = Math.max(.5, (bb.max.z - bb.min.z) * 1.15);
+          if (sx < 40 && sz < 40) {
+            if (!blobTexShared) blobTexShared = blobTex();
+            const sh = new THREE.Mesh(
+              new THREE.PlaneGeometry(sx, sz).rotateX(-Math.PI / 2),
+              new THREE.MeshBasicMaterial({ map: blobTexShared, transparent: true, opacity: .5, depthWrite: false, color: '#000000' })
+            );
+            sh.position.set((bb.min.x + bb.max.x) / 2, .02, (bb.min.z + bb.max.z) / 2);
+            sh.renderOrder = 2;
+            sh.userData.noBlock = true;
+            scene.add(sh);
+          }
+        }
+      } catch (e) {}
       (this.props || (this.props = [])).push(obj);
     }
 
