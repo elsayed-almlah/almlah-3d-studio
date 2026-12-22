@@ -225,7 +225,7 @@ export const TEMPLATES = {
       { type: 'signShop', pos: [3.16, 12], rot: 180, scale: 1, noBlock: true },
       { type: 'balcony', pos: [-3.0, 21], rot: 0, scale: 1, noBlock: true },
       { type: 'balcony', pos: [3.0, 16], rot: 180, scale: 1, noBlock: true },
-      { type: 'clothesline', pos: [0, 23], rot: 0, scale: 1, noBlock: true },
+      // حبل الغسيل اتشال: كان بيقعد قصاد الكاميرا بالظبط ويقرا مستطيلات ملونة طايرة
       { type: 'curb', pos: [-3.0, 17], rot: 0, s: [1, 1, 7], noBlock: true },
       { type: 'curb', pos: [3.0, 12], rot: 0, s: [1, 1, 7], noBlock: true },
       // كسوات في الميدان (مش في الزق)
