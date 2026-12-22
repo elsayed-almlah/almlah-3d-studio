@@ -339,6 +339,45 @@ export function buildProp(type) {
   const g = new THREE.Group();
   g.userData.propType = type;
   switch (type) {
+    case 'coverLow': {
+      // حيطة واطية: بتحجب النص الواطي وتسدّ الحركة، وتقدر تضرب من فوقها
+      const cw = matTex('concrete', concreteTex, { roughness: .95 });
+      g.add(mesh(B(3.2, 1.02, .34), cw, 0, .51, 0));
+      g.add(mesh(B(3.36, .12, .46), mat('#8b8578', { roughness: .95 }), 0, 1.08, 0));
+      g.add(mesh(B(3.24, .06, .36), mat('#6f6a60'), 0, .55, 0));
+      break;
+    }
+    case 'sandbags': {
+      const bag = mat('#9c8a63', { roughness: .98 });
+      const bag2 = mat('#8b7a55', { roughness: .98 });
+      for (let r = 0; r < 3; r++) {
+        const n = r === 2 ? 3 : 4;
+        for (let i = 0; i < n; i++) {
+          const b = mesh(C(.26, .26, .48, 8), (i + r) % 2 ? bag : bag2,
+            -1.05 + i * .7 + (r === 1 ? .35 : 0), .14 + r * .25, 0);
+          b.rotation.z = Math.PI / 2; b.scale.set(1, 1, .85);
+          g.add(b);
+        }
+      }
+      break;
+    }
+    case 'platform': {
+      // منصة مرتفعة بمنحدر: اللاعب يطلعها، والأعداء يقفوا فوقها أو تحتها
+      const cw = matTex('concrete', concreteTex, { roughness: .95 });
+      const deck = mat('#6d675c', { roughness: .92 });
+      g.add(mesh(B(7, 2.4, 7), cw, 0, 1.2, 0));
+      g.add(mesh(B(7.2, .14, 7.2), deck, 0, 2.4, 0));
+      const ramp = mesh(B(2.4, .28, 4.5), deck, 0, 1.1, -5.45);
+      ramp.rotation.x = -Math.atan2(2.4, 4.0);
+      g.add(ramp);
+      const rail = mat('#3d4248', { metalness: .3, roughness: .7 });
+      for (const [px, pz, w, d] of [[0, 3.45, 7, .08], [3.45, 0, .08, 7], [-3.45, 0, .08, 7]]) {
+        g.add(mesh(B(w, .07, d), rail, px, 3.35, pz));
+        g.add(mesh(B(w, .06, d), rail, px, 2.85, pz));
+      }
+      g.userData.walk = { hx: 3.5, hz: 3.5, top: 2.4, ramp: { z0: -7.4, z1: -3.6, w: 2.4 } };
+      break;
+    }
     case 'crate': {
       g.add(mesh(B(1.2, 1.2, 1.2), matTex('wood', woodTex, { roughness: .88 }), 0, .6, 0));
       const edge = mat('#4a2f13', { roughness: .9 });

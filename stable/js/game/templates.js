@@ -44,12 +44,20 @@ export const TEMPLATES = {
       { type: 'barrel', pos: [-4.4, 6], rot: 0, scale: 1 },
       { type: 'barrel', pos: [5.4, 5], rot: 0, scale: 1 },
       { type: 'barrel', pos: [6.6, -6], rot: 0, scale: 1 },
-      { type: 'barrel', pos: [-6.2, -12], rot: 0, scale: 1 }
+      { type: 'barrel', pos: [-6.2, -12], rot: 0, scale: 1 },
+      // ساتر على ارتفاعات مختلفة + منصتين
+      { type: 'coverLow', pos: [3, 9], rot: 0, scale: 1 },
+      { type: 'coverLow', pos: [-3.4, 1], rot: 90, scale: 1 },
+      { type: 'sandbags', pos: [0, 6], rot: 8, scale: 1 },
+      { type: 'sandbags', pos: [-8, -2], rot: -25, scale: 1 },
+      { type: 'platform', pos: [-12, -6], rot: 0, scale: 1 },
+      { type: 'platform', pos: [12, -14], rot: 180, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [7, -7] }, { type: 'soldier', pos: [-8, -9] },
       { type: 'soldier', pos: [2, -19] }, { type: 'soldier', pos: [-3, -13] },
-      { type: 'zombie', pos: [7, 2] }
+      { type: 'zombie', pos: [7, 2] },
+      { type: 'soldier', pos: [-12, -6] }, { type: 'soldier', pos: [12, -14] }
     ],
     player: { pos: [0, 22], outfit: '#33402c' },
     rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 5, enemyHpMul: .72, enemyDmgMul: .9 }
@@ -105,6 +113,10 @@ export const TEMPLATES = {
       { type: 'wall', pos: [3.6, -18], rot: 0, scale: .8 },
       { type: 'pillar', pos: [-4.6, -14.6], rot: 0, scale: 1 },
       { type: 'pillar', pos: [4.6, -14.6], rot: 0, scale: 1 },
+      // حواجز حجر واطية في المقبرة
+      { type: 'coverLow', pos: [-7, 6], rot: 0, scale: 1 },
+      { type: 'coverLow', pos: [7, 1], rot: 90, scale: 1 },
+      { type: 'coverLow', pos: [-6, -10], rot: 20, scale: 1 },
       // صفوف مقابر
       { type: 'grave', pos: [-8, -10], rot: 8, scale: 1 },
       { type: 'grave', pos: [-5, -10], rot: -12, scale: 1 },
@@ -152,12 +164,24 @@ export const TEMPLATES = {
       { type: 'pillar', pos: [14, 12], rot: 0, scale: 1 },
       { type: 'crate', pos: [2, -3], rot: 0, scale: 1 },
       { type: 'barrel', pos: [-2.6, 20], rot: 0, scale: 1 },
-      { type: 'crate', pos: [2.6, 19], rot: 25, scale: 1 }
+      { type: 'crate', pos: [2.6, 19], rot: 25, scale: 1 },
+      // ساتر وارتفاع: الميدان مبقاش فراغ
+      { type: 'platform', pos: [-14, -6], rot: 0, scale: 1 },
+      { type: 'platform', pos: [14, -6], rot: 180, scale: 1 },
+      { type: 'coverLow', pos: [-6, 4], rot: 0, scale: 1 },
+      { type: 'coverLow', pos: [6, 4], rot: 0, scale: 1 },
+      { type: 'coverLow', pos: [0, -6], rot: 0, scale: 1 },
+      { type: 'sandbags', pos: [0, 1], rot: 0, scale: 1 },
+      { type: 'sandbags', pos: [-11, 9], rot: -20, scale: 1 },
+      { type: 'sandbags', pos: [11, 9], rot: 20, scale: 1 },
+      { type: 'sandbags', pos: [-8, -14], rot: 0, scale: 1 },
+      { type: 'sandbags', pos: [8, -14], rot: 0, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [-11, -13] }, { type: 'soldier', pos: [-4, -10] },
       { type: 'soldier', pos: [3, -14] }, { type: 'soldier', pos: [10, -11] },
-      { type: 'soldier', pos: [-6, 6] }
+      { type: 'soldier', pos: [-6, 6] },
+      { type: 'soldier', pos: [-14, -6] }, { type: 'soldier', pos: [14, -6] }
     ],
     player: { pos: [0, 24], outfit: '#7b7a52' },
     rules: { objective: 'kill_all', time: 240, health: 160, weapon: 'rifle', speed: 6, waves: 4, enemyDmgMul: 1.8 }
@@ -201,7 +225,12 @@ export const TEMPLATES = {
       { type: 'crate', pos: [-2.5, -15], rot: 8, scale: 1 },
       { type: 'barrel', pos: [8.5, -14], rot: 0, scale: 1 },
       { type: 'alleyLamp', pos: [-9, -8], rot: 90, scale: 1, noBlock: true },
-      { type: 'alleyLamp', pos: [9, -6], rot: 270, scale: 1, noBlock: true }
+      { type: 'alleyLamp', pos: [9, -6], rot: 270, scale: 1, noBlock: true },
+      // ساتر الميدان: واطي وتحت منصة مرتفعة
+      { type: 'coverLow', pos: [-4, -5], rot: 90, scale: 1 },
+      { type: 'coverLow', pos: [4.5, -6], rot: 90, scale: 1 },
+      { type: 'sandbags', pos: [0, -9], rot: 0, scale: 1 },
+      { type: 'platform', pos: [0, -17], rot: 180, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [0, -4] },
@@ -240,11 +269,17 @@ export const TEMPLATES = {
       { type: 'rock', pos: [18, 8], rot: 0, scale: 1.4 },
       { type: 'rock', pos: [26, -10], rot: 0, scale: 1.8 },
       { type: 'rock', pos: [-4.5, 21], rot: 0, scale: .9 },
-      { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 }
+      { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 },
+      { type: 'rock', pos: [8, 2], rot: 0, scale: 1.5 },
+      { type: 'rock', pos: [-8, 4], rot: 0, scale: 1.3 },
+      { type: 'platform', pos: [-13, -18], rot: 0, scale: 1 }
     ],
     enemies: [
       { type: 'monster', pos: [-10, -6], scale: 1.1 },
-      { type: 'ghost', pos: [8, -12] }
+      { type: 'rock', pos: [4.5, 20], rot: 0, scale: 1.1 },
+      { type: 'rock', pos: [8, 2], rot: 0, scale: 1.5 },
+      { type: 'rock', pos: [-8, 4], rot: 0, scale: 1.3 },
+      { type: 'platform', pos: [-13, -18], rot: 0, scale: 1 }
     ],
     player: { pos: [0, 26], outfit: '#8d7350' },
     rules: { objective: 'kill_all', time: 300, health: 420, weapon: 'rifle', speed: 6, waves: 3, enemyDmgMul: .9, enemyHpMul: 1.35, enemySpeedMul: .95, waveTable: { 1: { ghost: 2, monster: 1 }, 2: { ghost: 3, monster: 2 }, 3: { dragon: 1, ghost: 2, monster: 2 } } }

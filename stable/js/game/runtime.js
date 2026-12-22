@@ -109,8 +109,9 @@ function skyGradient(L) {
 
 function groundTexture(kind) {
   const base = { sand: '#b9a479', asphalt: '#3a3d42', grass: '#3f6b3a', stone: '#8d8a84' }[kind] || '#b9a479';
-  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const c = document.createElement('canvas'); c.width = c.height = 512;
   const g = c.getContext('2d');
+  g.scale(2, 2);
   g.fillStyle = base; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 3200; i++) {
     const x = Math.random() * 256, y = Math.random() * 256, r = Math.random() * 2.2 + .35;
@@ -432,7 +433,9 @@ export class GameRuntime {
     const gMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0 });
     {
       const tx = gInfo.tex ? streetTex() : groundTexture(env.ground);
-      tx.repeat.set(size * (gInfo.tex ? 2 : 1.4), size * (gInfo.tex ? 2 : 1.4));
+      tx.repeat.set(size * (gInfo.tex ? 2 : 1.05), size * (gInfo.tex ? 2 : 1.05));
+      // بلاط مكرر بشكل باين في القوالب المفتوحة: مرايا بدل تكرار حاد + أنيسوتروبي
+      if (!gInfo.tex) { tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.anisotropy = 8; }
       gMat.map = tx;
     }
     const ground = new THREE.Mesh(
@@ -513,6 +516,9 @@ export class GameRuntime {
       scene.add(obj);
       (this.props || (this.props = [])).push(obj);
     }
+
+    // منصات اللاعب يقدر يطلعها (ارتفاع)
+    this.walks = (this.props || []).filter(o => o.userData && o.userData.walk);
 
     // بخار على الأرض
     if (env.mist) {
@@ -2087,6 +2093,10 @@ export class GameRuntime {
     // تصادم مع المجسمات
     this.pushOutOfProps(p, this.playerRadius);
 
+    // ارتفاع الأرض (منصة/منحدر)
+    const gy = this.groundHeightAt(p.position.x, p.position.z);
+    p.position.y += (gy - p.position.y) * Math.min(1, dt * 12);
+
     // اتجاه الجسم
     if (len > .05) {
       const target = Math.atan2(vx, vz) + Math.PI;
@@ -2213,6 +2223,24 @@ export class GameRuntime {
     e.curAct = next;
   }
 
+  groundHeightAt(x, z) {
+    let h = 0;
+    for (const o of this.walks || []) {
+      const w = o.userData.walk;
+      const dx = x - o.position.x, dz = z - o.position.z;
+      const c = Math.cos(-o.rotation.y), sn = Math.sin(-o.rotation.y);
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+      if (Math.abs(lx) <= w.hx && Math.abs(lz) <= w.hz) { if (w.top > h) h = w.top; continue; }
+      const r = w.ramp;
+      if (r && Math.abs(lx) <= r.w / 2 && lz >= r.z0 && lz <= r.z1) {
+        const t = (lz - r.z0) / (r.z1 - r.z0);
+        const rh = w.top * t;
+        if (rh > h) h = rh;
+      }
+    }
+    return h;
+  }
+
   propRadius(o) {
     if (!o.userData.rad) {
       const b = this.propBox(o);
@@ -2239,6 +2267,8 @@ export class GameRuntime {
   pushOutOfProps(obj, radius) {
     for (const o of this.props || []) {
       if (!o.userData.blocks) continue;
+      // واقف فوق المنصة؟ متدفعوش برّه
+      if (o.userData.walk && obj.position.y > o.userData.walk.top - .35) continue;
       const box = this.propBox(o);
       const dx = obj.position.x - o.position.x, dz = obj.position.z - o.position.z;
       const c = Math.cos(-o.rotation.y), sn = Math.sin(-o.rotation.y);
@@ -2663,13 +2693,17 @@ export class GameRuntime {
         e.root.rotation.y += fd * Math.min(1, dt * 6);
       }
 
+      // أرضية المنصات للأعداء
+      e.gy = this.groundHeightAt(e.root.position.x, e.root.position.z);
+      if (!e.floating && e.wind <= 0) e.root.position.y += (e.gy - e.root.position.y) * Math.min(1, dt * 8);
+
       // هجوم بتلويح (فرصة للاعب يشوف الضربة جاية)
       e.cool -= dt;
       if (e.wind > 0) {
         e.wind -= dt;
-        e.root.position.y = Math.sin((1 - Math.max(0, e.wind) / .45) * Math.PI) * .16;
+        e.root.position.y = (e.gy || 0) + Math.sin((1 - Math.max(0, e.wind) / .45) * Math.PI) * .16;
         if (e.wind <= 0) {
-          e.root.position.y = 0;
+          e.root.position.y = e.gy || 0;
           if (e.pending === 'ranged') {
             this.fireProj(e);
             e.cool = e.projRate;
