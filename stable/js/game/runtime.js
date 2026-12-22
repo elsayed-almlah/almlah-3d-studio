@@ -175,7 +175,14 @@ const TEX_FILES = {
   wallN: new URL('../../../assets/tex/s_beige_wall_001_nor.jpg', import.meta.url).href,
   wallR: new URL('../../../assets/tex/s_beige_wall_001_rough.jpg', import.meta.url).href,
   woodD: new URL('../../../assets/tex/s_oak_wood_planks_diff.jpg', import.meta.url).href,
-  woodN: new URL('../../../assets/tex/s_oak_wood_planks_nor.jpg', import.meta.url).href
+  woodN: new URL('../../../assets/tex/s_oak_wood_planks_nor.jpg', import.meta.url).href,
+  // أسفلت وأرضية خرسانة (CC0 من Poly Haven) — الشارع كان لون رمادي مسطح
+  aspD: new URL('../../../assets/tex/ph_asphalt_02_diff.jpg', import.meta.url).href,
+  aspN: new URL('../../../assets/tex/ph_asphalt_02_nor_gl.jpg', import.meta.url).href,
+  aspR: new URL('../../../assets/tex/ph_asphalt_02_rough.jpg', import.meta.url).href,
+  conD: new URL('../../../assets/tex/ph_concrete_floor_02_diff.jpg', import.meta.url).href,
+  conN: new URL('../../../assets/tex/ph_concrete_floor_02_nor_gl.jpg', import.meta.url).href,
+  conR: new URL('../../../assets/tex/ph_concrete_floor_02_rough.jpg', import.meta.url).href
 };
 const _texCache = new Map();
 function loadTex(url, repeat, srgb) {
@@ -581,14 +588,23 @@ export class GameRuntime {
       color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0,
       emissive: gEmisCol
     });
-    if (!gInfo.tex && (env.ground === 'sand' || env.ground === 'dirt' || env.ground === 'dust')) {
-      // الأرض هي أول حاجة العين بتشوفها: رمل حقيقي بخرائط (لون + نتوء + خشونة)
+    // الأرض هي أول حاجة العين بتشوفها: تكستشر حقيقي بخرائط (لون + نتوء + خشونة)
+    {
       const rep = Math.max(24, Math.round(size * 2.6));
-      gMat.map = loadTex(TEX_FILES.sandD, rep, true);
-      gMat.normalMap = loadTex(TEX_FILES.sandN, rep, false);
-      gMat.normalScale = new THREE.Vector2(.85, .85);
-      gMat.roughnessMap = loadTex(TEX_FILES.sandR, rep, false);
-      gMat.color.set('#cdb894');
+      const gk = env.ground || 'sand';
+      let dT = null, nT = null, rT = null, tint = null;
+      if (gk === 'street' || gk === 'asphalt') {
+        dT = TEX_FILES.aspD; nT = TEX_FILES.aspN; rT = TEX_FILES.aspR; tint = '#a8a6a2';
+      } else if (gk === 'stone') {
+        dT = TEX_FILES.conD; nT = TEX_FILES.conN; rT = TEX_FILES.conR; tint = '#b6b2aa';
+      } else {
+        dT = TEX_FILES.sandD; nT = TEX_FILES.sandN; rT = TEX_FILES.sandR; tint = '#cdb894';
+      }
+      gMat.map = loadTex(dT, rep, true);
+      gMat.normalMap = loadTex(nT, rep, false);
+      gMat.normalScale = new THREE.Vector2(.8, .8);
+      gMat.roughnessMap = loadTex(rT, rep, false);
+      if (tint) gMat.color.set(tint);
       gMat.roughness = 1;
     }
     {
