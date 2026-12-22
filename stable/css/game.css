@@ -171,7 +171,7 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
 /* تلميح التحكم أول اللعب */
 .g-hint{position:absolute;left:50%;top:126px;transform:translateX(-50%);z-index:60;max-width:80%;padding:7px 14px;border-radius:999px;background:rgba(10,10,10,.78);border:1px solid #6b5c33;color:#f0e2b4;font-size:.76rem;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .7s,transform .7s}
 .g-hint.out{opacity:0;transform:translateX(-50%) translateY(-8px)}
-@media (max-width:420px){.g-hint{top:118px;font-size:.72rem;max-width:88%}}
+@media (max-width:420px){.g-hint{top:118px;font-size:.8rem;max-width:88%}}
 
 /* سلايدرز بلون الواجهة بدل أزرق المتصفح */
 #gpanel input[type=range]{accent-color:#d4af37;height:26px}
@@ -194,5 +194,5 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
   .g-score { top: 96px; bottom: auto; left: 12px; font-size: .72rem; padding: 3px 8px; }
   .g-stick { width: 96px; height: 96px; bottom: 52px; }
   .g-stick i { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
-  .g-hint { top: 88px; max-width: 62%; font-size: .74rem; }
+  .g-hint { top: 88px; max-width: 62%; font-size: .8rem; }
 }
