@@ -1160,9 +1160,14 @@ export class GameRuntime {
         band.layers.enable(1);
         chestB.add(band);
         // تصحيح المقاس بالعين: نقيس الحجم الحقيقي في العالم ونظبطه لعرض ٥٢ سم
-        body0.updateWorldMatrix(true, true);
-        const bsz = new THREE.Vector3(); new THREE.Box3().setFromObject(band).getSize(bsz);
-        if (bsz.x > .0005) band.scale.multiplyScalar(.52 / bsz.x);
+        const fitBand = () => {
+          try {
+            body0.updateWorldMatrix(true, true);
+            const bsz = new THREE.Vector3(); new THREE.Box3().setFromObject(band).getSize(bsz);
+            if (bsz.x > .001 && Math.abs(bsz.x - .52) > .03) band.scale.multiplyScalar(.52 / bsz.x);
+          } catch (e) {}
+        };
+        fitBand(); setTimeout(fitBand, 250); setTimeout(fitBand, 900);
       }
       if (armB) {
         const ws = wsOf(armB);
@@ -1179,9 +1184,14 @@ export class GameRuntime {
         gun.traverse(o => { if (o.isMesh) o.layers.enable(1); });
         gun.position.y = -foreLen / ws;
         armB.add(gun);
-        body0.updateWorldMatrix(true, true);
-        const gsz = new THREE.Vector3(); new THREE.Box3().setFromObject(gun).getSize(gsz);
-        if (gsz.y > .0005) gun.scale.multiplyScalar(.42 / gsz.y);
+        const fitGun = () => {
+          try {
+            body0.updateWorldMatrix(true, true);
+            const gsz = new THREE.Vector3(); new THREE.Box3().setFromObject(gun).getSize(gsz);
+            if (gsz.y > .001 && Math.abs(gsz.y - .42) > .03) gun.scale.multiplyScalar(.42 / gsz.y);
+          } catch (e) {}
+        };
+        fitGun(); setTimeout(fitGun, 250); setTimeout(fitGun, 900);
       }
       root.userData.body = body0;
       root.userData.clips = this.humanModel.animations || [];
