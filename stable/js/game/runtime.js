@@ -165,6 +165,31 @@ function blobTex() {
   return t;
 }
 
+// تكستشرات حقيقية من assets/tex (كانت في المشروع من الأول ومش مستخدمة،
+// واللعبة كلها كانت بتشتغل بألوان مسطحة + خرائط مرسومة بالكود)
+const TEX_FILES = {
+  sandD: new URL('../../../assets/tex/s_dense_sand_diff.jpg', import.meta.url).href,
+  sandN: new URL('../../../assets/tex/s_dense_sand_nor.jpg', import.meta.url).href,
+  sandR: new URL('../../../assets/tex/s_dense_sand_rough.jpg', import.meta.url).href,
+  wallD: new URL('../../../assets/tex/s_beige_wall_001_diff.jpg', import.meta.url).href,
+  wallN: new URL('../../../assets/tex/s_beige_wall_001_nor.jpg', import.meta.url).href,
+  wallR: new URL('../../../assets/tex/s_beige_wall_001_rough.jpg', import.meta.url).href,
+  woodD: new URL('../../../assets/tex/s_oak_wood_planks_diff.jpg', import.meta.url).href,
+  woodN: new URL('../../../assets/tex/s_oak_wood_planks_nor.jpg', import.meta.url).href
+};
+const _texCache = new Map();
+function loadTex(url, repeat, srgb) {
+  const key = url + '|' + repeat + '|' + (srgb ? 's' : 'l');
+  if (_texCache.has(key)) return _texCache.get(key);
+  const t = new THREE.TextureLoader().load(url);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat, repeat);
+  t.anisotropy = 8;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  _texCache.set(key, t);
+  return t;
+}
+
 function detailTex(lightOk) {
   // طبقة تفاوت كبيرة فوق الأرض: بتكسر تكرار البلاط/الشقوق بشبكة تانية مختلفة المقاس
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -556,9 +581,19 @@ export class GameRuntime {
       color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0,
       emissive: gEmisCol
     });
+    if (!gInfo.tex && (env.ground === 'sand' || env.ground === 'dirt' || env.ground === 'dust')) {
+      // الأرض هي أول حاجة العين بتشوفها: رمل حقيقي بخرائط (لون + نتوء + خشونة)
+      const rep = Math.max(24, Math.round(size * 2.6));
+      gMat.map = loadTex(TEX_FILES.sandD, rep, true);
+      gMat.normalMap = loadTex(TEX_FILES.sandN, rep, false);
+      gMat.normalScale = new THREE.Vector2(.85, .85);
+      gMat.roughnessMap = loadTex(TEX_FILES.sandR, rep, false);
+      gMat.color.set('#cdb894');
+      gMat.roughness = 1;
+    }
     {
-      const tx = gInfo.tex ? streetTex() : groundTexture(env.ground);
-      tx.repeat.set(size * (gInfo.tex ? .42 : .38), size * (gInfo.tex ? .42 : .38));
+      const tx = gInfo.tex ? streetTex() : (gMat.map || groundTexture(env.ground));
+      if (!gMat.map) tx.repeat.set(size * (gInfo.tex ? .42 : .38), size * (gInfo.tex ? .42 : .38));
       // بلاط مكرر بشكل باين في القوالب المفتوحة: مرايا بدل تكرار حاد + أنيسوتروبي
       if (!gInfo.tex) { tx.wrapS = tx.wrapT = THREE.MirroredRepeatWrapping; tx.anisotropy = 8; }
       gMat.map = tx;
@@ -1954,8 +1989,8 @@ export class GameRuntime {
       : 'WASD أو الأسهم للحركة · كليك بالماوس تطلق · R تعبّي';
     this.host.appendChild(el);
     // التلميح يختفي بسرعة — مش يقعد على الكادر (كان بيغطي اسم السلاح)
-    setTimeout(() => el.classList.add('out'), 4200);
-    setTimeout(() => el.remove(), 5000);
+    setTimeout(() => el.classList.add('out'), 2600);
+    setTimeout(() => el.remove(), 3200);
   }
 
   start() {
@@ -2452,9 +2487,14 @@ export class GameRuntime {
       const c = palette[Math.floor(Math.random() * palette.length)].clone();
       const k = .82 + Math.random() * .42;
       c.multiplyScalar(k);
-      return new THREE.MeshStandardMaterial({ color: c, roughness: .96, metalness: 0 });
+      return new THREE.MeshStandardMaterial({
+        color: c, roughness: .96, metalness: 0,
+        map: loadTex(TEX_FILES.wallD, 2, true),
+        normalMap: loadTex(TEX_FILES.wallN, 2, false),
+        roughnessMap: loadTex(TEX_FILES.wallR, 2, false)
+      });
     };
-    const o = 2.5;
+    const o = 6;
     const put = (x, z, w, d, h) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pick());
       m.position.set(x, h / 2, z);
