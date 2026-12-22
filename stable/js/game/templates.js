@@ -189,27 +189,25 @@ export const TEMPLATES = {
       // أفق مدينة: كتل مبانٍ بعيدة في الضباب
       { type: 'skyline', pos: [0, 0], rot: 0, scale: 1 }
     ],
+    // ٣ حراس في الميدان بس: كان فيهم ٧ فكانت أول موجة بتقتل اللاعب قبل ما يتعلّم يلعب.
+    // الباقي بييجي من الموجات — العدد بيزيد بالتدريج مش مرة واحدة.
     enemies: [
       { type: 'soldier', pos: [-11, -13] }, { type: 'soldier', pos: [-4, -10] },
-      { type: 'soldier', pos: [3, -14] }, { type: 'soldier', pos: [10, -11] },
-      { type: 'soldier', pos: [-6, 6] },
-      { type: 'soldier', pos: [-14, -6] }, { type: 'soldier', pos: [14, -6] }
+      { type: 'soldier', pos: [3, -14] }
     ],
     // نقطة البداية بعيدة عن السدّ الخلفي — الكاميرا كانت بتدخل جوه الحيطة
     player: { pos: [0, 17], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 420, health: 160, weapon: 'rifle', speed: 6, waves: 8, enemyDmgMul: 1.8,
-      // الميدان بقى ٨ موجات: التنويع بيدخل بالتدريج والعدد بيزيد، والزعيم في الآخر.
-      // waveCap: ٥ أعداء في الموجة (المحرك الافتراضي ٣) — الميدان واسع ويستحمل.
-      waveCap: 5,
+    rules: { objective: 'kill_all', time: 360, health: 160, weapon: 'rifle', speed: 6, waves: 6, enemyDmgMul: 1.4,
+      // ٦ موجات بتنويع متدرج: جندي → سريع → رامي → قناص → درع، وزعيم في الموجة الأخيرة.
+      // waveCap ٤ (المحرك الافتراضي ٣): الميدان ٨٠ متر ويستحمل أكتر من ٣.
+      waveCap: 4,
       waveTable: {
         1: { soldier: 3 },
         2: { soldier: 2, rusher: 1 },
         3: { soldier: 2, rusher: 2 },
-        4: { soldier: 2, thrower: 1, rusher: 1 },
-        5: { soldier: 2, thrower: 1, sniper: 1, rusher: 1 },
-        6: { soldier: 2, shield: 1, thrower: 1, rusher: 1 },
-        7: { soldier: 2, shield: 1, sniper: 1, thrower: 1, rusher: 1 },
-        8: { soldier: 2, shield: 1, thrower: 1 }
+        4: { soldier: 2, thrower: 1, sniper: 1 },
+        5: { soldier: 2, shield: 1, thrower: 1 },
+        6: { soldier: 2, shield: 1, thrower: 1 }
       } }
   },
   city: {
