@@ -1128,7 +1128,7 @@ export class GameRuntime {
               .replace('#include <project_vertex>', 'vWY = (modelMatrix * vec4(transformed, 1.0)).y;\n#include <project_vertex>');
             sh.fragmentShader = sh.fragmentShader
               .replace('#include <common>', '#include <common>\nvarying float vWY;')
-              .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.52, 1.0, smoothstep(0.55, 0.92, vWY));');
+              .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.42, 1.0, smoothstep(0.68, 1.02, vWY));');
           };
         }
       });
