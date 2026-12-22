@@ -626,14 +626,17 @@ export function buildProp(type) {
       break;
     }
     case 'rock': {
-      const geo = new THREE.IcosahedronGeometry(.9, 0);
+      // تفصيل أعلى + تشويه أهدى: صخرة مش ورق مطوي
+      const geo = new THREE.IcosahedronGeometry(.9, 1);
       const p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const s = .75 + Math.random() * .5;
-        p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * .8, p.getZ(i) * s);
+        const s = .86 + Math.random() * .26;
+        const y = p.getY(i);
+        p.setXYZ(i, p.getX(i) * s, y * (y > 0 ? .74 : .92) * s, p.getZ(i) * s);
       }
       geo.computeVertexNormals();
-      g.add(mesh(geo, mat('#b89e7e', { roughness: 1 }), 0, .65, 0));
+      // لون أغمق من الرملة شوية — الصخرة الفاتحة كانت بتقرا كورة بلاستيك
+      g.add(mesh(geo, mat('#9c8a68', { roughness: 1 }), 0, .62, 0));
       break;
     }
     case 'car': {
