@@ -2037,8 +2037,10 @@ export class GameRuntime {
     if (this.hud) this.hud.classList.add('g-wait');
     // كادر سينمائي من الزق ورا شاشة البداية (اللاعب مخفي عشان الكادر يبقى نضيف)
     if (this.player) this.player.visible = false;
-    this.camera.position.set(0, 2.35, 23.5);
-    this.camera.lookAt(0, 1.55, 4);
+    // كادر البداية: كاميرا أوطى وبتبص على الضريح المنوّر مش على السما الفاضية
+    // (على الموبايل الطويل نص الكادر كان سما سودة)
+    this.camera.position.set(0, 2.05, 22);
+    this.camera.lookAt(0, 1.15, -8);
     box.querySelector('.go').onclick = () => {
       box.remove();
       if (this.player) this.player.visible = true;
