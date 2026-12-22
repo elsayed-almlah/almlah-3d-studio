@@ -112,6 +112,8 @@ header .brand { min-width: 0; }
 .g-start .best { margin: 8px 0 14px; font-size: 1.05rem; color: #f3d97a; font-weight: 700; }
 .g-start .go { font-size: 1.1rem; padding: 14px 36px; border-radius: 12px; border: 1px solid #f3d97a; background: linear-gradient(#f3d97a, #c9a94a); color: #241a08; font-weight: 700; }
 .g-end .score { color: #f3d97a; font-size: .95rem; margin-top: 2px; }
+.g-end .score.best-line { color: #d9c98d; font-size: .85rem; }
+@media (max-width: 480px){ .g-end { justify-content: flex-start; padding-top: 13vh; } }
 /* النقط في الهود */
 .g-score { position: absolute; left: 14px; bottom: 52px; color: #f3d97a; background: #000b; padding: 5px 10px; border-radius: 9px; font-size: .78rem; direction: rtl; }
 /* على الموبايل النقط بتبان جوه سطر المعلومات (g-obj) — السطر المنفصل كان بيتراكب معاه */
@@ -243,5 +245,6 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; height: 100dvh;
 }
 
 /* لوح ورا نص شاشة النهاية: النص فوق مشهد مولّع مش بيتقرا مهما غمّقنا */
-.g-end h2, .g-end p { background: rgba(6,8,14,.72); padding: 6px 16px; border-radius: 10px; display: inline-block; }
+.g-end h2, .g-end p { background: rgba(6,8,14,.72); padding: 6px 16px; border-radius: 10px; display: inline-block; max-width: calc(100% - 18px); box-sizing: border-box; }
+@media (max-width: 430px){ .g-end .score { font-size: .82rem; padding: 6px 10px; } }
 .g-end h2 { padding: 8px 22px; }
