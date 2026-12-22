@@ -2184,6 +2184,12 @@ export class GameRuntime {
       defs = defs.map(d => ({ ...d, hpCap: 240 }));
       // ٣ أعداء كحد أقصى في الموجة: ٤ على ٣٠ متر كانوا بيقتلوا اللاعب في الموجة ٢ كل مرة
       defs = defs.slice(0, 3);
+      // زعيم الموجة الأخيرة: صحته مش مسقوفة، وبيغضب لما ينزل نصها
+      if (this.wave === this.waveTotal && defs.length) {
+        const ownTypes = (this.waveBase || []).map(b => b.type);
+        const bossType = ownTypes.includes('dragon') ? 'dragon' : (ownTypes[0] || defs[0].type);
+        defs[0] = { ...defs[0], type: bossType, hpCap: 760, hpMul: 1.8, boss: true };
+      }
     }
     this.state.total = (this.state.total || 0) + defs.length;
     // مهلة قصيرة بين الموجات: اللاعب ياخد نفسه ويرتّب مكانه (كانت الموجات بتلزق في بعض)
@@ -3229,6 +3235,12 @@ export class GameRuntime {
       } else if (e.cool <= 0 && !blocked) {
         if (d <= e.range) { e.wind = .3; e.pending = 'melee'; if (e.growlT <= 0) { this.sfx.growl(); e.growlT = 2.6; } }
         else if (e.proj && d <= e.projRange) { e.wind = .7; e.pending = 'ranged'; }
+      }
+      // الزعيم: لما ينزل نص صحته بيغضب — أسرع وبيضرب أسرع (مرحلة تانية مش صحة أكتر)
+      if (e.boss && !e.phase2 && e.hp > 0 && e.hp <= e.maxHp * .5) {
+        e.phase2 = true;
+        e.speed *= 1.4; e.rate *= .65; e.projRate *= .65; e.dmg *= 1.25;
+        try { e.root.scale.multiplyScalar(1.08); this.sfx.growl(); } catch (err) { }
       }
       e.growlT -= dt;
 
