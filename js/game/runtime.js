@@ -2379,7 +2379,8 @@ export class GameRuntime {
           : ownTypes.includes('monster') ? 'dragon'
             : ownTypes.includes('ghost') ? 'monster'
               : 'shield';
-        defs[0] = { ...defs[0], type: bossType, hpCap: 760, hpMul: 1.8, boss: true };
+        const bossHp = Math.max(200, Math.min(1200, (((this.cfg && this.cfg.rules) || {}).bossHp) || 760));
+        defs[0] = { ...defs[0], type: bossType, hpCap: bossHp, hpMul: 1.8, boss: true };
       }
     }
     this.state.total = (this.state.total || 0) + defs.length;

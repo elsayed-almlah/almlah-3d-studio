@@ -201,13 +201,15 @@ export const TEMPLATES = {
       // ٦ موجات بتنويع متدرج: جندي → سريع → رامي → قناص → درع، وزعيم في الموجة الأخيرة.
       // waveCap ٤ (المحرك الافتراضي ٣): الميدان ٨٠ متر ويستحمل أكتر من ٣.
       waveCap: 4,
+      // الزعيم 520 صحة مش 760: 760 مع ٣ مساعدين كان بيقتل اللاعب في آخر موجة كل مرة
+      bossHp: 520,
       waveTable: {
         1: { soldier: 3 },
         2: { soldier: 2, rusher: 1 },
         3: { soldier: 2, rusher: 2 },
         4: { soldier: 2, thrower: 1, sniper: 1 },
         5: { soldier: 2, shield: 1, thrower: 1 },
-        6: { soldier: 2, shield: 1, thrower: 1 }
+        6: { soldier: 1, shield: 1 }
       } }
   },
   city: {
