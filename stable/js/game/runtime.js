@@ -645,13 +645,18 @@ export class GameRuntime {
       // جسم بشري مُرتّب + كليبات الجندي (Mixamo) بتربط على عضمه بالاسم
       const body = hfBody;
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
-      body.updateWorldMatrix(true, true);
-      const v = new THREE.Vector3(); let hy0 = 1e9, hy1 = -1e9;
-      body.traverse(o => { if (o.isBone) { v.setFromMatrixPosition(o.matrixWorld); hy0 = Math.min(hy0, v.y); hy1 = Math.max(hy1, v.y); } });
-      const hh = hy1 - hy0;
-      if (hh > .3) body.scale.multiplyScalar(1.86 / hh);
-      const hbb = new THREE.Box3().setFromObject(body);
-      body.position.y -= hbb.min.y;
+      // القياس من العضم نفسه (Box3 على SkinnedMesh بيرجّع رقم غلط)
+      const v = new THREE.Vector3();
+      const spanY = () => {
+        body.updateWorldMatrix(true, true);
+        let a = 1e9, b = -1e9;
+        body.traverse(o => { if (o.isBone) { v.setFromMatrixPosition(o.matrixWorld); a = Math.min(a, v.y); b = Math.max(b, v.y); } });
+        return { lo: a, hi: b, h: b - a };
+      };
+      let sp = spanY();
+      if (sp.h > .3) body.scale.multiplyScalar(1.92 / sp.h);
+      sp = spanY();
+      body.position.y -= sp.lo;
       player.add(body);
       this.playerBody = body;
       const hclips = bindClipsTo(body, soldier.animations || []);
