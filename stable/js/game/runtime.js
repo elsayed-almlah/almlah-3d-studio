@@ -572,7 +572,7 @@ export class GameRuntime {
         const R = (env.size || 70) * 2.6;
         const dm = new THREE.Mesh(new THREE.CircleGeometry(R * .028, 28),
           new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: .55, fog: false, depthWrite: false }));
-        dm.position.set(-R * .42, R * .40, -R * .80);
+        dm.position.set(-R * .16, R * .34, -R * .86);
         dm.lookAt(0, 0, 0); dm.renderOrder = -8; scene.add(dm);
         const dh = new THREE.Mesh(new THREE.CircleGeometry(R * .052, 28),
           new THREE.MeshBasicMaterial({ color: '#ffcf94', transparent: true, opacity: .10, fog: false, depthWrite: false }));
