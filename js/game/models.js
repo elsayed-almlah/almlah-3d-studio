@@ -757,14 +757,17 @@ export function buildProp(type) {
       break;
     }
     case 'clothesline': {
-      const rope = mat('#8a8272', { roughness: .95 });
-      const line = mesh(C(.02, .02, 8, 6), rope, 0, 4.4, 0);
+      const rope = mat('#6f6858', { roughness: .95 });
+      const line = mesh(C(.035, .035, 7, 6), rope, 0, 3.55, 0);
       line.rotation.z = Math.PI / 2;
       g.add(line);
-      const cloths = [['#b9c7d8', -.9, .8, .7], ['#c96b5a', .4, .6, .55], ['#d8d2c0', 1.6, .75, .6], ['#7f9d8a', 2.5, .55, .5]];
-      for (const [col, x, w, h] of cloths) {
-        const p = mesh(B(w, h, .015), mat(col, { roughness: .95 }), x, 4.4 - h / 2 - .05, 0);
-        p.rotation.y = .05;
+      // هدوم على الحبل: صغيرة ومايلة وبلون غامق — مش مستطيلات فاتحة طايرة في الهوا
+      const cloths = [['#8d9aab', -.95, .52, .6, .12], ['#9a4f42', .35, .46, .52, -.16], ['#b3ab97', 1.45, .5, .56, .09], ['#5d7466', 2.4, .44, .5, -.1]];
+      for (const [col, x, w, h, tilt] of cloths) {
+        const p = mesh(B(w, h, .02, 2, 3, 1), mat(col, { roughness: .96 }), x, 3.55 - h / 2 - .04, 0);
+        p.rotation.y = .05 + tilt * .5;
+        p.rotation.x = tilt;
+        p.rotation.z = tilt * .35;
         g.add(p);
       }
       break;
