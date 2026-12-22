@@ -473,7 +473,7 @@ export class GameRuntime {
     // اللون دافي مأخوذ من لون الأفق نفسه عشان لون الأرض يقرب من السما بدل ما يبقى رمادي.
     const gEmis = env.light === 'day' ? 0 : 1;
     const gEmisCol = env.light === 'day' ? new THREE.Color('#000000')
-      : new THREE.Color(skyHorC).multiplyScalar(.34).add(new THREE.Color(gInfo.color).multiplyScalar(.10));
+      : new THREE.Color(skyHorC).multiplyScalar(.13).add(new THREE.Color(gInfo.color).multiplyScalar(.06));
     const gMat = new THREE.MeshStandardMaterial({
       color: gInfo.color, roughness: gInfo.rough, metalness: gInfo.tex ? .06 : 0,
       emissive: gEmisCol
