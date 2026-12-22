@@ -1156,8 +1156,8 @@ export class GameRuntime {
         const sc = scale || 1;
         const gun = new THREE.Group();
         // بندقية مقروءة: ماسورة ٤٨ سم + مخزن + كتف + ناشئ، ولون فاتح على الجسم الغامق
-        const mat = new THREE.MeshStandardMaterial({ color: '#7f868e', roughness: .5, metalness: .3, emissive: '#2b3036', emissiveIntensity: .7 });
-        const dark = new THREE.MeshStandardMaterial({ color: '#5b626a', roughness: .6, metalness: .25, emissive: '#1e2226', emissiveIntensity: .7 });
+        const mat = new THREE.MeshStandardMaterial({ color: '#6c737b', roughness: .5, metalness: .3, emissive: '#242830', emissiveIntensity: .45 });
+        const dark = new THREE.MeshStandardMaterial({ color: '#4d545c', roughness: .6, metalness: .25, emissive: '#171a1e', emissiveIntensity: .45 });
         const barrel = new THREE.Mesh(new THREE.BoxGeometry(.11, .15, .48), mat);
         barrel.position.z = .22;
         const barrel2 = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, .16), mat);
@@ -2349,6 +2349,7 @@ export class GameRuntime {
           const dirv = new THREE.Vector3(0, -1, 0).applyQuaternion(this._tmpQ).multiplyScalar(ud.gunLen);
           handPos = this._tmpV.clone().add(dirv);
         }
+        handPos.y -= .18; // ننزّل البندقية تحت الشريط الأحمر مش فوقه
         ud.gun.position.copy(e.root.worldToLocal(handPos));
         // الماسورة بتتوجه ناحية اللاعب في المستوى الأفقي — مش مع اتجاه عظمة ولا اتجاه الموديل
         const pl = this.player.position;
