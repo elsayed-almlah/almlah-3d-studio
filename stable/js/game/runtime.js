@@ -1540,7 +1540,9 @@ export class GameRuntime {
     this.el.center.textContent = 'الموجة ' + this.wave + ' من ' + this.waveTotal;
     const gap = (this.cfg && this.cfg.rules && this.cfg.rules.waveGap != null) ? Math.max(0, Math.min(8, +this.cfg.rules.waveGap)) : 3;
     clearTimeout(this._waveT);
+    this.wavePending = true;
     this._waveT = setTimeout(() => {
+      this.wavePending = false;
       if (this.state.phase !== 'playing') return;
       this.spawnQueue = (this.spawnQueue || []).concat(defs);
       this.drainSpawnQueue();
@@ -1634,7 +1636,7 @@ export class GameRuntime {
       }
     }
     if (this.objective === 'kill_all' && this.enemies.length && this.enemies.every(e => e.dead) && this.state.phase === 'playing') {
-      if (this.waveTotal && this.wave < this.waveTotal) { if (!this._waveLock) { this._waveLock = true; setTimeout(() => { this._waveLock = false; }, 600); this.nextWave(); } }
+      if (this.waveTotal && this.wave < this.waveTotal && !this.wavePending) { if (!this._waveLock) { this._waveLock = true; setTimeout(() => { this._waveLock = false; }, 600); this.nextWave(); } }
       else this.finish(true);
     }
     if (this.firing) this.tryFire(t);
@@ -2424,7 +2426,7 @@ export class GameRuntime {
       this.state.score += 100 + (e.maxHp || 100);
       this.sfx.die();
       if (this.objective === 'kill_all' && this.enemies.every(x => x.dead)) {
-        if (this.waveTotal && this.wave < this.waveTotal) this.nextWave();
+        if (this.waveTotal && this.wave < this.waveTotal && !this.wavePending) this.nextWave();
         else this.finish(true);
       }
     }
