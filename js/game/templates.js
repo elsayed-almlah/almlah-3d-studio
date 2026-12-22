@@ -200,7 +200,8 @@ export const TEMPLATES = {
   },
   city: {
     name: 'مدينة — زق وميدان',
-    env: { ground: 'street', light: 'alley', fog: .88, size: 60, mist: true },
+    // البخار اللي كان على الأرض اتشال: طبقاته الشفافة الكبيرة كانت بتقرا ألواح زجاج مرمية
+    env: { ground: 'street', light: 'alley', fog: .88, size: 60 },
     props: [
       // الزق: ممر حر من غير كسوات، بيوصّل على ميدان مفتوح
       { type: 'building', pos: [-5.2, 18], rot: 0, s: [1, 1, 1] },

@@ -646,7 +646,14 @@ export function buildProp(type) {
         w.rotation.z = Math.PI / 2;
         g.add(w);
       }
-      g.add(mesh(B(1.5, .16, .06), mat('#f2e7c9', { emissive: '#fff2c0', emissiveIntensity: .35 }), 0, .72, 2.12));
+      // فوانيس صغيرة بدل شريط أبيض بعرض العربية — الشريط كان بيخليها علبة
+      const lampM = mat('#f2e7c9', { emissive: '#fff2c0', emissiveIntensity: .5 });
+      g.add(mesh(B(.34, .14, .06), lampM, -.6, .72, 2.12));
+      g.add(mesh(B(.34, .14, .06), lampM, .6, .72, 2.12));
+      // زجاج جانبي غامق: العربية تتقرا عربية
+      const glass = mat('#101a26', { roughness: .18, metalness: .55 });
+      g.add(mesh(B(.03, .34, 1.7), glass, -.86, 1.18, -.15));
+      g.add(mesh(B(.03, .34, 1.7), glass, .86, 1.18, -.15));
       break;
     }
     case 'lamp': {
