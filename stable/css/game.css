@@ -149,6 +149,17 @@ body.game-only #vGame { position: fixed; inset: 0; height: 100%; }
   .g-obj { order: 4; flex: 1 0 100%; white-space: normal; }
 }
 
+/* موبايل بالطول: الهود كله في سطرين بس والذخيرة ترجع تحت */
+@media (max-width: 560px) and (min-height: 520px) {
+  .g-top { gap: 6px; row-gap: 6px; }
+  .g-sys { gap: 5px; margin-inline-start: 0; }
+  .g-sys button { width: 34px; height: 30px; font-size: .85rem; }
+  .g-health { width: 100px; }
+  .g-timer { font-size: .7rem; padding: 4px 7px; }
+  .g-obj { font-size: .72rem; padding: 3px 8px; }
+  .g-ammo { top: auto; bottom: 16px; left: 16px; font-size: .78rem; }
+}
+
 /* شاشة تحميل اللعبة — شريط تقدم حقيقي */
 .game-loading{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 32%,#1b2230,#070a0f 72%);color:#f4e6c8;transition:opacity .4s}
 .game-loading.done{opacity:0;pointer-events:none}
