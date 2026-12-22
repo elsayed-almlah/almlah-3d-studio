@@ -495,6 +495,7 @@ export function buildProp(type) {
       pool.renderOrder = 2;
       pool.userData.lampPool = true;
       g.add(pool);
+      g.userData.lamp = true;   // عشان المحرك يحط النور الحقيقي (PointLight) على العمود
       break;
     }
     case 'building': {
