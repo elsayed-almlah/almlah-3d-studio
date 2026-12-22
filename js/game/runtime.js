@@ -689,9 +689,12 @@ export class GameRuntime {
       for (const c of cclips) this.playerActs[c.name] = this.playerMixer.clipAction(c);
       this.playPlayer('Idle');
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
+      // موديل quat_m مفيهوش عظمة إيد — بنمسك آخر الساعد ونكمّل بطول الذراع
       const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand') || body.getObjectByName('RightHand');
-      if (hand) {
-        this.gunHand = hand;
+      const fore = body.getObjectByName('LowerArm.R') || body.getObjectByName('mixamorig:RightForeArm') || body.getObjectByName('RightForeArm');
+      if (hand || fore) {
+        this.gunHand = hand || fore;
+        this.gunWrist = !hand && !!fore;
         gun.scale.setScalar(.62);
         gun.rotation.set(0, Math.PI, 0);
         gun.position.set(.26, 1.05, .1);
@@ -2018,7 +2021,14 @@ export class GameRuntime {
       // السلاح في الإيد نفسها (الكليب المسلّح بيرفعها لمستوى الصدر) وماسورته لقدام
       this.gunHand.updateWorldMatrix(true, false);
       const mh = this.gunHand.matrixWorld.elements;
-      const wp = new THREE.Vector3(mh[12] + fx * .12, mh[13] + .02, mh[14] + fz * .12);
+      let hx = mh[12], hy = mh[13], hz = mh[14];
+      if (this.gunWrist) {
+        // آخر الساعد: نكمّل في اتجاه الذراع لحد الكف
+        const fa = this.gunHand.getWorldQuaternion(new THREE.Quaternion());
+        const along = new THREE.Vector3(0, 1, 0).applyQuaternion(fa).multiplyScalar(.26);
+        hx += along.x; hy += along.y; hz += along.z;
+      }
+      const wp = new THREE.Vector3(hx + fx * .10, hy + .02, hz + fz * .10);
       this.gunMesh.position.copy(this.player.worldToLocal(wp));
       const aim = new THREE.Vector3(fx, 0, fz).normalize();
       const qAim = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), aim);
