@@ -4106,6 +4106,23 @@ export class GameRuntime {
 
   finish(win) {
     if (this.state.phase !== 'playing') return;
+    // جثث الأعداء اللي بتفضل واقفة بعد الموت بتقرا كعدو حي في شاشة الفوز —
+    // اللاعب شاف الزعيم واقف وراه في «كسبت». بنخفيها بسرعة بلا ما نلمس خامات مشتركة.
+    if (win) {
+      try {
+        for (const e of (this.enemies || [])) {
+          if (!e.dead || !e.root) continue;
+          const root = e.root, t0 = performance.now(), s0 = root.scale.x || 1;
+          const shrink = () => {
+            const k = Math.min(1, (performance.now() - t0) / 700);
+            const sc = s0 * (1 - k);
+            root.scale.setScalar(Math.max(0.0001, sc));
+            if (k < 1) requestAnimationFrame(shrink); else root.visible = false;
+          };
+          requestAnimationFrame(shrink);
+        }
+      } catch (err) { }
+    }
     this.state.phase = win ? 'won' : 'lost';
     this.firing = false;
     if (this.el && this.el.foe) this.el.foe.hidden = true;
