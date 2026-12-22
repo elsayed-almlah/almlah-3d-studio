@@ -51,7 +51,7 @@ export const TEMPLATES = {
       { type: 'soldier', pos: [2, -19] }, { type: 'soldier', pos: [-3, -13] },
       { type: 'zombie', pos: [7, 2] }
     ],
-    player: { pos: [0, 22], outfit: '#33402c', model: 'civilian' },
+    player: { pos: [0, 22], outfit: '#33402c' },
     rules: { objective: 'kill_all', time: 240, health: 170, weapon: 'rifle', speed: 5.5, waves: 5, enemyHpMul: .72, enemyDmgMul: .9 }
   },
   horror: {
@@ -135,7 +135,7 @@ export const TEMPLATES = {
       { type: 'ghost', pos: [0, -20] }, { type: 'zombie', pos: [-14, -2] },
       { type: 'zombie', pos: [13, 0] }
     ],
-    player: { pos: [0, 16], outfit: '#7c6a52' },
+    player: { pos: [0, 16], outfit: '#7c6a52', model: 'civilian' },
     // ٣ حاجات على المسار: البوابة → نص المقبرة → جوه الضريح
     rules: { objective: 'collect', time: 0, health: 220, weapon: 'pistol', speed: 5, dark: true, enemyDmgMul: 1, pickups: [[-19, -17], [16, 6], [8.5, -21]] }
   },
