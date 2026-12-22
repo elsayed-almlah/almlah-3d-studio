@@ -1698,7 +1698,7 @@ export class GameRuntime {
     el.id = 'gHint';
     el.className = 'g-hint';
     el.innerHTML = this.touchMode
-      ? 'حرّك بالعصا تحت شمال · اطلق النار بالزرار الدهبي تحت يمين'
+      ? 'جرّب العصاية اللي تحت شمال. النار بالزرار الذهبي اللي تحت يمين.'
       : 'WASD أو الأسهم للحركة · كليك بالماوس تطلق · R تعبّي';
     this.host.appendChild(el);
     // التلميح يختفي بسرعة — مش يقعد على الكادر (كان بيغطي اسم السلاح)
@@ -2016,6 +2016,11 @@ export class GameRuntime {
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
     const rx = -fz, rz = fx;
     const vx = (fx * fwd + rx * side), vz = (fz * fwd + rz * side);
+    if (this.playerBody && !this._smoothDone) {
+      // ظل ناعم مرة واحدة — الـflat shading كان بيعمل بقع مستطيلة على البنطلون
+      this._smoothDone = true;
+      this.playerBody.traverse(o => { if (o.isMesh && o.material) { o.material.flatShading = false; o.material.needsUpdate = true; } });
+    }
     if (this.gunMesh && !this.gunHand && this.playerBody) {
       // أي فرع بناء ما لقاش عظمة إيد: ندوّر على الساعد/الكف مرة واحدة
       const bd = this.playerBody;
