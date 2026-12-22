@@ -101,26 +101,40 @@ export function concreteTex() {
 }
 export function stoneTex() {
   return canvasTex('stone', 256, 256, (x, w, h) => {
-    x.fillStyle = '#8b8478'; x.fillRect(0, 0, w, h);
-    const rows = 4, rh = h / rows;
+    // مونة غامقة في الخلفية
+    x.fillStyle = '#4a453c'; x.fillRect(0, 0, w, h);
+    const rows = 5, rh = h / rows;
     for (let r = 0; r < rows; r++) {
-      let cx0 = (r % 2) ? -w / 6 : 0;
+      let cx0 = (r % 2) ? -w / 6 : -w / 12;
       while (cx0 < w) {
-        const bw = (w / 3) * (.7 + Math.random() * .6);
-        const g = 116 + Math.random() * 36;
-        x.fillStyle = `rgb(${Math.round(g + 8)},${Math.round(g + 2)},${Math.round(g - 10)})`;
-        x.fillRect(cx0 + 2, r * rh + 2, bw - 3, rh - 3);
-        for (let i = 0; i < 90; i++) {
-          const gg = g - 45 + Math.random() * 70;
-          x.fillStyle = `rgba(${Math.round(gg)},${Math.round(gg - 4)},${Math.round(gg - 12)},.45)`;
-          x.fillRect(cx0 + Math.random() * bw, r * rh + Math.random() * rh, 2, 2);
+        const bw = (w / 3) * (.62 + Math.random() * .7);
+        const top = r * rh + 1 + Math.random() * 3;
+        const bh = rh - 2 - Math.random() * 3;
+        const g = 96 + Math.random() * 58;
+        // بلوك بحدود مش مستقيمة
+        x.fillStyle = `rgb(${Math.round(g + 10)},${Math.round(g + 3)},${Math.round(g - 12)})`;
+        x.beginPath();
+        x.moveTo(cx0 + 1 + Math.random() * 2, top);
+        x.lineTo(cx0 + bw - 1 - Math.random() * 3, top + Math.random() * 2);
+        x.lineTo(cx0 + bw - 1, top + bh - Math.random() * 2);
+        x.lineTo(cx0 + 1, top + bh - 1 - Math.random() * 2);
+        x.closePath(); x.fill();
+        // ظل تحت البلوك وحرف فاتح فوقه
+        x.fillStyle = 'rgba(40,36,30,.45)';
+        x.fillRect(cx0 + 2, top + bh - 2, bw - 4, 2);
+        x.fillStyle = 'rgba(255,248,230,.14)';
+        x.fillRect(cx0 + 2, top, bw - 4, 1);
+        // حفر وتفاوت داخل البلوك
+        for (let i = 0; i < 55; i++) {
+          const gg = g - 50 + Math.random() * 90;
+          x.fillStyle = `rgba(${Math.round(gg)},${Math.round(gg - 5)},${Math.round(gg - 14)},${.25 + Math.random() * .4})`;
+          const pw = 1 + Math.random() * 4, ph = 1 + Math.random() * 3;
+          x.fillRect(cx0 + Math.random() * bw, top + Math.random() * bh, pw, ph);
         }
-        cx0 += bw;
+        cx0 += bw + 1.5;
       }
     }
-    x.strokeStyle = 'rgba(58,54,48,.85)'; x.lineWidth = 3;
-    for (let r = 0; r <= rows; r++) { x.beginPath(); x.moveTo(0, r * rh); x.lineTo(w, r * rh); x.stroke(); }
-    noise(x, w, h, 900, .06, true);
+    noise(x, w, h, 1600, .09, true);
   });
 }
 const matTex = (key, texFn, opts = {}) => {
@@ -411,6 +425,12 @@ export function buildProp(type) {
         // كسر في الزوايا: بلوكات متفاوتة على الوش
         for (const [bx, by, bz, bw2, bh2] of [[3.52, 1.5, 1.2, .1, .5], [-3.52, .9, -1.6, .1, .6], [1.4, 1.9, 3.52, .7, .45], [-1.8, 1.2, -3.52, .9, .4]])
           g.add(mesh(B(bw2, bh2, .1), edge, bx, by, bz));
+        // بلاطات متفاوتة على السطح — السطح مش مستوى واحد
+        for (const [sx, sz, sw, sd, sh] of [[-2.1, -1.6, 2.4, 1.8, .05], [1.3, -2.2, 2.0, 1.5, .07], [-1.2, 1.9, 2.8, 1.6, .06], [2.2, 1.4, 1.8, 2.0, .04], [0.2, 0.3, 1.6, 1.4, .08]]) {
+          const slab = mesh(B(sw, sh, sd), deck, sx, 2.47 + sh / 2, sz);
+          slab.rotation.y = (Math.random() - .5) * .08;
+          g.add(slab);
+        }
       }
       const ramp = mesh(B(3.0, .28, 4.5), deck, 0, 1.1, -5.45);
       ramp.rotation.x = -Math.atan2(2.4, 4.0);
@@ -548,7 +568,7 @@ export function buildProp(type) {
       break;
     }
     case 'ruinColumn': {
-      const st = matTex('concrete', concreteTex, { roughness: .97 });
+      const st = matTex('stoneWarm', stoneTex, { roughness: .97, color: '#c2a684' });
       const dark = mat('#6b665c', { roughness: 1 });
       g.add(mesh(B(1.1, .3, 1.1), dark, 0, .15, 0));
       g.add(mesh(C(.34, .40, 2.6, 12), st, 0, 1.6, 0));
@@ -561,7 +581,7 @@ export function buildProp(type) {
       break;
     }
     case 'ruinArch': {
-      const st = matTex('concrete', concreteTex, { roughness: .97 });
+      const st = matTex('stoneWarm', stoneTex, { roughness: .97, color: '#c2a684' });
       g.add(mesh(C(.4, .46, 3.4, 12), st, -1.5, 1.7, 0));
       g.add(mesh(C(.4, .46, 2.4, 12), st, 1.5, 1.2, 0));
       g.add(mesh(B(.9, .3, .9), st, -1.5, .15, 0));
@@ -571,13 +591,13 @@ export function buildProp(type) {
       break;
     }
     case 'ruinSteps': {
-      const st = matTex('concrete', concreteTex, { roughness: .98 });
+      const st = matTex('stoneWarm', stoneTex, { roughness: .98, color: '#c2a684' });
       g.add(mesh(B(7, .5, 5), st, 0, .25, 0));
       g.add(mesh(B(5.6, .5, 3.8), st, 0, .75, 0));
       g.add(mesh(B(4.2, .5, 2.6), st, 0, 1.25, 0));
       g.add(mesh(B(2.8, .9, 1.4), st, 0, 1.95, 0));
       // حجر مايل ومكسور
-      const blk = mat('#7d776a', { roughness: 1 });
+      const blk = mat('#8a7355', { roughness: 1 });
       const b1 = mesh(B(.9, .7, .9), blk, 2.6, .55, 2.6); b1.rotation.z = .5; g.add(b1);
       const b2 = mesh(B(1.2, .5, .8), blk, -2.9, .4, 2.2); b2.rotation.y = .6; g.add(b2);
       break;

@@ -397,11 +397,11 @@ export class GameRuntime {
         stars.renderOrder = -9; stars.frustumCulled = false;
         scene.add(stars);
         // قمر باهت بعيد
-        const moon = new THREE.Mesh(new THREE.CircleGeometry(R * .045, 24), new THREE.MeshBasicMaterial({ color: '#e8eefb', transparent: true, opacity: .5, fog: false, depthWrite: false }));
+        const moon = new THREE.Mesh(new THREE.CircleGeometry(R * .028, 24), new THREE.MeshBasicMaterial({ color: '#e8eefb', transparent: true, opacity: .38, fog: false, depthWrite: false }));
         moon.position.set(-R * .55, R * .52, -R * .62);
         moon.lookAt(0, 0, 0); moon.renderOrder = -8;
         scene.add(moon);
-        const halo = new THREE.Mesh(new THREE.CircleGeometry(R * .1, 24), new THREE.MeshBasicMaterial({ color: '#9fb4d8', transparent: true, opacity: .12, fog: false, depthWrite: false }));
+        const halo = new THREE.Mesh(new THREE.CircleGeometry(R * .05, 24), new THREE.MeshBasicMaterial({ color: '#9fb4d8', transparent: true, opacity: .05, fog: false, depthWrite: false }));
         halo.position.copy(moon.position); halo.lookAt(0, 0, 0); halo.renderOrder = -8;
         scene.add(halo);
       }
