@@ -553,8 +553,8 @@ export class GameRuntime {
       // شخصية مدنية (مش جندي مدرّع) بكليبات المشي من مجسم الجندي
       const body = skeletonClone(this.civilModel.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
-      // إعادة ربط الشبكة بهيكل النسخة (ملف ميشيل من غير جذر هيكل، فالاستنساخ بيسيب الربط على الأصل)
-      try {
+      // إعادة ربط الشبكة بهيكل النسخة — متعطّلة: كانت بتعيد الربط بعضم الأصل فتوقف الحركة (T-pose)
+      try { if (0) {
         body.updateWorldMatrix(true, true);
         const boneByName = {};
         body.traverse(o => { if (o.isBone) boneByName[o.name] = o; });
@@ -565,7 +565,7 @@ export class GameRuntime {
           o.skeleton = new THREE.Skeleton(bones, o.skeleton.boneInverses);
           o.bind(o.skeleton, o.bindMatrix);
         });
-      } catch (e) {}
+      } } catch (e) {}
       // القياس من عضم الهيكل نفسه (صندوق الرسم على SkinnedMesh بيرجّع رقم غلط)
       body.updateWorldMatrix(true, true);
       let by0 = 1e9, by1 = -1e9;
