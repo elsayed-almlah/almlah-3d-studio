@@ -1597,7 +1597,7 @@ export class GameRuntime {
       root.add(haze);
     } else if (t.model === 'ghost') {
       root = buildGhost();
-    } else if (this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
+    } else if (!def.proc && this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
       // كائن حقيقي (GLB) بخامات واقعية — موديل منفصل للتنين والوحش لو متاح
       const src = (t.model === 'dragon' ? this.dragonModel : this.monsterModel) || this.creatureModel;
       root = new THREE.Group();
