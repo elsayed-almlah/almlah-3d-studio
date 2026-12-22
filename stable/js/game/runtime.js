@@ -12,6 +12,8 @@ export const SOLDIER_URL = new URL('../../../assets/soldier.glb', import.meta.ur
 export const CREATURE_URL = new URL('../../../assets/creature.glb', import.meta.url).href;
 export const GHOST_URL = new URL('../../../assets/people/mage.glb', import.meta.url).href;
 export const CIVIL_URL = new URL('../../../assets/people/rigged_martial.glb', import.meta.url).href;
+export const DRAGON_URL = new URL('../../../assets/people/dragon_scary.glb', import.meta.url).href;
+export const MONSTER_URL = new URL('../../../assets/people/monster_scary.glb', import.meta.url).href;
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 function arNum(n) {
@@ -144,6 +146,18 @@ export function loadCreature() {
     new GLTFLoader().load(CREATURE_URL, g => res(g), undefined, e => rej(e));
   });
   return creatureCache;
+}
+
+let dragonCache = null, monsterCache = null;
+export function loadDragon() {
+  if (dragonCache) return dragonCache;
+  dragonCache = new Promise((res, rej) => { new GLTFLoader().load(DRAGON_URL, g => res(g), undefined, e => rej(e)); });
+  return dragonCache;
+}
+export function loadMonster() {
+  if (monsterCache) return monsterCache;
+  monsterCache = new Promise((res, rej) => { new GLTFLoader().load(MONSTER_URL, g => res(g), undefined, e => rej(e)); });
+  return monsterCache;
 }
 
 let civilCache = null;
@@ -512,6 +526,9 @@ export class GameRuntime {
     const needsCreature = (cfg.enemies || []).some(e => e.type === 'dragon' || e.type === 'monster');
     if (needsCreature) {
       try { this.creatureModel = await loadCreature(); } catch (e) { this.creatureModel = null; }
+    // موديلات الوحوش الجديدة (poly.pizza / Quaternius — مجانية CC0)
+    try { this.dragonModel = await loadDragon(); } catch (e) { this.dragonModel = null; }
+    try { this.monsterModel = await loadMonster(); } catch (e) { this.monsterModel = null; }
     }
     // اللاعب: إنسان واقعي من مكتبة الورشة (HumanForge) — وسيلة احتياطية الجندي القديم
     let hfPlayer = null; // مؤقتًا: مجسمات HumanForge أنيميشنها مش بيتربط في المحرك
@@ -923,10 +940,11 @@ export class GameRuntime {
       }
     } else if (t.model === 'ghost') {
       root = buildGhost();
-    } else if (this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
-      // كائن حقيقي (GLB) بخامات واقعية — بمقاس ولون مختلف للوحش والكائن الأسطوري
+    } else if (((t.model === 'dragon' && this.dragonModel) || (t.model === 'monster' && this.monsterModel) || this.creatureModel) && (t.model === 'dragon' || t.model === 'monster')) {
+      // كائن حقيقي (GLB) بخامات واقعية — موديل منفصل للتنين والوحش
+      const src = (t.model === 'dragon' ? this.dragonModel : this.monsterModel) || this.creatureModel;
       root = new THREE.Group();
-      const body = skeletonClone(this.creatureModel.scene);
+      const body = skeletonClone(src.scene);
       const junk = [];
       body.traverse(o => { if (o.isMesh && /cloth|backdrop/i.test(o.name || '')) junk.push(o); });
       junk.forEach(o => o.parent && o.parent.remove(o));
@@ -950,6 +968,7 @@ export class GameRuntime {
       body.position.y = -box2.min.y;
       root.add(body);
       root.userData.creatureBody = body;
+      root.userData.clips = src.animations || [];
     } else if (t.model === 'dragon') {
       root = buildDragon(scale);
     } else {
@@ -989,10 +1008,10 @@ export class GameRuntime {
       for (const clip of this.soldier.animations) enemy.acts[clip.name] = enemy.mixer.clipAction(clip);
       const idle = enemy.acts.Idle || enemy.acts.Walk;
       if (idle) { idle.reset().play(); enemy.curAct = idle; }
-    } else if (root.userData.creatureBody && this.creatureModel && this.creatureModel.animations) {
+    } else if (root.userData.creatureBody && root.userData.clips && root.userData.clips.length) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.creatureBody);
       const byName = {};
-      for (const clip of this.creatureModel.animations) byName[clip.name.toLowerCase()] = clip;
+      for (const clip of root.userData.clips) byName[clip.name.toLowerCase()] = clip;
       const pick = (...names) => names.map(n => byName[n.toLowerCase()]).find(Boolean);
       const idleClip = pick('Survey', 'Idle'), walkClip = pick('Walk'), runClip = pick('Run');
       if (idleClip) enemy.acts.Idle = enemy.mixer.clipAction(idleClip);
