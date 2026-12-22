@@ -2300,46 +2300,52 @@ export class GameRuntime {
     return path;
   }
 
+  syncEnemyProps(e) {
+    try {
+    // العلامة الحمرا والسلاح بيتحركوا مع عظام الجسم
+      const ud = e.root && e.root.userData;
+      if (ud && ud.band && ud.bandBone) {
+        ud.bandBone.getWorldPosition(this._tmpV || (this._tmpV = new THREE.Vector3()));
+        ud.bandBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
+        e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
+        const local = e.root.worldToLocal(this._tmpV.clone());
+        local.y -= .07;
+        ud.band.position.copy(local);
+        ud.band.quaternion.identity();
+      }
+      if (ud && ud.gun && ud.gunBone) {
+        ud.gunBone.getWorldPosition(this._tmpV || (this._tmpV = new THREE.Vector3()));
+        ud.gunBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
+        e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
+        let handPos;
+        if (ud.upBone) {
+          const upP = ud.upBone.getWorldPosition(new THREE.Vector3());
+          const armP = this._tmpV.clone();
+          const dirv = armP.clone().sub(upP).normalize().multiplyScalar(ud.gunLen);
+          handPos = armP.clone().add(dirv);
+        } else {
+          const dirv = new THREE.Vector3(0, -1, 0).applyQuaternion(this._tmpQ).multiplyScalar(ud.gunLen);
+          handPos = this._tmpV.clone().add(dirv);
+        }
+        ud.gun.position.copy(e.root.worldToLocal(handPos));
+        // السلاح بيتوجه مع اتجاه الجسم (مش مع عظمة الساعد) — الماسورة لقدام
+        const qBody = new THREE.Quaternion();
+        if (ud.bodyRef) ud.bodyRef.getWorldQuaternion(qBody); else qBody.identity();
+        const qTilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+        ud.gun.quaternion.copy(this._tmpQ2.clone().invert().multiply(qBody).multiply(qTilt));
+      }
+    } catch (err) {}
+  }
+
   updateEnemies(dt, t) {
     const p = this.player.position;
     const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 2;
+    // مزامنة العلامة والسلاح قبل أي حاجة — حتى في فترة الهدوء متبقاش عند رجلين العدو
+    for (const e of this.enemies) this.syncEnemyProps(e);
     // أول ٧ ثواني: الأعداء واقفين مكانهم — اللاعب يتعلم التحكم قبل ما يتضرب
     if (this.calm > 0) return;
     for (const e of this.enemies) {
-      // العلامة الحمرا والسلاح بيتحركوا مع عظام الجسم
-      try {
-        const ud = e.root && e.root.userData;
-        if (ud && ud.band && ud.bandBone) {
-          ud.bandBone.getWorldPosition(this._tmpV || (this._tmpV = new THREE.Vector3()));
-          ud.bandBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
-          e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
-          const local = e.root.worldToLocal(this._tmpV.clone());
-          local.y -= .07;
-          ud.band.position.copy(local);
-          ud.band.quaternion.identity();
-        }
-        if (ud && ud.gun && ud.gunBone) {
-          ud.gunBone.getWorldPosition(this._tmpV || (this._tmpV = new THREE.Vector3()));
-          ud.gunBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
-          e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
-          let handPos;
-          if (ud.upBone) {
-            const upP = ud.upBone.getWorldPosition(new THREE.Vector3());
-            const armP = this._tmpV.clone();
-            const dirv = armP.clone().sub(upP).normalize().multiplyScalar(ud.gunLen);
-            handPos = armP.clone().add(dirv);
-          } else {
-            const dirv = new THREE.Vector3(0, -1, 0).applyQuaternion(this._tmpQ).multiplyScalar(ud.gunLen);
-            handPos = this._tmpV.clone().add(dirv);
-          }
-          ud.gun.position.copy(e.root.worldToLocal(handPos));
-          // السلاح بيتوجه مع اتجاه الجسم (مش مع عظمة الساعد) — الماسورة لقدام
-          const qBody = new THREE.Quaternion();
-          if (ud.bodyRef) ud.bodyRef.getWorldQuaternion(qBody); else qBody.identity();
-          const qTilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
-          ud.gun.quaternion.copy(this._tmpQ2.clone().invert().multiply(qBody).multiply(qTilt));
-        }
-      } catch (err) {}
+      this.syncEnemyProps(e);
       if (e.dead) {
         if (e.root.parent) {
           e.root.rotation.z = 0;
