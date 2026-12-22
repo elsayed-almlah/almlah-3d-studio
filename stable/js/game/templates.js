@@ -99,7 +99,7 @@ export const TEMPLATES = {
       { type: 'pillar', pos: [-3.3, -18], rot: 0, scale: 1.2 },
       { type: 'pillar', pos: [3.3, -18], rot: 0, scale: 1.2 },
       // نور خفيف جوه الضريح عشان الباب يبان كمخرج
-      { type: 'lamp', pos: [0, -21.5], rot: 0, scale: .8 },
+      { type: 'lamp', pos: [-3.4, -21.5], rot: 0, scale: .8 },
       // واجهة الضريح بباب مفتوح في النص
       { type: 'wall', pos: [-3.6, -18], rot: 0, scale: .8 },
       { type: 'wall', pos: [3.6, -18], rot: 0, scale: .8 },
