@@ -655,7 +655,7 @@ export class GameEditor {
     const tplNames = Object.values(TEMPLATES).map(t => t.name);
     const isPlaceholder = !raw || raw === 'لعبة جديدة' || tplNames.includes(raw);
     if (!isPlaceholder) return raw;
-    if (raw.includes('—')) return raw.split('—')[0].trim();
+    // اسم كتبه اللاعب: يظهر زي ما هو (من غير تقصير)
     const k = this.cfg && this.cfg._tpl;
     if (k && TEMPLATES[k]) return TEMPLATES[k].name.split('—')[0].trim();
     return 'لعبة';
