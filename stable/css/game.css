@@ -59,7 +59,8 @@ header .brand { min-width: 0; }
 .g-end.win h2 { color: #6ee7a0; }
 .g-end.lose h2 { color: #ff6b5b; }
 .g-end p { margin: 0; color: #cfcfcf; font-size: .9rem; }
-.g-end .row { display: flex; gap: 10px; margin-top: 8px; }
+.g-end .row { display: flex; gap: 10px; margin-top: 8px; direction: rtl; }
+/* الزر الأساسي (العب تاني) على اليمين في شاشتي الكسب والخسارة — نفس المكان */
 .g-end button { min-width: 120px; font-size: .95rem; padding: 10px 16px; }
 
 @media (max-width: 800px) {
