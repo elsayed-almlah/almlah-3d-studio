@@ -1132,7 +1132,7 @@ export class GameRuntime {
       const wsOf = (b) => { body0.updateWorldMatrix(true, true); const v = new THREE.Vector3(); b.getWorldScale(v); return v.x || 1; };
       if (chestB) {
         const band = new THREE.Mesh(
-          new THREE.BoxGeometry(.42, .13, .42),
+          new THREE.BoxGeometry(.36, .13, .34),
           new THREE.MeshStandardMaterial({ color: '#8e1414', emissive: '#e0261c', emissiveIntensity: 1.5, roughness: .6 })
         );
         band.layers.enable(1);
@@ -1143,11 +1143,11 @@ export class GameRuntime {
       if (armB) {
         const sc = scale || 1;
         const gun = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: '#17181b', roughness: .55, metalness: .5 });
-        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.065, .42, .08), mat);
-        barrel.position.y = -.21;
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(.055, .13, .075), mat);
-        grip.position.set(0, -.06, .055);
+        const mat = new THREE.MeshStandardMaterial({ color: '#5a6068', roughness: .5, metalness: .45 });
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.09, .55, .12), mat);
+        barrel.position.y = -.275;
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(.075, .16, .10), mat);
+        grip.position.set(0, -.07, .07);
         gun.add(barrel, grip);
         gun.traverse(o => { if (o.isMesh) o.layers.enable(1); });
         root.add(gun);
@@ -2314,7 +2314,7 @@ export class GameRuntime {
           ud.bandBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
           e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
           const local = e.root.worldToLocal(this._tmpV.clone());
-          local.y -= .16;
+          local.y -= .07;
           ud.band.position.copy(local);
           ud.band.quaternion.identity();
         }
