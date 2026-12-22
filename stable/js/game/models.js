@@ -99,6 +99,30 @@ export function concreteTex() {
     noise(x, w, h, 800, .05, true);
   });
 }
+export function stoneTex() {
+  return canvasTex('stone', 256, 256, (x, w, h) => {
+    x.fillStyle = '#8b8478'; x.fillRect(0, 0, w, h);
+    const rows = 4, rh = h / rows;
+    for (let r = 0; r < rows; r++) {
+      let cx0 = (r % 2) ? -w / 6 : 0;
+      while (cx0 < w) {
+        const bw = (w / 3) * (.7 + Math.random() * .6);
+        const g = 116 + Math.random() * 36;
+        x.fillStyle = `rgb(${Math.round(g + 8)},${Math.round(g + 2)},${Math.round(g - 10)})`;
+        x.fillRect(cx0 + 2, r * rh + 2, bw - 3, rh - 3);
+        for (let i = 0; i < 90; i++) {
+          const gg = g - 45 + Math.random() * 70;
+          x.fillStyle = `rgba(${Math.round(gg)},${Math.round(gg - 4)},${Math.round(gg - 12)},.45)`;
+          x.fillRect(cx0 + Math.random() * bw, r * rh + Math.random() * rh, 2, 2);
+        }
+        cx0 += bw;
+      }
+    }
+    x.strokeStyle = 'rgba(58,54,48,.85)'; x.lineWidth = 3;
+    for (let r = 0; r <= rows; r++) { x.beginPath(); x.moveTo(0, r * rh); x.lineTo(w, r * rh); x.stroke(); }
+    noise(x, w, h, 900, .06, true);
+  });
+}
 const matTex = (key, texFn, opts = {}) => {
   const k = 'tx:' + key;
   if (!cache.has(k)) cache.set(k, new THREE.MeshStandardMaterial({ map: texFn(), roughness: .92, metalness: .04, ...opts }));
@@ -344,7 +368,7 @@ export function buildProp(type) {
     case 'coverLowWood': {
       // حيطة واطية: بتحجب النص الواطي وتسدّ الحركة، وتقدر تضرب من فوقها
       const kind = type === 'coverLowStone' ? 'stone' : type === 'coverLowWood' ? 'wood' : 'concrete';
-      const cw = kind === 'stone' ? mat('#6b665c', { roughness: .97 })
+      const cw = kind === 'stone' ? matTex('stone', stoneTex, { roughness: .97 })
         : kind === 'wood' ? mat('#5a4126', { roughness: .95 })
           : matTex('concrete', concreteTex, { roughness: .95 });
       const capC = kind === 'stone' ? '#8a8578' : kind === 'wood' ? '#6d4f2c' : '#8b8578';
@@ -372,12 +396,22 @@ export function buildProp(type) {
     case 'platformWood': {
       // منصة مرتفعة بمنحدر: اللاعب يطلعها، والأعداء يقفوا فوقها أو تحتها
       const pk = type === 'platformStone' ? 'stone' : type === 'platformWood' ? 'wood' : 'concrete';
-      const cw = pk === 'stone' ? mat('#6f6a60', { roughness: .97 })
+      const cw = pk === 'stone' ? matTex('stone', stoneTex, { roughness: .97 })
         : pk === 'wood' ? mat('#5b4227', { roughness: .95 })
           : matTex('concrete', concreteTex, { roughness: .95 });
-      const deck = mat(pk === 'stone' ? '#7d776b' : pk === 'wood' ? '#6d4f2c' : '#6d675c', { roughness: .92 });
+      const deck = pk === 'stone' ? matTex('stoneDeck', stoneTex, { roughness: .92, color: '#cfc7b6' })
+        : mat(pk === 'wood' ? '#6d4f2c' : '#6d675c', { roughness: .92 });
       g.add(mesh(B(7, 2.4, 7), cw, 0, 1.2, 0));
       g.add(mesh(B(7.2, .14, 7.2), deck, 0, 2.4, 0));
+      if (pk === 'stone') {
+        // حواف حجر بارزة: السطح يقرا حجر مش صندوق
+        const edge = mat('#5d584e', { roughness: .95 });
+        for (const [ex, ez, ew, ed] of [[0, 3.56, 7.3, .16], [0, -3.56, 7.3, .16], [3.56, 0, .16, 7.3], [-3.56, 0, .16, 7.3]])
+          g.add(mesh(B(ew, .3, ed), edge, ex, 2.32, ez));
+        // كسر في الزوايا: بلوكات متفاوتة على الوش
+        for (const [bx, by, bz, bw2, bh2] of [[3.52, 1.5, 1.2, .1, .5], [-3.52, .9, -1.6, .1, .6], [1.4, 1.9, 3.52, .7, .45], [-1.8, 1.2, -3.52, .9, .4]])
+          g.add(mesh(B(bw2, bh2, .1), edge, bx, by, bz));
+      }
       const ramp = mesh(B(3.0, .28, 4.5), deck, 0, 1.1, -5.45);
       ramp.rotation.x = -Math.atan2(2.4, 4.0);
       g.add(ramp);
@@ -668,7 +702,7 @@ export function buildProp(type) {
 // الشبح: مادة داكنة مش مضيئة — بيبان من شكله وحركته في الضلمة، مش من لونه
 const ghostMat = () => {
   const m = new THREE.MeshStandardMaterial({
-    color: '#39414d', transparent: true, opacity: .78, roughness: 1,
+    color: '#c3cfe2', transparent: true, opacity: .62, roughness: 1,
     metalness: 0, depthWrite: false
   });
   m.userData.ghost = true;
@@ -694,12 +728,13 @@ export function buildGhost() {
     arm.rotation.z = s * .35;
     g.add(arm);
   }
-  // هالة ضبابية حواليه بدل الحدود الحادة
-  for (const [r, o] of [[.62, .10], [.82, .07], [1.05, .045]]) {
-    const halo = mesh(new THREE.SphereGeometry(r, 14, 10), ghostHaloMat(o), 0, 1.15, 0);
-    halo.scale.set(1, 1.5, 1);
-    g.add(halo);
-  }
+  // ذيل بيتلاشى تحت + هالة ناعمة واحدة — مش كورة زرقا
+  const wisp = mesh(new THREE.ConeGeometry(.52, 1.5, 16, 1, true), ghostHaloMat(.10), 0, .78, 0);
+  wisp.rotation.x = Math.PI;
+  g.add(wisp);
+  const aura = mesh(new THREE.SphereGeometry(.56, 16, 12), ghostHaloMat(.045), 0, 1.2, 0);
+  aura.scale.set(1, 1.2, 1);
+  g.add(aura);
   g.userData.floats = true;
   return g;
 }

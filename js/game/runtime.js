@@ -2786,6 +2786,11 @@ export class GameRuntime {
       // أرضية المنصات للأعداء
       e.gy = this.groundHeightAt(e.root.position.x, e.root.position.z);
       if (!e.floating && e.wind <= 0) e.root.position.y += (e.gy - e.root.position.y) * Math.min(1, dt * 8);
+      // الشبح بيطفو ويتمرجح — مخلوق مش تمثال
+      if (e.type === 'ghost') {
+        e.root.position.y = (e.gy || 0) + .22 + Math.sin(t * 2.2 + e.strafe) * .12;
+        e.root.rotation.z = Math.sin(t * 1.7 + e.strafe) * .06;
+      }
 
       // هجوم بتلويح (فرصة للاعب يشوف الضربة جاية)
       e.cool -= dt;
