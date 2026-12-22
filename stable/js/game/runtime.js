@@ -2249,8 +2249,13 @@ export class GameRuntime {
       const c = Math.cos(-o.rotation.y), sn = Math.sin(-o.rotation.y);
       const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
       if (Math.abs(lx) > w.hx || Math.abs(lz) > w.hz) continue;
-      const v = new THREE.Vector3(0, 0, w.ramp.z0 + .6).applyAxisAngle(new THREE.Vector3(0, 1, 0), o.rotation.y);
-      return { x: o.position.x + v.x, z: o.position.z + v.z };
+      const ax = new THREE.Vector3(0, 1, 0);
+      const vb = new THREE.Vector3(0, 0, w.ramp.z0 + .8).applyAxisAngle(ax, o.rotation.y);
+      const vt = new THREE.Vector3(0, 0, w.ramp.z1 - .6).applyAxisAngle(ax, o.rotation.y);
+      return {
+        bx: o.position.x + vb.x, bz: o.position.z + vb.z,
+        tx: o.position.x + vt.x, tz: o.position.z + vt.z
+      };
     }
     return null;
   }
@@ -2696,12 +2701,13 @@ export class GameRuntime {
       if (pg > 1.2 && (e.gy || 0) < pg - .5 && !e.floating) {
         const rp = this.rampPoint(p.x, p.z);
         if (rp) {
-          const dxr = rp.x - e.root.position.x, dzr = rp.z - e.root.position.z, dr = Math.hypot(dxr, dzr) || 1;
-          if (dr > .8) { mx = dxr / dr; mz = dzr / dr; }
+          // نقطتين: مدخل المنحدر، وبعدها أعلاه — من غير منطقة ميتة
+          const dbx = rp.bx - e.root.position.x, dbz = rp.bz - e.root.position.z;
+          const db = Math.hypot(dbx, dbz);
+          if (db > 1.1) { mx = dbx / db; mz = dbz / db; }
           else {
-            // وصل مدخل المنحدر: يطلع ناحية اللاعب فوق
-            const dpx = p.x - e.root.position.x, dpz = p.z - e.root.position.z, dp = Math.hypot(dpx, dpz) || 1;
-            mx = dpx / dp; mz = dpz / dp;
+            const dtx = rp.tx - e.root.position.x, dtz = rp.tz - e.root.position.z, dtp = Math.hypot(dtx, dtz) || 1;
+            mx = dtx / dtp; mz = dtz / dtp;
           }
         }
       }

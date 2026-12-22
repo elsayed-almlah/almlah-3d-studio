@@ -378,7 +378,7 @@ export function buildProp(type) {
       const deck = mat(pk === 'stone' ? '#7d776b' : pk === 'wood' ? '#6d4f2c' : '#6d675c', { roughness: .92 });
       g.add(mesh(B(7, 2.4, 7), cw, 0, 1.2, 0));
       g.add(mesh(B(7.2, .14, 7.2), deck, 0, 2.4, 0));
-      const ramp = mesh(B(2.4, .28, 4.5), deck, 0, 1.1, -5.45);
+      const ramp = mesh(B(3.0, .28, 4.5), deck, 0, 1.1, -5.45);
       ramp.rotation.x = -Math.atan2(2.4, 4.0);
       g.add(ramp);
       const rail = mat('#3d4248', { metalness: .3, roughness: .7 });
@@ -386,7 +386,7 @@ export function buildProp(type) {
         g.add(mesh(B(w, .07, d), rail, px, 3.35, pz));
         g.add(mesh(B(w, .06, d), rail, px, 2.85, pz));
       }
-      g.userData.walk = { hx: 3.5, hz: 3.5, top: 2.4, ramp: { z0: -7.6, z1: -3.2, w: 2.4 } };
+      g.userData.walk = { hx: 3.5, hz: 3.5, top: 2.4, ramp: { z0: -7.6, z1: -3.2, w: 3.0 } };
       break;
     }
     case 'crate': {
