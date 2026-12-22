@@ -437,13 +437,15 @@ export class GameRuntime {
     }
     const fogAmt = env.fog == null ? .15 : env.fog;
     const isCityScene = env.ground === 'street';
-    const far = isCityScene ? (env.size || 70) * 1.55 : (env.size || 70) * (1.6 - fogAmt * 1.15);
+    // مدى الضباب: في القوالب المفتوحة بنمده لآخر الأرض تقريبًا عشان التدرّج يبقى طويل وناعم
+    // (مدى قصير = شريط فاتح عند الأفق). آخر الأرض = size*9/2، فبنقف قبلها.
+    const far = isCityScene ? (env.size || 70) * 1.55 : (env.size || 70) * 9 * .42 * (1.05 - fogAmt * .5);
     // الضباب يميل أكتر للون الأفق: الأرض البعيدة تدوب في السما بدل ما يبان خط حاد بينهم
     // لون الضباب = لون الأفق بالظبط، والمدى أقصر من حرف الأرض — الأرض تدوب في السما ومفيش خط
     // الضباب = خليط الأفق والسما الوسطانية: الأرض تدوب في لون السما اللي فوقها مش في شريط فاتح
     // لون الضباب = لون السما بالظبط عند خط الأفق (من غير أي خلط)
     const fogCol = isCityScene ? new THREE.Color('#9fb0bf').lerp(skyHorC, .22) : skyHorC.clone();
-    scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .18)), Math.max(20, far * (isCityScene ? 1 : .92)));
+    scene.fog = new THREE.Fog(fogCol, Math.max(6, far * (isCityScene ? .42 : .24)), Math.max(20, far * (isCityScene ? 1 : .96)));
 
     const lmul = (this.cfg.env && this.cfg.env.lightMul) || 1;
     const hemi = new THREE.HemisphereLight(L.sunColor, '#5c5348', L.hemi * 1.15 * lmul);
