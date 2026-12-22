@@ -1013,7 +1013,55 @@ export class GameRuntime {
     // أعداء
     const enemyDefs = cfg.enemies || [];
     for (const e of enemyDefs) await this.spawnEnemy(e);
+
+  // دمج قطع الشخصية (١٥ قطعة بخامات مختلفة) في مجسم واحد بلون لكل رأس مربوط بنفس الهيكل
+  mergeAllCharacters() {
+    const groups = new Map();
+    this.scene.traverse(o => {
+      if (!o.isSkinnedMesh || !o.skeleton || !o.geometry) return;
+      if (!groups.has(o.skeleton)) groups.set(o.skeleton, []);
+      groups.get(o.skeleton).push(o);
+    });
+    let saved = 0;
+    for (const [sk, parts] of groups) {
+      if (parts.length < 2) continue;
+      const keep = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'];
+      const geos = [];
+      let ok = true;
+      for (const p of parts) {
+        if (!p.geometry.attributes.skinIndex || !p.geometry.attributes.skinWeight) { ok = false; break; }
+        const g = p.geometry.clone();
+        for (const name of Object.keys(g.attributes)) if (!keep.includes(name)) g.deleteAttribute(name);
+        if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+        const n = g.attributes.position.count;
+        const col = new Float32Array(n * 3);
+        const c = (p.material && p.material.color) ? p.material.color : new THREE.Color('#ffffff');
+        for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        geos.push(g);
+      }
+      if (!ok || geos.length < 2) continue;
+      let merged = null;
+      try { merged = mergeGeometries(geos, false); } catch (e) { merged = null; }
+      if (!merged) continue;
+      const src = parts[0];
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: .04 });
+      if (src.material && src.material.emissive) { mat.emissive = src.material.emissive.clone(); mat.emissiveIntensity = src.material.emissiveIntensity || .5; }
+      const sm = new THREE.SkinnedMesh(merged, mat);
+      sm.name = 'body-merged';
+      sm.castShadow = src.castShadow; sm.receiveShadow = false; sm.frustumCulled = false;
+      sm.bindMode = src.bindMode;
+      sm.position.copy(src.position); sm.quaternion.copy(src.quaternion); sm.scale.copy(src.scale);
+      if (src.parent) src.parent.add(sm);
+      try { sm.bind(sk, src.bindMatrix); } catch (e) { if (src.parent) src.parent.remove(sm); continue; }
+      for (const p of parts) if (p.parent) p.parent.remove(p);
+      saved += parts.length - 1;
+    }
+    this._charSaved = saved;
+  }
+
     this.state.total = this.enemies.length;
+    try { this.mergeAllCharacters(); } catch (e) { console.warn('char merge skipped', e); }
 
     // أهداف
     const rules = cfg.rules || {};
