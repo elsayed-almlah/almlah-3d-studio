@@ -1112,13 +1112,13 @@ export class GameRuntime {
         // العدو لابس هدوم غامقة (مش جسم عريان): نضرب لون الجلد في غامق ونميله لزيتي/كحلي
         if (o.material.color) {
           o.material.color = o.material.color.clone().multiplyScalar(.62)
-            .lerp(tintE2 || new THREE.Color('#55554a'), .6);
+            .lerp(tintE2 || new THREE.Color('#2b2e33'), .78);
         }
         o.material.roughness = .95;
         o.material.metalness = .04;
-        o.material.emissive = new THREE.Color('#4b4b3e');
-        o.material.emissiveIntensity = 1.2;
-        o.material.userData.baseEmissive = 1.2;
+        o.material.emissive = new THREE.Color('#43474d');
+        o.material.emissiveIntensity = 1.25;
+        o.material.userData.baseEmissive = 1.25;
       });
       // خوذة غامقة وشريط أحمر على الراس عشان يبان «عدو» من بعيد
       let headB = null;
@@ -1140,6 +1140,37 @@ export class GameRuntime {
         visor.position.set(0, .02, .13);
         visor.layers.enable(1);
         headB.add(visor);
+      }
+      // علامة حمرا عريضة على الصدر تتقري من ٧ متر + سلاح في الإيد
+      let chestB = null, armB = null;
+      body0.traverse(o => {
+        if (!o.isBone) return;
+        const n = o.name || '';
+        if (!chestB && /^chest$/i.test(n)) chestB = o;
+        if (!armB && /lowerarm\.?r/i.test(n)) armB = o;
+      });
+      const wsOf = (b) => { const v = new THREE.Vector3(); b.getWorldScale(v); return v.x || 1; };
+      if (chestB) {
+        const ws = wsOf(chestB);
+        const band = new THREE.Mesh(
+          new THREE.BoxGeometry(.52 / ws, .16 / ws, .34 / ws),
+          new THREE.MeshStandardMaterial({ color: '#8e1414', emissive: '#e0261c', emissiveIntensity: 1.5, roughness: .6 })
+        );
+        band.position.y = .10 / ws;
+        band.layers.enable(1);
+        chestB.add(band);
+      }
+      if (armB) {
+        const ws = wsOf(armB);
+        const gun = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: '#17181b', roughness: .55, metalness: .5 });
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.07 / ws, .42 / ws, .09 / ws), mat);
+        barrel.position.y = -.26 / ws;
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(.06 / ws, .14 / ws, .08 / ws), mat);
+        grip.position.set(0, -.10 / ws, .05 / ws);
+        gun.add(barrel, grip);
+        gun.traverse(o => { if (o.isMesh) o.layers.enable(1); });
+        armB.add(gun);
       }
       root.userData.body = body0;
       root.userData.clips = this.humanModel.animations || [];
