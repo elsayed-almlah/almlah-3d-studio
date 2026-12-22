@@ -2697,6 +2697,11 @@ export class GameRuntime {
         if (rp) {
           const dxr = rp.x - e.root.position.x, dzr = rp.z - e.root.position.z, dr = Math.hypot(dxr, dzr) || 1;
           if (dr > .8) { mx = dxr / dr; mz = dzr / dr; }
+          else {
+            // وصل مدخل المنحدر: يطلع ناحية اللاعب فوق
+            const dpx = p.x - e.root.position.x, dpz = p.z - e.root.position.z, dp = Math.hypot(dpx, dpz) || 1;
+            mx = dpx / dp; mz = dpz / dp;
+          }
         }
       }
 
