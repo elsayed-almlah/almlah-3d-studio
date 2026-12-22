@@ -2351,11 +2351,9 @@ export class GameRuntime {
   // موجودة في this.props فالتصادم وارتفاع الساتر وخط النظر بيفضلوا شغالين.
   mergeStaticProps() {
     const byMat = new Map();
-    // اللي ممكن يتكسر أو يتشال في اللعب (صناديق/براميل/أكياس) مبيتدمجش
-    const skip = new Set(['crate', 'barrel', 'sandbags', 'box']);
+    // مفيش أي منطق كسر أو إزالة لأي مجسم في اللعب، فكل حاجة ثابتة بتتدمج
     for (const p of this.props || []) {
       try { this.propBox(p); this.propTopOf(p); this.propRadius(p); } catch (e) { }
-      if (skip.has(p.userData && p.userData.propType)) continue;
       p.updateWorldMatrix(true, true);
       const rm = [];
       p.traverse(o => {

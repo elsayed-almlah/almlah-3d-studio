@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+const dampMat = new THREE.MeshStandardMaterial({ color: '#23241f', roughness: 1, transparent: true, opacity: .42 });
 let cacheFacade = null, cacheFacadeMat = null, cacheFacadeMats = null, facadeN = 0, cacheTopMat = null, cacheCurbMat = null, cachePoolTex = null;
 
 const cache = new Map();
@@ -713,7 +714,7 @@ export function buildProp(type) {
         const wood = mat('#3b2a17', { roughness: .95 });
         const dark = mat('#1d1f22', { roughness: .9 });
         const steel = mat('#4a4f55', { metalness: .3, roughness: .7 });
-        const damp = new THREE.MeshStandardMaterial({ color: '#23241f', roughness: 1, transparent: true, opacity: .42 });
+        const damp = dampMat;
         for (const sx of [1, -1]) {
           const fx = sx * 2.02;
           // وصمة رطوبة أسفل الحيطة
