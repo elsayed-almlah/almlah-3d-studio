@@ -1054,6 +1054,7 @@ export class GameRuntime {
       const tintCol = t.tint ? new THREE.Color(t.tint) : null;
       body0.traverse(o => {
         if (!o.isMesh) return;
+        if (/^backpack/i.test(o.name || '')) { o.visible = false; return; }
         o.castShadow = !this.coarse;
         o.frustumCulled = false;
         if (tintCol) {
@@ -1155,9 +1156,13 @@ export class GameRuntime {
       });
       const wsOf = (b) => { body0.updateWorldMatrix(true, true); const v = new THREE.Vector3(); b.getWorldScale(v); return v.x || 1; };
       if (chestB) {
+        // شريط رفيع بيلف على الصدر — مش لوح قدام الجسم
+        const bandGeo = new THREE.TorusGeometry(.168, .022, 8, 22);
+        bandGeo.rotateX(Math.PI / 2);
+        bandGeo.scale(1, 1, .78);
         const band = new THREE.Mesh(
-          new THREE.BoxGeometry(.36, .13, .34),
-          new THREE.MeshStandardMaterial({ color: '#8e1414', emissive: '#e0261c', emissiveIntensity: 1.5, roughness: .6 })
+          bandGeo,
+          new THREE.MeshStandardMaterial({ color: '#7d1010', emissive: '#cf2419', emissiveIntensity: .7, roughness: .8, metalness: .05 })
         );
         band.layers.enable(1);
         root.add(band);
