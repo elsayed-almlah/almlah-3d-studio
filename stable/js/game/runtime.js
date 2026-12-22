@@ -1017,9 +1017,12 @@ export class GameRuntime {
             o.material = o.material.clone();
             const base = new THREE.Color(t.tint || '#39442b');
             // العدو يبقى زيّ عسكري غامق (مش لحم) — بنلوّن التكستشر نفسه
-            if (o.material.color) o.material.color = new THREE.Color('#39442b').lerp(base, .18);
+            if (o.material.color) o.material.color = new THREE.Color('#5a6642').lerp(base, .18);
             o.material.roughness = .92;
             o.material.metalness = .08;
+            // العدو لازم يبان على الأرض الغامقة: لمعة خفيفة من جوه الجسم
+            o.material.emissive = new THREE.Color('#4a3a24');
+            o.material.emissiveIntensity = .5;
             // قناع/وش العدو يلمع أحمر خفيف
             if (/visor|face|head|eye/i.test(o.material.name || '') && o.material.emissive) {
               o.material.emissive = new THREE.Color('#c81a1a');
@@ -2660,7 +2663,7 @@ export class GameRuntime {
     this.el.healthBar.style.width = (hp / this.maxHealth * 100) + '%';
     this.el.healthTxt.textContent = hp;
     this.el.ammo.textContent = this.weapon.melee ? this.weapon.name : `${s.ammo} / ${this.weapon.ammo}`;
-    if (this.el.score) this.el.score.textContent = `النقط: ${Math.round(s.score)} · القياسي: ${Math.round(Math.max(this.best, s.score))}`;
+    if (this.el.score) this.el.score.textContent = `النقط: ${Math.round(s.score)} · أفضل نتيجة: ${Math.round(Math.max(this.best, s.score))}`;
     const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
     this.el.timer.textContent = this.timeLimit > 0 ? `⏱ ${mm}:${String(ss).padStart(2, '0')}` : '';
     let txt = '';
