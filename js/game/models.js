@@ -108,7 +108,7 @@ const matTex = (key, texFn, opts = {}) => {
 export const PROP_NAMES = {
   box: 'صندوق', crate: 'صندوق خشب', wall: 'حائط', pillar: 'عمود', barrel: 'برميل',
   tree: 'شجرة', rock: 'صخرة', car: 'عربية', lamp: 'عمود نور', grave: 'شاهد قبر',
-  building: 'مبنى', alleyLamp: 'لمبة حيط', signShop: 'يافطة بقالة', signWork: 'يافطة ورشة', signCafe: 'يافطة قهوة', signBakery: 'يافطة مخبز', balcony: 'بلكونة', clothesline: 'حبل غسيل', curb: 'رصيف'
+  building: 'مبنى', alleyLamp: 'لمبة حيط', signShop: 'يافطة بقالة', signWork: 'يافطة ورشة', signCafe: 'يافطة قهوة', signBakery: 'يافطة مخبز', balcony: 'بلكونة', clothesline: 'حبل غسيل', curb: 'رصيف', fence: 'سور حديد'
 };
 
 
@@ -358,13 +358,26 @@ export function buildProp(type) {
     }
     case 'path': {
       // مسار ترابي بحصى — بدل الأسفلت
-      const m = new THREE.MeshStandardMaterial({ map: dirtTex(), color: '#f0d7ae', roughness: 1, metalness: 0 });
+      const m = new THREE.MeshStandardMaterial({ map: dirtTex(), color: '#6e6a60', roughness: 1, metalness: 0 });
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 46), m);
       pl.rotation.x = -Math.PI / 2;
       pl.position.y = .02;
       pl.receiveShadow = true;
       pl.name = 'dirtPath';
       g.add(pl);
+      break;
+    }
+    case 'fence': {
+      // سور مقبرة منخفض (متر ونص) — حديد على قواعد حجرية
+      const iron = mat('#191b1f', { metalness: .55, roughness: .6 });
+      const base = mat('#4a463d', { roughness: .95 });
+      g.add(mesh(B(4, .07, .07), iron, 0, 1.42, 0));
+      g.add(mesh(B(4, .05, .05), iron, 0, .62, 0));
+      for (let x = -1.8; x <= 1.81; x += .4) {
+        g.add(mesh(B(.055, 1.45, .055), iron, x, .75, 0));
+        g.add(mesh(B(.08, .08, .08), iron, x, 1.5, 0));
+      }
+      for (const x of [-1.9, 0, 1.9]) g.add(mesh(B(.3, .34, .3), base, x, .17, 0));
       break;
     }
     case 'curb': {

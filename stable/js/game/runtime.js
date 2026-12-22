@@ -2116,7 +2116,7 @@ export class GameRuntime {
     // والنشان يبقى في فراغ، على أي مقاس شاشة (موبايل طولي / أفقي / ديسكتوب)
     const dist = this.camDist, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     const hfTan = Math.tan((this.camera.fov * Math.PI / 180) * .5) * Math.max(.55, this.camera.aspect);
-    const sh = clamp(.42 * dist * hfTan, .34, 1.15);
+    const sh = 0; // مفيش إزاحة جانبية: اللاعب في نص الشاشة أفقياً على كل المقاسات
     const camX = p.position.x + Math.sin(this.yaw) * dist * cp + rx * sh;
     const camZ = p.position.z + Math.cos(this.yaw) * dist * cp + rz * sh;
     const camY = p.position.y + 2.95 + sp * dist;
@@ -3033,7 +3033,7 @@ export class GameRuntime {
       if (this.waveTotal) txt += `\nالموجة ${this.wave} من ${this.waveTotal}`;
     }
     else if (this.objective === 'survive') txt = `اصمد: ${Math.ceil(s.time)} ث`;
-    else if (this.objective === 'collect') txt = `الصناديق: ${this.pickups.filter(p => p.got).length} / ${this.pickups.length}`;
+    else if (this.objective === 'collect') txt = `الصناديق: ${this.pickups.filter(p => p.got).length} من ${this.pickups.length}`;
     else txt = 'اوصل للدائرة الخضراء';
     this.el.obj.textContent = txt;
     this.hitMark = Math.max(0, (this.hitMark || 0) - dt);
