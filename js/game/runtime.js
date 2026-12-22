@@ -510,6 +510,17 @@ export class GameRuntime {
     let soldier = null;
     try { soldier = await loadSoldier(); } catch (e) { soldier = null; }
     this.soldier = soldier;
+    // جسم بشري حقيقي مُرتّب من مكتبة الورشة (HumanForge) — تجربة تحت ?pbody=hf_m1
+    let hfBody = null;
+    const pbMatch = (location.search.match(/[?&]pbody=([\w-]+)/) || [])[1];
+    if (pbMatch) {
+      try {
+        hfBody = await new Promise((res, rej) => {
+          new GLTFLoader().load(new URL(`../../assets/people/${pbMatch}.glb`, import.meta.url).href, g => res(g.scene), undefined, rej);
+        });
+      } catch (e) { hfBody = null; }
+    }
+    this.hfBody = hfBody;
     // مجسم الشبح: شخص مخطوف/بالطو مش جندي مدرّع
     try { this.ghostModel = await loadGhostModel(); } catch (e) { this.ghostModel = null; }
     // شخصية مدنية للقوالب اللي مش عسكرية (الرعب)
@@ -630,6 +641,39 @@ export class GameRuntime {
         this.gunInHand = false;
       }
       this.gunMesh = gun;
+    } else if (hfBody) {
+      // جسم بشري مُرتّب + كليبات الجندي (Mixamo) بتربط على عضمه بالاسم
+      const body = hfBody;
+      body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
+      body.updateWorldMatrix(true, true);
+      const v = new THREE.Vector3(); let hy0 = 1e9, hy1 = -1e9;
+      body.traverse(o => { if (o.isBone) { v.setFromMatrixPosition(o.matrixWorld); hy0 = Math.min(hy0, v.y); hy1 = Math.max(hy1, v.y); } });
+      const hh = hy1 - hy0;
+      if (hh > .3) body.scale.multiplyScalar(1.86 / hh);
+      const hbb = new THREE.Box3().setFromObject(body);
+      body.position.y -= hbb.min.y;
+      player.add(body);
+      this.playerBody = body;
+      const hclips = bindClipsTo(body, soldier.animations || []);
+      this.playerMixer = new THREE.AnimationMixer(body);
+      this.playerActs = {};
+      for (const c of hclips) this.playerActs[c.name] = this.playerMixer.clipAction(c);
+      this.playPlayer('Idle');
+      const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
+      const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand') || body.getObjectByName('RightHand');
+      if (hand) {
+        this.gunHand = hand;
+        gun.scale.setScalar(1.0);
+        gun.rotation.set(0, Math.PI, 0);
+        gun.position.set(.26, 1.05, .1);
+        player.add(gun);
+        this.gunInHand = true;
+      } else {
+        gun.position.set(.34, 1.25, .45);
+        player.add(gun);
+        this.gunInHand = false;
+      }
+      this.gunMesh = gun;
     } else if (soldier) {
       const body = skeletonClone(soldier.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; } });
@@ -739,6 +783,7 @@ export class GameRuntime {
     const camera = new THREE.PerspectiveCamera(62, 1, .1, 600);
     scene.add(camera);
     this.camera = camera;
+    if (/[?&]dbg=1/.test(location.search)) window.__dbg = this;
     this.yaw = 0; this.pitch = -.06;
     this.camDist = 6.6;
 
