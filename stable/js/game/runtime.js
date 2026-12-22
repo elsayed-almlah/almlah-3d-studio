@@ -1068,6 +1068,41 @@ export class GameRuntime {
       root.userData.body = body0;
       const csE = this.clipSrc || this.soldier;
       root.userData.clips = bindClipsTo(body0, csE.animations || [], true, csE.scene);
+    } else if (t.model === 'soldier' && this.humanModel) {
+      // عدو بجسم إنسان واقعي بكليباته الجاهزة (نفس ملف اللاعب)
+      const body0 = skeletonClone(this.humanModel.scene);
+      root = new THREE.Group();
+      root.add(body0);
+      const gbE = () => {
+        body0.updateWorldMatrix(true, true);
+        const bx = new THREE.Box3();
+        body0.traverse(o => {
+          if (!o.isMesh || !o.geometry) return;
+          if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+          bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+        });
+        return bx;
+      };
+      let bE = gbE();
+      const hE = bE.max.y - bE.min.y;
+      if (hE > .2) { body0.scale.multiplyScalar((1.84 * (scale || 1)) / hE); bE = gbE(); }
+      body0.position.y -= bE.min.y;
+      const tintE2 = t.tint ? new THREE.Color(t.tint) : null;
+      body0.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = !this.coarse;
+        o.layers.enable(1);
+        o.frustumCulled = false;
+        o.material = o.material.clone();
+        // العدو يبان على الأرض الغامقة: لون أغمق من اللاعب + لمعة خفيفة
+        if (o.material.color) o.material.color.lerp(tintE2 || new THREE.Color('#4a3b30'), .35);
+        o.material.roughness = .9;
+        o.material.metalness = .05;
+        o.material.emissive = new THREE.Color('#3a2418');
+        o.material.emissiveIntensity = .35;
+      });
+      root.userData.body = body0;
+      root.userData.clips = this.humanModel.animations || [];
     } else if (t.model === 'soldier' && this.soldier) {
       const body0 = skeletonClone(this.soldier.scene);
       body0.scale.setScalar(scale);
@@ -1244,7 +1279,8 @@ export class GameRuntime {
     } else if (root.userData.body && root.userData.clips && root.userData.clips.length) {
       enemy.mixer = new THREE.AnimationMixer(root.userData.body);
       for (const clip of root.userData.clips) {
-        const nm = /idle/i.test(clip.name) ? 'Idle' : /run/i.test(clip.name) ? 'Run' : /walk/i.test(clip.name) ? 'Walk' : clip.name;
+        const base = String(clip.name).split('|').pop();
+        const nm = /^idle$/i.test(base) ? 'Idle' : /^run$/i.test(base) ? 'Run' : /^walk$/i.test(base) ? 'Walk' : base;
         enemy.acts[nm] = enemy.mixer.clipAction(clip);
       }
       // أسماء عامة عشان الكود يشتغل مع أي مجسم
