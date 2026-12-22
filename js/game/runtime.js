@@ -1109,14 +1109,38 @@ export class GameRuntime {
         o.layers.enable(1);
         o.frustumCulled = false;
         o.material = o.material.clone();
-        // العدو يبان على الأرض الغامقة: لون أغمق من اللاعب + لمعة خفيفة
-        if (o.material.color) o.material.color.lerp(tintE2 || new THREE.Color('#7a6146'), .45);
-        o.material.roughness = .9;
-        o.material.metalness = .05;
-        o.material.emissive = new THREE.Color('#7d5636');
-        o.material.emissiveIntensity = 1.15;
-        o.material.userData.baseEmissive = 1.15;
+        // العدو لابس هدوم غامقة (مش جسم عريان): نضرب لون الجلد في غامق ونميله لزيتي/كحلي
+        if (o.material.color) {
+          o.material.color = o.material.color.clone().multiplyScalar(.42)
+            .lerp(tintE2 || new THREE.Color('#333d2c'), .72);
+        }
+        o.material.roughness = .95;
+        o.material.metalness = .04;
+        o.material.emissive = new THREE.Color('#1d2419');
+        o.material.emissiveIntensity = .42;
+        o.material.userData.baseEmissive = .42;
       });
+      // خوذة غامقة وشريط أحمر على الراس عشان يبان «عدو» من بعيد
+      let headB = null;
+      body0.traverse(o => {
+        if (!headB && o.isBone && /head/i.test(o.name || '') && !/top|fore|end/i.test(o.name || '')) headB = o;
+      });
+      if (headB) {
+        const helm = new THREE.Mesh(
+          new THREE.SphereGeometry(.145, 14, 10, 0, Math.PI * 2, 0, Math.PI * .62),
+          new THREE.MeshStandardMaterial({ color: '#20262b', roughness: .85, metalness: .25 })
+        );
+        helm.position.y = .04;
+        helm.layers.enable(1);
+        headB.add(helm);
+        const visor = new THREE.Mesh(
+          new THREE.BoxGeometry(.22, .045, .02),
+          new THREE.MeshStandardMaterial({ color: '#2a0a0a', emissive: '#c8201a', emissiveIntensity: 1.5, roughness: .4 })
+        );
+        visor.position.set(0, .02, .13);
+        visor.layers.enable(1);
+        headB.add(visor);
+      }
       root.userData.body = body0;
       root.userData.clips = this.humanModel.animations || [];
     } else if (t.model === 'soldier' && this.soldier) {
@@ -2418,6 +2442,20 @@ export class GameRuntime {
           if (!o.isMesh || !o.material || !o.material.userData || !o.material.userData.ghost) return;
           o.material.opacity += (targetOp - o.material.opacity) * Math.min(1, dt * 9);
         });
+      }
+
+      // تباعد: كل عدو يقف لوحده، مفيش تكتّل فوق بعض
+      for (const o of this.enemies) {
+        if (o === e || o.dead || !o.root) continue;
+        const dxo = e.root.position.x - o.root.position.x;
+        const dzo = e.root.position.z - o.root.position.z;
+        const dd = Math.hypot(dxo, dzo);
+        const minD = (e.radius || .4) + (o.radius || .4) + .7;
+        if (dd > 1e-4 && dd < minD) {
+          const push = (minD - dd) * .5;
+          e.root.position.x += (dxo / dd) * push;
+          e.root.position.z += (dzo / dd) * push;
+        }
       }
 
       const ml = Math.hypot(mx, mz);
