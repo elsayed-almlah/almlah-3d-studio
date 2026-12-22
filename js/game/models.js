@@ -1,7 +1,7 @@
 // مكتبة الأصول ثلاثية الأبعاد لمصنع الألعاب: عناصر مشهد + كائنات.
 import * as THREE from 'three';
 
-let cacheFacade = null, cacheFacadeMat = null, cacheTopMat = null, cacheCurbMat = null;
+let cacheFacade = null, cacheFacadeMat = null, cacheTopMat = null, cacheCurbMat = null, cachePoolTex = null;
 
 const cache = new Map();
 const mat = (color, opts = {}) => {
@@ -242,7 +242,7 @@ export function dirtTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const x = c.getContext('2d');
-  x.fillStyle = '#6b5334'; x.fillRect(0, 0, 512, 512);
+  x.fillStyle = '#7d6440'; x.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 240; i++) {
     const g = 58 + Math.random() * 30;
     x.fillStyle = `rgba(${Math.round(g + 24)},${Math.round(g + 8)},${Math.round(g - 10)},.7)`;
@@ -358,7 +358,7 @@ export function buildProp(type) {
     }
     case 'path': {
       // مسار ترابي بحصى — بدل الأسفلت
-      const m = new THREE.MeshStandardMaterial({ map: dirtTex(), color: '#d8b98a', roughness: 1, metalness: 0 });
+      const m = new THREE.MeshStandardMaterial({ map: dirtTex(), color: '#f0d7ae', roughness: 1, metalness: 0 });
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 46), m);
       pl.rotation.x = -Math.PI / 2;
       pl.position.y = .02;
@@ -474,6 +474,26 @@ export function buildProp(type) {
       g.add(mesh(C(.06, .06, .5, 8), poleMat, .22, 4.06, 0));           // دراع
       g.add(mesh(B(.34, .1, .24), poleMat, .45, 4.16, 0));
       g.add(mesh(B(.28, .06, .2), new THREE.MeshStandardMaterial({ color: '#fff6da', emissive: '#ffe9a8', emissiveIntensity: 1.6 }), .45, 4.08, 0));
+      // بقعة نور دافية على الأرض — من غيرها اللمبة ديكور
+      if (!cachePoolTex) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 128;
+        const x = c.getContext('2d');
+        const gr = x.createRadialGradient(64, 64, 2, 64, 64, 62);
+        gr.addColorStop(0, 'rgba(255,196,120,.95)');
+        gr.addColorStop(.45, 'rgba(255,170,90,.42)');
+        gr.addColorStop(1, 'rgba(255,150,60,0)');
+        x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+        cachePoolTex = new THREE.CanvasTexture(c);
+      }
+      const pool = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.4, 7.4).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ map: cachePoolTex, transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      pool.position.set(.45, .035, 0);
+      pool.renderOrder = 2;
+      pool.userData.lampPool = true;
+      g.add(pool);
       break;
     }
     case 'building': {
