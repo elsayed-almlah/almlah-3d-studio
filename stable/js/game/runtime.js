@@ -437,6 +437,8 @@ export class GameRuntime {
     }
     const fogAmt = env.fog == null ? .15 : env.fog;
     const isCityScene = env.ground === 'street';
+    // معايرة الضباب ومداه الطويل للقوالب المفتوحة بس — شوارع المدينة شكلها اتقفل ومسّناهوش
+    this._fogOpen = !isCityScene;
     // مدى الضباب: في القوالب المفتوحة بنمده لآخر الأرض تقريبًا عشان التدرّج يبقى طويل وناعم
     // (مدى قصير = شريط فاتح عند الأفق). آخر الأرض = size*9/2، فبنقف قبلها.
     const far = isCityScene ? (env.size || 70) * 1.55 : (env.size || 70) * 9 * .42 * (1.05 - fogAmt * .5);
@@ -1861,7 +1863,7 @@ export class GameRuntime {
   // الحل: نقيس البكسل الحقيقي فوق وتحت خط الأفق ونظبط لون الضباب لحد ما الفرق يقرب من صفر.
   calibrateFog() {
     const r = this.renderer, cam = this.camera, fog = this.scene && this.scene.fog;
-    if (!r || !cam || !fog) return null;
+    if (!r || !cam || !fog || !this._fogOpen) return null;
     const gl = r.getContext(), cv = r.domElement;
     const W = cv.width, H = cv.height;
     const px = new Uint8Array(4);
