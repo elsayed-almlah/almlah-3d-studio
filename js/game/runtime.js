@@ -2327,6 +2327,8 @@ export class GameRuntime {
     try {
     // العلامة الحمرا والسلاح بيتحركوا مع عظام الجسم
       const ud = e.root && e.root.userData;
+      // الجثة مش محتاجة علامة حمرا ولا سلاح — بنخفيهم أول ما العدو يموت
+      if (e.dead) { if (ud) { if (ud.band) ud.band.visible = false; if (ud.gun) ud.gun.visible = false; } return; }
       if (ud && ud.band && ud.bandBone) {
         ud.bandBone.getWorldPosition(this._tmpV || (this._tmpV = new THREE.Vector3()));
         ud.bandBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
