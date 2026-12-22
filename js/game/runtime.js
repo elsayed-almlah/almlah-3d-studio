@@ -1162,14 +1162,18 @@ export class GameRuntime {
       }
       if (armB) {
         const ws = wsOf(armB);
+        const sc = scale || 1;
+        // السلاح عند نهاية الساعد (ناحية الكف) مش في نص العظمة: طول الساعد ≈ ٢٦ سم لجسم ١٫٨٤ م
+        const foreLen = .26 * sc;
         const gun = new THREE.Group();
         const mat = new THREE.MeshStandardMaterial({ color: '#17181b', roughness: .55, metalness: .5 });
-        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.07 / ws, .42 / ws, .09 / ws), mat);
-        barrel.position.y = -.26 / ws;
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(.06 / ws, .14 / ws, .08 / ws), mat);
-        grip.position.set(0, -.10 / ws, .05 / ws);
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.065 / ws, .34 / ws, .08 / ws), mat);
+        barrel.position.y = -.17 / ws;
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(.055 / ws, .13 / ws, .075 / ws), mat);
+        grip.position.set(0, -.02 / ws, .055 / ws);
         gun.add(barrel, grip);
         gun.traverse(o => { if (o.isMesh) o.layers.enable(1); });
+        gun.position.y = -foreLen / ws;
         armB.add(gun);
       }
       root.userData.body = body0;
