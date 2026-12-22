@@ -205,9 +205,16 @@ export function loadGhostModel() {
 let soldierCache = null;
 export function loadSoldier() {
   if (soldierCache) return soldierCache;
-  soldierCache = new Promise((res, rej) => {
-    new GLTFLoader().load(SOLDIER_URL, g => res(g), undefined, e => rej(e));
+  // لو الملف فشل مرة (شبكة موبايل بطيئة) اللعبة كانت بتطلع بكبسولة زرقاء —
+  // فبنعيد المحاولة قبل ما نستسلم، والكبسولة بقت آخر حل مش أول حل
+  const attempt = (n) => new Promise((res, rej) => {
+    new GLTFLoader().load(SOLDIER_URL, g => res(g), undefined, e => {
+      if (n <= 0) { rej(e); return; }
+      setTimeout(() => attempt(n - 1).then(res, rej), 700);
+    });
   });
+  soldierCache = attempt(2);
+  soldierCache.catch(() => { soldierCache = null; });
   return soldierCache;
 }
 
