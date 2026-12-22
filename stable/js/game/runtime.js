@@ -652,10 +652,12 @@ export class GameRuntime {
             return v;
           }
           const c = m.clone();
-          // نحافظ على تكستشرات المجسم الأصلي ونعمل تدرّج لوني خفيف بس
-          if (c.color) { c.color = c.color.clone().multiplyScalar(.86).lerp(outfitBase, .22); }
-          c.roughness = .88;
-          c.metalness = .12;
+          // التكسشر المبقع بيدوّب شكل الجندي: بنشيل الألوان ونستخدم لون الزي الموحّد،
+          // وبنسيب الخرائط التانية (normal / ao) عشان التفاصيل تفضل موجودة
+          if (c.map) c.map = null;
+          c.color = outfitBase.clone().multiplyScalar(.9);
+          c.roughness = .92;
+          c.metalness = .08;
           return c;
         };
         o.material = Array.isArray(o.material) ? o.material.map(shade) : shade(o.material);
@@ -686,6 +688,13 @@ export class GameRuntime {
         // السلاح بيتعلّق بمجموعة اللاعب وبيتظبط كل فريم على مكان الإيد (عشان يفضل أفقي ومظبوط)
         this.gunHand = hand;
         gun.scale.setScalar(1.0);
+        gun.traverse(o => {
+          if (!o.isMesh || !o.material) return;
+          const m2 = o.material.clone();
+          if (m2.color) m2.color = m2.color.clone().multiplyScalar(1.5).lerp(new THREE.Color('#8d949c'), .35);
+          if (m2.emissive) m2.emissiveIntensity = .9;
+          o.material = m2;
+        });
         gun.rotation.set(0, Math.PI, 0);
         gun.position.set(.26, 1.05, .1);
         player.add(gun);
@@ -707,13 +716,13 @@ export class GameRuntime {
     }
 
     // نور من ورا اللاعب — يحدد الكتف والضهر عشان يبان مجسم مش بقعة سودة
-    const rim = new THREE.PointLight('#bcd6ff', 12, 4.6, 2);
-    rim.position.set(0, 1.9, -1.35);
+    const rim = new THREE.PointLight('#a8ccff', 26, 5.6, 2);
+    rim.position.set(-.7, 2.0, -1.3);
     player.add(rim);
     this.rimLight = rim;
     // نور خفيف من ناحية الكاميرا عشان ضهر اللاعب يبان مش كتلة سودة
-    const fill = new THREE.PointLight('#dae6ff', 5, 6, 2);
-    fill.position.set(0, 2.4, 2.4);
+    const fill = new THREE.PointLight('#dfe9ff', 9, 6.5, 2);
+    fill.position.set(.6, 2.3, 2.2);
     player.add(fill);
     this.fillLight = fill;
 
