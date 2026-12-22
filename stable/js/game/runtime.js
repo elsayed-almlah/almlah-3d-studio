@@ -385,7 +385,7 @@ export class GameRuntime {
     const scene = new THREE.Scene();
     this.scene = scene;
     const env = cfg.env || {};
-    const L = LIGHTS[env.light] || LIGHTS.day;
+    const L = Object.assign({}, LIGHTS[env.light] || LIGHTS.day, env.sky ? { sky: env.sky, skyTop: env.skyTop || env.sky } : null);
     // قبة سما متدرجة: غامق فوق ويدوب في لون الأفق عند الأرض
     const skyTopC = new THREE.Color(L.skyTop || L.sky);
     const skyMidC = new THREE.Color(L.sky);
@@ -496,7 +496,8 @@ export class GameRuntime {
     const groundDetail = env.groundDetail != null ? env.groundDetail
       : (env.ground === 'street' || env.ground === 'asphalt') ? 0 : 24;
     if (groundDetail > 0) {
-      const stoneMat = new THREE.MeshStandardMaterial({ color: gInfo.color, roughness: .95, metalness: 0 });
+      // الحصى أغمق من الأرض شوية — الحصاة الفاتحة كانت بتشد العين أول حاجة في الكادر
+      const stoneMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(gInfo.color).multiplyScalar(.74), roughness: .98, metalness: 0 });
       const stones = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), stoneMat, groundDetail);
       const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), v4 = new THREE.Vector3(), s4 = new THREE.Vector3();
       for (let i = 0; i < groundDetail; i++) {

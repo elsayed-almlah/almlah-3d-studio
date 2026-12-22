@@ -696,7 +696,7 @@ export function buildProp(type) {
       if (!cacheFacade) {
         cacheFacade = facadeTex(); cacheFacade.repeat.set(2.4, 1);
         // أربع درجات لون مختلفة عشان الشارع مايبقاش نفس الحيطة مكررة
-        cacheFacadeMats = ['#ffffff', '#d9cdb8', '#b98a68', '#cfc8bb'].map(c =>
+        cacheFacadeMats = ['#ffffff', '#aeb6c2', '#9c6a52', '#cfc4ae'].map(c =>
           new THREE.MeshStandardMaterial({ map: cacheFacade, color: c, roughness: .95 }));
         cacheFacadeMat = cacheFacadeMats[0];
         cacheTopMat = mat('#3f3d3a', { roughness: .95 });

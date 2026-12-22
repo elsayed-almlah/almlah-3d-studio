@@ -22,7 +22,8 @@ const ringBuildings = (hw, hd, tall = 1.5) => {
 export const TEMPLATES = {
   action: {
     name: 'أكشن — اقضي على الكل',
-    env: { ground: 'street', light: 'day', fog: .12, size: 70 },
+    // سما أعمق من لون الأرض المرصوفة — الكادر يكسب عمق
+    env: { ground: 'street', light: 'day', fog: .12, size: 70, sky: '#6ea8dc', skyTop: '#3f7cbe' },
     props: [
       // صف مباني حقيقي بيقفل الساحة من كل ناحية — مفيش أفق مفتوح
       ...ringBuildings(15, 30, 1.6),
