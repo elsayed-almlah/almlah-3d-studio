@@ -1151,47 +1151,29 @@ export class GameRuntime {
       });
       const wsOf = (b) => { body0.updateWorldMatrix(true, true); const v = new THREE.Vector3(); b.getWorldScale(v); return v.x || 1; };
       if (chestB) {
-        const ws = wsOf(chestB);
         const band = new THREE.Mesh(
-          new THREE.BoxGeometry(.52 / ws, .16 / ws, .34 / ws),
+          new THREE.BoxGeometry(.52, .16, .34),
           new THREE.MeshStandardMaterial({ color: '#8e1414', emissive: '#e0261c', emissiveIntensity: 1.5, roughness: .6 })
         );
-        band.position.y = .10 / ws;
         band.layers.enable(1);
-        chestB.add(band);
-        // تصحيح المقاس بالعين: نقيس الحجم الحقيقي في العالم ونظبطه لعرض ٥٢ سم
-        const fitBand = () => {
-          try {
-            body0.updateWorldMatrix(true, true);
-            const bsz = new THREE.Vector3(); new THREE.Box3().setFromObject(band).getSize(bsz);
-            if (bsz.x > .001 && Math.abs(bsz.x - .52) > .03) band.scale.multiplyScalar(.52 / bsz.x);
-          } catch (e) {}
-        };
-        fitBand(); setTimeout(fitBand, 250); setTimeout(fitBand, 900);
+        root.add(band);
+        root.userData.band = band;
+        root.userData.bandBone = chestB;
       }
       if (armB) {
-        const ws = wsOf(armB);
         const sc = scale || 1;
-        // السلاح عند نهاية الساعد (ناحية الكف) مش في نص العظمة: طول الساعد ≈ ٢٦ سم لجسم ١٫٨٤ م
-        const foreLen = .26 * sc;
         const gun = new THREE.Group();
         const mat = new THREE.MeshStandardMaterial({ color: '#17181b', roughness: .55, metalness: .5 });
-        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.065 / ws, .34 / ws, .08 / ws), mat);
-        barrel.position.y = -.17 / ws;
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(.055 / ws, .13 / ws, .075 / ws), mat);
-        grip.position.set(0, -.02 / ws, .055 / ws);
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.065, .42, .08), mat);
+        barrel.position.y = -.21;
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(.055, .13, .075), mat);
+        grip.position.set(0, -.06, .055);
         gun.add(barrel, grip);
         gun.traverse(o => { if (o.isMesh) o.layers.enable(1); });
-        gun.position.y = -foreLen / ws;
-        armB.add(gun);
-        const fitGun = () => {
-          try {
-            body0.updateWorldMatrix(true, true);
-            const gsz = new THREE.Vector3(); new THREE.Box3().setFromObject(gun).getSize(gsz);
-            if (gsz.y > .001 && Math.abs(gsz.y - .42) > .03) gun.scale.multiplyScalar(.42 / gsz.y);
-          } catch (e) {}
-        };
-        fitGun(); setTimeout(fitGun, 250); setTimeout(fitGun, 900);
+        root.add(gun);
+        root.userData.gun = gun;
+        root.userData.gunBone = armB;
+        root.userData.gunLen = .26 * sc;
       }
       root.userData.body = body0;
       root.userData.clips = this.humanModel.animations || [];
@@ -2342,6 +2324,28 @@ export class GameRuntime {
     // أول ٧ ثواني: الأعداء واقفين مكانهم — اللاعب يتعلم التحكم قبل ما يتضرب
     if (this.calm > 0) return;
     for (const e of this.enemies) {
+      // العلامة الحمرا والسلاح بيتحركوا مع عظام الجسم
+      try {
+        const ud = e.root && e.root.userData;
+        if (ud && ud.band && ud.bandBone) {
+          ud.bandBone.getWorldPosition(this._tmpV || (this._tmpV = new THREE.Vector3()));
+          ud.bandBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
+          e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
+          const local = e.root.worldToLocal(this._tmpV.clone());
+          local.y += .10;
+          ud.band.position.copy(local);
+          ud.band.quaternion.copy(this._tmpQ2.clone().invert().multiply(this._tmpQ));
+        }
+        if (ud && ud.gun && ud.gunBone) {
+          ud.gunBone.getWorldPosition(this._tmpV || (this._tmpV = new THREE.Vector3()));
+          ud.gunBone.getWorldQuaternion(this._tmpQ || (this._tmpQ = new THREE.Quaternion()));
+          e.root.getWorldQuaternion(this._tmpQ2 || (this._tmpQ2 = new THREE.Quaternion()));
+          const dirv = new THREE.Vector3(0, -1, 0).applyQuaternion(this._tmpQ).multiplyScalar(ud.gunLen);
+          const handPos = this._tmpV.clone().add(dirv);
+          ud.gun.position.copy(e.root.worldToLocal(handPos));
+          ud.gun.quaternion.copy(this._tmpQ2.clone().invert().multiply(this._tmpQ));
+        }
+      } catch (err) {}
       if (e.dead) {
         if (e.root.parent) {
           e.root.rotation.z = 0;
