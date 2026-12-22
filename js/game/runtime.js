@@ -2039,8 +2039,10 @@ export class GameRuntime {
     if (this.player) this.player.visible = false;
     // كادر البداية: كاميرا أوطى وبتبص على الضريح المنوّر مش على السما الفاضية
     // (على الموبايل الطويل نص الكادر كان سما سودة)
-    this.camera.position.set(0, 2.05, 22);
-    this.camera.lookAt(0, 1.15, -8);
+    // كادر البداية: كاميرا أوطى وبتبص لتحت شوية — المقابر والضريح يملوا الكادر
+    // بدل ما نص الشاشة على الموبايل يبقى سما سودة
+    this.camera.position.set(0, 1.95, 20);
+    this.camera.lookAt(0, .35, 11.5);
     box.querySelector('.go').onclick = () => {
       box.remove();
       if (this.player) this.player.visible = true;
