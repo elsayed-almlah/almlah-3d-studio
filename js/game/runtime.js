@@ -2269,7 +2269,8 @@ export class GameRuntime {
       if (!o.userData.blocks) continue;
       // واقف فوق المنصة؟ متدفعوش برّه
       if (o.userData.walk && obj.position.y > o.userData.walk.top - .35) continue;
-      const box = this.propBox(o);
+      // المنصة: التصادم على سطحها بس، مش على المنحدر
+      const box = o.userData.walk ? { hx: o.userData.walk.hx, hz: o.userData.walk.hz } : this.propBox(o);
       const dx = obj.position.x - o.position.x, dz = obj.position.z - o.position.z;
       const c = Math.cos(-o.rotation.y), sn = Math.sin(-o.rotation.y);
       const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
