@@ -351,8 +351,8 @@ export function streetTex() {
     x.stroke();
   }
   // بقع زيت ووساخ
-  x.fillStyle = 'rgba(8,8,10,.5)';
-  for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(Math.random() * 512, Math.random() * 512, 18 + Math.random() * 42, 14 + Math.random() * 30, Math.random() * 3, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(8,8,10,.32)';
+  for (let i = 0; i < 3; i++) { x.beginPath(); x.ellipse(Math.random() * 512, Math.random() * 512, 10 + Math.random() * 18, 8 + Math.random() * 14, Math.random() * 3, 0, 7); x.fill(); }
   // خط أصفر باهت على الأرض
   x.fillStyle = 'rgba(196,164,72,.35)';
   for (let i = 0; i < 512; i += 96) x.fillRect(16, i, 8, 54);
@@ -610,7 +610,7 @@ export function buildProp(type) {
         p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * .8, p.getZ(i) * s);
       }
       geo.computeVertexNormals();
-      g.add(mesh(geo, mat('#6f6a63', { roughness: 1 }), 0, .65, 0));
+      g.add(mesh(geo, mat('#b89e7e', { roughness: 1 }), 0, .65, 0));
       break;
     }
     case 'car': {
