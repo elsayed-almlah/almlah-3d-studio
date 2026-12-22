@@ -552,6 +552,15 @@ export class GameRuntime {
         obj.add(pl);
       }
       obj.userData.blocks = !p.noBlock && p.type !== 'path';
+      // قطع رقيقة (وصمات، مواسير، يافطات صغيرة) مش محتاجة تدخل حساب الظل — بتوفر نداءات رسم
+      obj.traverse(o => {
+        if (!o.isMesh || !o.geometry || !o.castShadow) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        const bb = o.geometry.boundingBox;
+        if (!bb) return;
+        const sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
+        if (Math.min(sx, sy, sz) < .16) o.castShadow = false;
+      });
       scene.add(obj);
       (this.props || (this.props = [])).push(obj);
     }
