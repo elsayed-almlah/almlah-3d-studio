@@ -2997,7 +2997,9 @@ export class GameRuntime {
 
   updateEnemies(dt, t) {
     const p = this.player.position;
-    const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) - 2;
+    // الأعداء بيتحركوا جوه نفس حدود اللاعب (size*.5). قبل كده كانوا بيوصلوا لحد size-2
+    // واللاعب مسقوف عند size*.55، فآخر عدو في الموجة يبقى بره متناول اللاعب والموجة عمرها ما تخلص.
+    const lim = (this.cfg.env && this.cfg.env.size ? this.cfg.env.size : 70) * .5;
     // مزامنة العلامة والسلاح قبل أي حاجة — حتى في فترة الهدوء متبقاش عند رجلين العدو
     for (const e of this.enemies) this.syncEnemyProps(e);
     // أول ٧ ثواني: الأعداء واقفين مكانهم — اللاعب يتعلم التحكم قبل ما يتضرب
