@@ -2664,8 +2664,11 @@ export class GameRuntime {
         mx /= ml; mz /= ml;
         const sp = e.speed * dt * (blocked ? 1.35 : 1) * (e.type === 'ghost' && e.gPhase && e.gPhase !== 'glide' ? 0 : 1);
         const px0 = e.root.position.x, pz0 = e.root.position.z;
-        e.root.position.x += mx * sp;
-        e.root.position.z += mz * sp;
+        const ngx = px0 + mx * sp, ngz = pz0 + mz * sp;
+        // العدو على منصة مينزلش من الحافة — يقف فوق ويضرب من علو
+        const hNow = this.groundHeightAt(px0, pz0);
+        const edge = hNow > .6 && this.groundHeightAt(ngx, ngz) < hNow - .8;
+        if (!edge) { e.root.position.x = ngx; e.root.position.z = ngz; }
         this.pushOutOfProps(e.root, e.radius);
         e.root.position.x = clamp(e.root.position.x, -lim, lim);
         e.root.position.z = clamp(e.root.position.z, -lim, lim);
