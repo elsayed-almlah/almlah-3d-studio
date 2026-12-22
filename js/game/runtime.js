@@ -407,7 +407,9 @@ export class GameRuntime {
       skyDome.frustumCulled = false;
       scene.add(skyDome);
       // عمق للسما: نجوم باهتة + قمر + غيمة أفق
-      const dark = (L.hemi || 1) < .72;
+      // نجوم بس لما الأفق يبقى غامق فعلًا — نجوم في سما غروب حمرا كانت بتقرا غلط
+      const horLum = skyHorC.r * .3 + skyHorC.g * .59 + skyHorC.b * .11;
+      const dark = (L.hemi || 1) < .72 && horLum < .34;
       if (dark) {
         const R = (env.size || 70) * 2.6;
         const N = 260, pos = new Float32Array(N * 3);
@@ -469,7 +471,7 @@ export class GameRuntime {
       gMat.map = tx;
     }
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(size * 4, size * 4, 1, 1).rotateX(-Math.PI / 2),
+      new THREE.PlaneGeometry(size * 9, size * 9, 1, 1).rotateX(-Math.PI / 2),
       gMat
     );
     ground.receiveShadow = true;
@@ -480,7 +482,7 @@ export class GameRuntime {
       dTex.repeat.set(3.6, 3.6);
       const night = env.light === 'night' || env.light === 'alley' || env.light === 'dusk';
       const dMat = new THREE.MeshBasicMaterial({ map: dTex, transparent: true, opacity: night ? .34 : .55, depthWrite: false });
-      const dl = new THREE.Mesh(new THREE.PlaneGeometry(size * 4, size * 4).rotateX(-Math.PI / 2), dMat);
+      const dl = new THREE.Mesh(new THREE.PlaneGeometry(size * 9, size * 9).rotateX(-Math.PI / 2), dMat);
       dl.position.y = .012;
       dl.renderOrder = 1;
       dl.receiveShadow = false;
