@@ -2389,7 +2389,8 @@ export class GameRuntime {
     // علبتين صحة في أطراف الميدان مع كل موجة جديدة
     try {
       // علبة صحة كل موجتين (١، ٣، ٥) مش كل موجة
-      if (this.wave % 2 === 1) {
+      // علبة صحة في الموجة الفردية وفي موجة الزعيم كمان — الزعيم من غير علبة بيبقى حكم بالموت
+      if (this.wave % 2 === 1 || this.wave === this.waveTotal) {
         const sz = (this.cfg.env && this.cfg.env.size) || 60;
         const a1 = Math.random() * Math.PI * 2;
         this.spawnHealthPack(Math.cos(a1) * sz * .5, Math.sin(a1) * sz * .5, 110);

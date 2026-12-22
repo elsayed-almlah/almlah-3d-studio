@@ -197,7 +197,7 @@ export const TEMPLATES = {
     ],
     // نقطة البداية بعيدة عن السدّ الخلفي — الكاميرا كانت بتدخل جوه الحيطة
     player: { pos: [0, 17], outfit: '#7b7a52' },
-    rules: { objective: 'kill_all', time: 360, health: 160, weapon: 'rifle', speed: 6, waves: 6, enemyDmgMul: 1.4,
+    rules: { objective: 'kill_all', time: 360, health: 160, weapon: 'rifle', speed: 6, waves: 6, enemyDmgMul: 1.3,
       // ٦ موجات بتنويع متدرج: جندي → سريع → رامي → قناص → درع، وزعيم في الموجة الأخيرة.
       // waveCap ٤ (المحرك الافتراضي ٣): الميدان ٨٠ متر ويستحمل أكتر من ٣.
       waveCap: 4,
