@@ -2016,6 +2016,13 @@ export class GameRuntime {
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
     const rx = -fz, rz = fx;
     const vx = (fx * fwd + rx * side), vz = (fz * fwd + rz * side);
+    if (this.gunMesh && !this.gunHand && this.playerBody) {
+      // أي فرع بناء ما لقاش عظمة إيد: ندوّر على الساعد/الكف مرة واحدة
+      const bd = this.playerBody;
+      const f = bd.getObjectByName('mixamorig:RightHand') || bd.getObjectByName('RightHand')
+        || bd.getObjectByName('LowerArm.R') || bd.getObjectByName('mixamorig:RightForeArm') || bd.getObjectByName('RightForeArm');
+      if (f) { this.gunHand = f; this.gunWrist = !/hand/i.test(f.name); this.gunInHand = true; }
+    }
     if (this.gunInHand && this.gunHand && this.gunMesh) {
       // السلاح في الإيد اليمين وبيتوجه مع اتجاه النظر — الماسورة لقدام مش على الجنب
       // السلاح في الإيد نفسها (الكليب المسلّح بيرفعها لمستوى الصدر) وماسورته لقدام
