@@ -940,9 +940,9 @@ export class GameRuntime {
       }
     } else if (t.model === 'ghost') {
       root = buildGhost();
-    } else if (((t.model === 'dragon' && this.dragonModel) || (t.model === 'monster' && this.monsterModel) || this.creatureModel) && (t.model === 'dragon' || t.model === 'monster')) {
-      // كائن حقيقي (GLB) بخامات واقعية — موديل منفصل للتنين والوحش
-      const src = (t.model === 'dragon' ? this.dragonModel : this.monsterModel) || this.creatureModel;
+    } else if (this.creatureModel && (t.model === 'dragon' || t.model === 'monster')) {
+      // كائن حقيقي (GLB) بخامات واقعية — بمقاس ولون مختلف للوحش والكائن الأسطوري
+      const src = this.creatureModel;
       root = new THREE.Group();
       const body = skeletonClone(src.scene);
       const junk = [];
