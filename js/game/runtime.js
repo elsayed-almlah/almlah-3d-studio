@@ -549,10 +549,23 @@ export class GameRuntime {
         this.gunInHand = false;
       }
       this.gunMesh = gun;
-    } else if (soldier && cfg.player && cfg.player.model === 'civilian' && this.civilModel) {
+    } else if (soldier && this.civilModel && ((cfg.player && cfg.player.model === 'civilian') || /[?&]model=civilian/.test(location.search))) {
       // شخصية مدنية (مش جندي مدرّع) بكليبات المشي من مجسم الجندي
       const body = skeletonClone(this.civilModel.scene);
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
+      // إعادة ربط الشبكة بهيكل النسخة (ملف ميشيل من غير جذر هيكل، فالاستنساخ بيسيب الربط على الأصل)
+      try {
+        body.updateWorldMatrix(true, true);
+        const boneByName = {};
+        body.traverse(o => { if (o.isBone) boneByName[o.name] = o; });
+        body.traverse(o => {
+          if (!o.isSkinnedMesh || !o.skeleton) return;
+          const bones = o.skeleton.bones.map(b => boneByName[b.name] || b);
+          if (bones.some(b => !b)) return;
+          o.skeleton = new THREE.Skeleton(bones, o.skeleton.boneInverses);
+          o.bind(o.skeleton, o.bindMatrix);
+        });
+      } catch (e) {}
       // القياس من عضم الهيكل نفسه (صندوق الرسم على SkinnedMesh بيرجّع رقم غلط)
       body.updateWorldMatrix(true, true);
       let by0 = 1e9, by1 = -1e9;
