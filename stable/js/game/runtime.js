@@ -1064,7 +1064,7 @@ export class GameRuntime {
     hud.className = 'g-hud';
     hud.innerHTML = `
       <div class="g-top">
-        <div class="g-health"><b>❤</b><i></i><span>١٠٠</span></div>
+        <div class="g-health"><b>❤</b><i></i><span>100</span></div>
         <div class="g-obj"></div>
         <div class="g-timer"></div>
         <div class="g-sys"><button class="g-pause" type="button" aria-label="إيقاف مؤقت">⏸</button><button class="g-fs" type="button" aria-label="ملء الشاشة">⛶</button><button class="g-mute" type="button" aria-label="كتم الصوت">🔊</button><button class="g-exit" type="button" aria-label="خروج">✕</button></div>

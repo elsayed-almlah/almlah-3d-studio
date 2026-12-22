@@ -1,8 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>السيد الملاح — استوديو المجسمات وصناعة الألعاب</title>
-<link rel="stylesheet" href="v382/css/style.css">
-<link rel="stylesheet" href="v382/css/game.css">
+<link rel="stylesheet" href="v383/css/style.css">
+<link rel="stylesheet" href="v383/css/game.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
 </head><body>
 <header>
@@ -85,7 +85,7 @@
   <p class="note">التوليد المجاني حسب الحصة. النتائج بتتضاف للمشهد. لا تستخدم High المدفوع.</p>
 </section>
 
-<details id="aiImageSection" hidden><summary>١ب. تحويل صورة إلى مجسم 3D</summary>
+<details id="aiImageSection" hidden><summary>1ب. تحويل صورة إلى مجسم 3D</summary>
 <label for="aiImages">اختر صورة واحدة إلى 6 صور لنفس العنصر</label>
 <input type="file" id="aiImages" accept="image/png,image/jpeg,image/webp" multiple>
 <label for="aiImagePrompt">وصف اختياري</label>
@@ -93,13 +93,13 @@
 <button id="aiImageGo" class="gold" type="button">▧ حوّل الصور إلى مجسم 3D</button>
 </details>
 
-<details><summary>٢. صورة مرجعية ونقش</summary>
+<details><summary>2. صورة مرجعية ونقش</summary>
 <input type="file" id="img" accept="image/*"><img id="prev" alt="">
 <label>عمق النقش <input type="range" id="depth" min=".3" max="4" step=".1" value="1.5"></label>
 <button id="relief">إنشاء نقش بارز من الصورة</button><button id="imgtex">تطبيق الصورة كخامة</button><button id="imgcol">استخدام متوسط اللون</button>
 </details>
 
-<details open><summary>٣. الأبعاد والخامات</summary>
+<details open><summary>3. الأبعاد والخامات</summary>
 <div class="row"><label>العرض م<input type="number" id="W" step=".1" min=".1"></label><label>الارتفاع م<input type="number" id="H" step=".1" min=".1"></label><label>العمق م<input type="number" id="D" step=".1" min=".1"></label></div>
 <label>اللون <input type="color" id="col" value="#d4af37"></label>
 <label>الخشونة <input type="range" id="rough" min="0" max="1" step=".02" value=".5"></label>
@@ -112,7 +112,7 @@
 </div>
 </details>
 
-<details open><summary>٣ج. البيئة والحياة</summary>
+<details open><summary>3ج. البيئة والحياة</summary>
 <label>الإضاءة<select id="envLight"><option value="day">نهار</option><option value="dusk">غروب</option><option value="night">ليل</option></select></label>
 <label>الأرضية<select id="envGround"><option value="sand">رمل (كثبان)</option><option value="grass">عشب</option><option value="asphalt">أسفلت</option><option value="stone">حجر</option><option value="none">بدون</option></select></label>
 <label>الضباب <input type="range" id="envFog" min="0" max="1" step=".02" value=".12"></label>
@@ -120,7 +120,7 @@
 <label><input type="checkbox" id="liveTgl" checked> حركة وحياة (ناس وغبار)</label>
 </details>
 
-<details><summary>٣د. شخصيات وعناصر جاهزة</summary>
+<details><summary>3د. شخصيات وعناصر جاهزة</summary>
 <div class="char-grid">
 <button class="char-btn" data-c="soldier">🧍 شخصية</button><button class="char-btn" data-c="zombie">🧟 زومبي</button><button class="char-btn" data-c="ghost">👻 شبح</button><button class="char-btn" data-c="monster">👹 وحش</button><button class="char-btn" data-c="dragon">🐉 تنين</button>
 </div>
@@ -130,7 +130,7 @@
 <p class="note">الشخصيات بأنيميشن حقيقي (وقوف/مشي). تقدر تخليها تمشي من قسم «العنصر المحدد».</p>
 </details>
 
-<details open><summary>٣هـ. العنصر المحدد</summary>
+<details open><summary>3هـ. العنصر المحدد</summary>
 <div id="selBox2" class="note">دوس على أي عنصر في الشاشة أو من شجرة المكونات.</div>
 <div class="row"><button data-nudge="left" type="button">←</button><button data-nudge="fwd" type="button">↑</button><button data-nudge="back" type="button">↓</button><button data-nudge="right" type="button">→</button></div>
 <label>الدوران <input type="range" id="selRot2" min="0" max="360" step="5" value="0"></label>
@@ -140,9 +140,9 @@
 <div class="row"><button id="selDel2" type="button">حذف</button><button id="selDup2" type="button">نسخة</button></div>
 </details>
 
-<details><summary>٣و. المكونات والتجميع</summary><ul id="tree"></ul><div class="row"><button id="tvis">إخفاء/إظهار</button><button id="tgrp">تجميع</button><button id="tung">فك</button></div><div class="row"><button id="tren">إعادة تسمية</button><button id="tdel">حذف</button></div><p class="note">حدّد عناصر بالنقر. اللون والخامات بتتطبق على المحدد.</p></details>
+<details><summary>3و. المكونات والتجميع</summary><ul id="tree"></ul><div class="row"><button id="tvis">إخفاء/إظهار</button><button id="tgrp">تجميع</button><button id="tung">فك</button></div><div class="row"><button id="tren">إعادة تسمية</button><button id="tdel">حذف</button></div><p class="note">حدّد عناصر بالنقر. اللون والخامات بتتطبق على المحدد.</p></details>
 
-<details open><summary>٤. جرّب وصدّر</summary>
+<details open><summary>4. جرّب وصدّر</summary>
 <div class="row"><button id="eglb">GLB</button><button id="egltf">GLTF</button><button id="eobj">OBJ</button></div>
 <input type="file" id="imp" accept=".glb,.gltf,.obj">
 <button id="playScene" class="gold" type="button">▶ العب المشهد</button>
@@ -151,7 +151,7 @@
 <p class="note">اللعب بيستخدم نفس محرك مصنع الألعاب: عصا لمس على الموبايل، ماوس على الكمبيوتر.</p>
 </details>
 
-<details open><summary>٥. المشاريع ومكتبة الألعاب</summary>
+<details open><summary>5. المشاريع ومكتبة الألعاب</summary>
 <input id="pname" placeholder="اسم المشروع"><button id="psave" class="gold">حفظ المشروع</button>
 <select id="plist" size="4"></select><div class="row"><button id="popen">فتح</button><button id="pdel">حذف</button></div>
 <p class="note">المشاريع محفوظة في ذاكرة المتصفح على هذا الجهاز.</p>
@@ -169,7 +169,7 @@
   <aside id="gpanel" aria-label="لوحة مصنع الألعاب">
     <div class="panel-head"><div><strong>✏️ عدّل لعبتك</strong><small>ابنِ لعبتك خطوة بخطوة</small></div><button id="gClose" type="button" aria-label="إغلاق">✕</button></div>
 
-    <details open><summary>١. ابدأ من قالب جاهز</summary>
+    <details open><summary>1. ابدأ من قالب جاهز</summary>
       <div class="tpl-grid">
         <button class="tpl" data-tpl="action"><b>أكشن</b><small>أعداء ومهمة قتال</small></button>
         <button class="tpl" data-tpl="horror"><b>رعب</b><small>ضباب وأشباح</small></button>
@@ -180,14 +180,14 @@
       <p class="note">القالب يجهّز المشهد والأعداء والقواعد. بعدها عدّل براحتك.</p>
     </details>
 
-    <details open><summary>٢. البيئة</summary>
+    <details open><summary>2. البيئة</summary>
       <label>الأرضية<select id="gGround"><option value="street">شارع</option><option value="sand">رمل</option><option value="asphalt">أسفلت</option><option value="grass">عشب</option><option value="stone">حجر</option></select></label>
       <label>الإضاءة<select id="gLight"><option value="day">نهار</option><option value="dusk">غروب</option><option value="night">ليل</option></select></label>
       <label>الضباب <input type="range" id="gFog" min="0" max="1" step=".05" value=".15"></label>
       <label>مساحة الملعب <input type="range" id="gSize" min="30" max="140" step="5" value="70"></label>
     </details>
 
-    <details><summary>٣. المجسمات في المشهد</summary>
+    <details><summary>3. المجسمات في المشهد</summary>
       <div class="prop-grid">
         <button data-prop="box">صندوق</button>
         <button data-prop="crate">صندوق خشب</button>
@@ -205,7 +205,7 @@
       <p class="note">المجسمات بتتحط في نص الملعب. اختارها من الشاشة واسحبها، أو استخدم أزرار التحكم تحت.</p>
     </details>
 
-    <details><summary>٤. الأعداء</summary>
+    <details><summary>4. الأعداء</summary>
       <div class="prop-grid">
         <button data-enemy="soldier">جندي</button>
         <button data-enemy="zombie">زومبي</button>
@@ -216,7 +216,7 @@
       <div id="enemyList" class="note"></div>
     </details>
 
-    <details open><summary>٥. القواعد</summary>
+    <details open><summary>5. القواعد</summary>
       <label>الهدف<select id="gObjective"><option value="kill_all">اقضي على كل الأعداء</option><option value="survive">اصمد مدة معينة</option><option value="collect">اجمع الصناديق</option><option value="reach">اوصل لنقطة الخروج</option></select></label>
       <label>الوقت (ثانية)<input type="number" id="gTime" min="15" max="900" step="5" value="120"></label>
       <label>صحة اللاعب<input type="number" id="gHealth" min="20" max="500" step="10" value="100"></label>
@@ -224,7 +224,7 @@
       <label>سرعة اللاعب <input type="range" id="gSpeed" min="3" max="9" step=".5" value="5.5"></label>
     </details>
 
-    <details><summary>٦. العنصر المحدد</summary>
+    <details><summary>6. العنصر المحدد</summary>
       <div id="selBox" class="note">مفيش حاجة محددة. دوس على أي مجسم في الشاشة.</div>
       <div id="selCtl" hidden>
         <div class="row"><button data-nudge="left" type="button">←</button><button data-nudge="fwd" type="button">↑</button><button data-nudge="back" type="button">↓</button><button data-nudge="right" type="button">→</button></div>
@@ -235,7 +235,7 @@
       </div>
     </details>
 
-    <details open><summary>٧. جرّب واحفظ وصدّر</summary>
+    <details open><summary>7. جرّب واحفظ وصدّر</summary>
       <button id="gPlay" class="gold" type="button">▶ جرّب اللعبة</button>
       <button id="gStop" type="button" hidden>■ خروج من التجربة</button>
       <input id="gName" placeholder="اسم اللعبة">
@@ -250,5 +250,5 @@
   </aside>
 </main>
 
-<script type="module" src="v382/js/boot.js"></script>
+<script type="module" src="v383/js/boot.js"></script>
 </body></html>
