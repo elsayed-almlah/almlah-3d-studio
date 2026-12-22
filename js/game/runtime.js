@@ -1143,11 +1143,11 @@ export class GameRuntime {
       if (armB) {
         const sc = scale || 1;
         const gun = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: '#5a6068', roughness: .5, metalness: .45 });
-        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.09, .55, .12), mat);
-        barrel.position.y = -.275;
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(.075, .16, .10), mat);
-        grip.position.set(0, -.07, .07);
+        const mat = new THREE.MeshStandardMaterial({ color: '#3c4147', roughness: .55, metalness: .4, emissive: '#14181c', emissiveIntensity: .8 });
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(.10, .13, .55), mat);
+        barrel.position.z = .16;
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(.08, .16, .10), mat);
+        grip.position.set(0, -.10, .02);
         gun.add(barrel, grip);
         gun.traverse(o => { if (o.isMesh) o.layers.enable(1); });
         root.add(gun);
@@ -1155,7 +1155,7 @@ export class GameRuntime {
         root.userData.gunBone = armB;
         root.userData.upBone = upB;
         root.userData.bodyRef = body0;
-        root.userData.gunLen = .26 * sc;
+        root.userData.gunLen = .02 * sc;
       }
       root.userData.body = body0;
       root.userData.clips = this.humanModel.animations || [];
@@ -2331,7 +2331,7 @@ export class GameRuntime {
         // السلاح بيتوجه مع اتجاه الجسم (مش مع عظمة الساعد) — الماسورة لقدام
         const qBody = new THREE.Quaternion();
         if (ud.bodyRef) ud.bodyRef.getWorldQuaternion(qBody); else qBody.identity();
-        const qTilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+        const qTilt = new THREE.Quaternion();
         ud.gun.quaternion.copy(this._tmpQ2.clone().invert().multiply(qBody).multiply(qTilt));
       }
     } catch (err) {}
