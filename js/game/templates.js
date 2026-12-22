@@ -176,11 +176,8 @@ export const TEMPLATES = {
       { type: 'sandbags', pos: [11, 9], rot: 20, scale: 1 },
       { type: 'sandbags', pos: [-8, -14], rot: 0, scale: 1 },
       { type: 'sandbags', pos: [8, -14], rot: 0, scale: 1 },
-      // أفق مقفول: سور بعيد بيقفل الخط المسطّح
-      { type: 'wall', pos: [0, -52], rot: 0, s: [26, 1.4, 1] },
-      { type: 'wall', pos: [0, 52], rot: 0, s: [26, 1.4, 1] },
-      { type: 'wall', pos: [-52, 0], rot: 90, s: [26, 1.4, 1] },
-      { type: 'wall', pos: [52, 0], rot: 90, s: [26, 1.4, 1] }
+      // أفق مدينة: كتل مبانٍ بعيدة في الضباب
+      { type: 'skyline', pos: [0, 0], rot: 0, scale: 1 }
     ],
     enemies: [
       { type: 'soldier', pos: [-11, -13] }, { type: 'soldier', pos: [-4, -10] },

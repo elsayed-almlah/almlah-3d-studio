@@ -469,6 +469,27 @@ export function buildProp(type) {
       for (let i = -1; i <= 1; i++) g.add(mesh(B(.36, .17, .04), mat('#1b1a18', { roughness: .96 }), 0, .085, i * .8));
       break;
     }
+    case 'skyline': {
+      // أفق مدينة: كتل مبانٍ بسيطة على الحواف — تقفل الخط المسطّح من غير تفاصيل
+      const b1 = mat('#3b4048', { roughness: 1 });
+      const b2 = mat('#31363d', { roughness: 1 });
+      const win = new THREE.MeshBasicMaterial({ color: '#c9a35a', transparent: true, opacity: .16, fog: true });
+      const rr = (a, b) => a + Math.random() * (b - a);
+      for (let side = 0; side < 4; side++) {
+        const a = side * Math.PI / 2;
+        const dirx = Math.sin(a), dirz = Math.cos(a);
+        for (let i = 0; i < 6; i++) {
+          const off = -34 + i * 13 + rr(-2, 2);
+          const dist = 39 + rr(0, 7);
+          const w = 8 + rr(0, 7), d = 8 + rr(0, 7), h = 7 + rr(0, 16);
+          const px = dirx * dist + Math.cos(a) * off;
+          const pz = dirz * dist - Math.sin(a) * off;
+          g.add(mesh(B(w, h, d), i % 2 ? b1 : b2, px, h / 2, pz));
+          if (h > 13) g.add(mesh(B(w * .88, h * .45, .12), win, px, h * .62, pz + dirz * (d / 2 + .08)));
+        }
+      }
+      break;
+    }
     case 'wall': {
       const cw = matTex('concrete', concreteTex, { roughness: .95 });
       g.add(mesh(B(4, 2.6, .35), cw, 0, 1.3, 0));
