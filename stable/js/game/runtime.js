@@ -154,13 +154,18 @@ function groundTexture(kind) {
     g.fillStyle = Math.random() > .45 ? tint : '#ffffff';
     g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 18 + Math.random() * 52, 0, 7); g.fill();
   }
-  g.globalAlpha = .22; g.strokeStyle = '#000'; g.lineWidth = 1.9;
-  for (let i = 0; i < 38; i++) {
-    g.beginPath();
+  // شقوق خفيفة ومتقطعة — تباين واطي عشان متقراش كخربشة مرسومة فوق البلاط
+  g.globalAlpha = .085; g.strokeStyle = '#000'; g.lineWidth = 1.15;
+  for (let i = 0; i < 14; i++) {
     let x = Math.random() * 256, y = Math.random() * 256;
-    g.moveTo(x, y);
-    for (let k = 0; k < 4; k++) { x += (Math.random() - .5) * 40; y += (Math.random() - .5) * 40; g.lineTo(x, y); }
-    g.stroke();
+    const segs = 2 + (Math.random() > .6 ? 1 : 0);
+    for (let k = 0; k < segs; k++) {
+      g.beginPath();
+      g.moveTo(x, y);
+      x += (Math.random() - .5) * 30; y += (Math.random() - .5) * 30;
+      g.lineTo(x, y);
+      g.stroke();
+    }
   }
   g.globalAlpha = 1;
   const t = new THREE.CanvasTexture(c);
@@ -469,7 +474,8 @@ export class GameRuntime {
     {
       const dTex = detailTex();
       dTex.repeat.set(3.6, 3.6);
-      const dMat = new THREE.MeshBasicMaterial({ map: dTex, transparent: true, opacity: .62, depthWrite: false });
+      const night = env.light === 'night' || env.light === 'alley' || env.light === 'dusk';
+      const dMat = new THREE.MeshBasicMaterial({ map: dTex, transparent: true, opacity: night ? .34 : .55, depthWrite: false });
       const dl = new THREE.Mesh(new THREE.PlaneGeometry(size * 4, size * 4).rotateX(-Math.PI / 2), dMat);
       dl.position.y = .012;
       dl.renderOrder = 1;

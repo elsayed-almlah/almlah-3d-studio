@@ -341,9 +341,9 @@ export function streetTex() {
     yy += h;
   }
   // شروخ
-  x.strokeStyle = 'rgba(10,10,12,.6)';
-  for (let i = 0; i < 10; i++) {
-    x.lineWidth = 1 + Math.random() * 2;
+  x.strokeStyle = 'rgba(10,10,12,.34)';
+  for (let i = 0; i < 5; i++) {
+    x.lineWidth = 1 + Math.random() * 1.4;
     x.beginPath();
     let cx2 = Math.random() * 512, cy2 = Math.random() * 512;
     x.moveTo(cx2, cy2);
@@ -614,7 +614,7 @@ export function buildProp(type) {
       break;
     }
     case 'car': {
-      const body = mat('#27405e', { roughness: .35, metalness: .55 });
+      const body = mat('#3d6088', { roughness: .28, metalness: .62 });
       g.add(mesh(B(1.9, .7, 4.2), body, 0, .62, 0));
       g.add(mesh(B(1.7, .62, 2.1), mat('#1b2c42', { roughness: .2, metalness: .6 }), 0, 1.2, -.15));
       const tyre = mat('#141414', { roughness: .95 });
