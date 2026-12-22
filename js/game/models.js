@@ -514,7 +514,7 @@ export function buildProp(type) {
       if (!cacheFacade) {
         cacheFacade = facadeTex(); cacheFacade.repeat.set(2.4, 1);
         // أربع درجات لون مختلفة عشان الشارع مايبقاش نفس الحيطة مكررة
-        cacheFacadeMats = ['#ffffff', '#d9cdb8', '#b98a68', '#c6cbd0'].map(c =>
+        cacheFacadeMats = ['#ffffff', '#d9cdb8', '#b98a68', '#cfc8bb'].map(c =>
           new THREE.MeshStandardMaterial({ map: cacheFacade, color: c, roughness: .95 }));
         cacheFacadeMat = cacheFacadeMats[0];
         cacheTopMat = mat('#3f3d3a', { roughness: .95 });
@@ -551,7 +551,7 @@ export function buildProp(type) {
             g.add(mesh(B(.44, .38, .52), steel, fx + sx * .22, 4.5, -1.8));
             g.add(mesh(B(.5, .05, .1), dark, fx + sx * .22, 4.28, -1.8));
           } else {                  // ماسورة نازلة
-            const pipe = mesh(C(.055, .055, 5.4, 8), dark, fx + sx * .06, 2.7, 4.5);
+            const pipe = mesh(C(.042, .042, 5.4, 8), mat('#3a3e42', { metalness: .35, roughness: .7 }), fx + sx * .05, 2.7, 4.2);
             g.add(pipe);
           }
         }
