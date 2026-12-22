@@ -2019,7 +2019,15 @@ export class GameRuntime {
     if (this.playerBody && !this._smoothDone) {
       // ظل ناعم مرة واحدة — الـflat shading كان بيعمل بقع مستطيلة على البنطلون
       this._smoothDone = true;
-      this.playerBody.traverse(o => { if (o.isMesh && o.material) { o.material.flatShading = false; o.material.needsUpdate = true; } });
+      this.playerBody.traverse(o => {
+        if (o.isMesh && o.material) {
+          o.material.flatShading = false;
+          // لمعة بلاستيك على الوشوش كانت بتعمل بقع فاتحة على البنطلون
+          if ('roughness' in o.material) o.material.roughness = .95;
+          if ('metalness' in o.material) o.material.metalness = .02;
+          o.material.needsUpdate = true;
+        }
+      });
       // البنطلون لون واحد: الموديل جاي مقسوم ميشين بلونين، فبيبان بقع مستطيلة
       this.playerBody.traverse(o => {
         if (o.isMesh && o.material && /legs/i.test(o.name)) {
