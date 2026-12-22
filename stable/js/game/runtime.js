@@ -1112,13 +1112,13 @@ export class GameRuntime {
         // العدو لابس هدوم غامقة (مش جسم عريان): نضرب لون الجلد في غامق ونميله لزيتي/كحلي
         if (o.material.color) {
           o.material.color = o.material.color.clone().multiplyScalar(.62)
-            .lerp(tintE2 || new THREE.Color('#4a4a40'), .6);
+            .lerp(tintE2 || new THREE.Color('#55554a'), .6);
         }
         o.material.roughness = .95;
         o.material.metalness = .04;
-        o.material.emissive = new THREE.Color('#3b3b33');
-        o.material.emissiveIntensity = .8;
-        o.material.userData.baseEmissive = .8;
+        o.material.emissive = new THREE.Color('#4b4b3e');
+        o.material.emissiveIntensity = 1.2;
+        o.material.userData.baseEmissive = 1.2;
       });
       // خوذة غامقة وشريط أحمر على الراس عشان يبان «عدو» من بعيد
       let headB = null;
