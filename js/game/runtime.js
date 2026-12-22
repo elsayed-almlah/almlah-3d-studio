@@ -544,6 +544,17 @@ export class GameRuntime {
       } catch (e) { hfBody = null; }
     }
     this.hfBody = hfBody;
+    // مصدر كليبات بديل: ?pclips=xbot — حركات إنسانية (idle/walk/run) بدل كليبات الجندي
+    let clipSrc = null;
+    const pcMatch = (location.search.match(/[?&]pclips=([\w-]+)/) || [])[1];
+    if (pcMatch) {
+      try {
+        clipSrc = await new Promise((res, rej) => {
+          new GLTFLoader().load(new URL(`people/${pcMatch}.glb`, SOLDIER_URL).href, g => res(g), undefined, rej);
+        });
+      } catch (e) { clipSrc = null; }
+    }
+    this.clipSrc = clipSrc;
     // مجسم الشبح: شخص مخطوف/بالطو مش جندي مدرّع
     try { this.ghostModel = await loadGhostModel(); } catch (e) { this.ghostModel = null; }
     // شخصية مدنية للقوالب اللي مش عسكرية (الرعب)
@@ -686,11 +697,24 @@ export class GameRuntime {
       body.position.y -= gb.min.y;
       player.add(body);
       this.playerBody = body;
-      const hclips = bindClipsTo(body, soldier.animations || [], true, soldier.scene);
+      const src = clipSrc || soldier;
+      const hclips = bindClipsTo(body, src.animations || [], true, src.scene);
       this.playerMixer = new THREE.AnimationMixer(body);
       this.playerActs = {};
-      for (const c of hclips) this.playerActs[c.name] = this.playerMixer.clipAction(c);
+      for (const c of hclips) {
+        // أسماء كليبات xbot حروف صغيرة — نوحّدها على Idle / Walk / Run
+        const nm = /idle/i.test(c.name) ? 'Idle' : /run/i.test(c.name) ? 'Run' : /walk/i.test(c.name) ? 'Walk' : c.name;
+        this.playerActs[nm] = this.playerMixer.clipAction(c);
+      }
       this.playPlayer('Idle');
+      // بعد أول وضع للأنيميشن: ننزّل الجسم لحد ما أقصى عظمة تلمس الأرض
+      try {
+        this.playerMixer.update(.08);
+        body.updateWorldMatrix(true, true);
+        const vv = new THREE.Vector3(); let low = 1e9;
+        body.traverse(o => { if (o.isBone) { o.getWorldPosition(vv); low = Math.min(low, vv.y); } });
+        if (low > -1 && low < 3) body.position.y -= low;
+      } catch (e) {}
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
       const hand = body.getObjectByName('mixamorig:RightHand') || body.getObjectByName('mixamorigRightHand') || body.getObjectByName('RightHand');
       if (hand) {
