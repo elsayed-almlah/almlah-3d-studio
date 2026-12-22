@@ -3229,6 +3229,13 @@ export class GameRuntime {
       }
 
       if (this._dbgE === e) this._dbgMove = { mx: +mx.toFixed(2), mz: +mz.toFixed(2), pg: +pg.toFixed(2), gy: +(e.gy || 0).toFixed(2), d: +d.toFixed(2), blocked };
+      // بعيد عن اللاعب؟ امشي عليه مباشرة. كان بيحصل إن عدو يفضل واقف على ٤٠ متر
+      // (المسار بيزحلقه بره أو العوائق بتمنعه) فالموجة عمرها ما تخلص.
+      if (d > 26 && !e.dead) {
+        const tdx = p.x - e.root.position.x, tdz = p.z - e.root.position.z;
+        const tdd = Math.hypot(tdx, tdz) || 1;
+        mx = tdx / tdd; mz = tdz / tdd;
+      }
       const ml = Math.hypot(mx, mz);
       e.moving = ml > .08;
       if (e.moving) {
