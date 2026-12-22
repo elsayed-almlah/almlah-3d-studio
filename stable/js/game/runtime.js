@@ -2025,6 +2025,7 @@ export class GameRuntime {
       // ظل ناعم مرة واحدة — الـflat shading كان بيعمل بقع مستطيلة على البنطلون
       this._smoothDone = true;
       this.playerBody.traverse(o => {
+        if (o.isMesh && /^backpack/i.test(o.name || '')) { o.visible = false; return; }
         if (o.isMesh && o.material) {
           o.material.flatShading = false;
           // لمعة بلاستيك على الوشوش كانت بتعمل بقع فاتحة على البنطلون
