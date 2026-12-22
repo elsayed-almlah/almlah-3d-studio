@@ -1366,6 +1366,23 @@ export class GameRuntime {
     root.position.set(pos[0], 0, pos[1]);
     root.userData.enemyType = def.type;
     this.scene.add(root);
+    // قياس حقيقي للمجسم: عرضه (عشان الأعداء ما يدخلوش جوه اللاعب) وطوله
+    try {
+      const bb = new THREE.Box3().setFromObject(root);
+      const sz = bb.getSize(new THREE.Vector3());
+      root.userData.meas = { h: +sz.y.toFixed(2), w: +Math.max(sz.x, sz.z).toFixed(2) };
+      root.userData.foot = Math.max(.3, Math.max(sz.x, sz.z) / 2);
+      // سقف للطول: مفيش مخلوق يعدّي 2.6م — الوحش يبقى مرعب مش عمالق
+      if (t.model === 'monster' || t.model === 'dragon') {
+        const body = root.userData.creatureBody;
+        if (body && sz.y > 2.6) {
+          const k = 2.6 / sz.y;
+          body.scale.multiplyScalar(k);
+          root.userData.meas.h = +(sz.y * k).toFixed(2);
+          root.userData.foot = Math.max(.3, (Math.max(sz.x, sz.z) / 2) * k);
+        }
+      }
+    } catch (e) {}
     const R = (this.cfg && this.cfg.rules) || {};
     const hpMulAll = R.enemyHpMul || 1, dmgMulAll = R.enemyDmgMul || 1, spdMulAll = R.enemySpeedMul || 1;
     const enemy = {
@@ -2330,16 +2347,30 @@ export class GameRuntime {
   }
 
   // هل فيه حاجز بين نقطتين؟ (خط نظر العدو)
-  losBlocked(ax, az, bx, bz, fat) {
+  // ارتفاع أعلى نقطة في الحاجز (المنصة بترجع سطحها، مش السور)
+  propTopOf(o) {
+    if (o.userData._top != null) return o.userData._top;
+    let top;
+    if (o.userData.walk && o.userData.walk.top) top = o.userData.walk.top;
+    else { const b = new THREE.Box3().setFromObject(o); top = Math.max(.2, b.max.y - o.position.y); }
+    o.userData._top = top;
+    return top;
+  }
+
+  losBlocked(ax, az, bx, bz, fat, ay, by) {
     const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
     if (len2 < .01) return false;
+    const h0 = ay == null ? 0 : ay, h1 = by == null ? 0 : by;
     for (const o of this.props || []) {
       if (!o.userData.blocks) continue;
       const r = this.propRadius(o) * (fat == null ? .85 : fat);
       const t = ((o.position.x - ax) * dx + (o.position.z - az) * dz) / len2;
       if (t < .08 || t > .96) continue;
       const px = ax + dx * t, pz = az + dz * t;
-      if (Math.hypot(o.position.x - px, o.position.z - pz) < r) return true;
+      if (Math.hypot(o.position.x - px, o.position.z - pz) >= r) continue;
+      // الحاجز بيمنع بس لو خط النظر بيعدّي من تحته
+      const lineY = h0 + (h1 - h0) * t;
+      if (lineY < this.propTopOf(o) - .04) return true;
     }
     return false;
   }
@@ -2568,7 +2599,7 @@ export class GameRuntime {
         continue;
       }
 
-      const blocked = this.losBlocked(ex, ez, p.x, p.z);
+      const blocked = this.losBlocked(ex, ez, p.x, p.z, null, (e.root.position.y || 0) + 1.2, p.y + 1.2);
       const keep = e.keep || e.range * .9;
       let mx = 0, mz = 0;
       let navTarget = null;
@@ -2675,7 +2706,7 @@ export class GameRuntime {
       {
         const dxp = e.root.position.x - p.x, dzp = e.root.position.z - p.z;
         const ddp = Math.hypot(dxp, dzp);
-        const minP = (e.radius || .4) + .75;
+        const minP = Math.max(e.radius || .4, e.root.userData.foot || 0) + .75;
         if (ddp > 1e-4 && ddp < minP) {
           e.root.position.x = p.x + (dxp / ddp) * minP;
           e.root.position.z = p.z + (dzp / ddp) * minP;
@@ -2767,7 +2798,7 @@ export class GameRuntime {
             this.fireProj(e);
             e.cool = e.projRate;
           } else {
-            if (d <= e.range + .45 && !this.losBlocked(e.root.position.x, e.root.position.z, p.x, p.z)) {
+            if (d <= e.range + .45 && !this.losBlocked(e.root.position.x, e.root.position.z, p.x, p.z, null, e.root.position.y + 1.2, p.y + 1.2)) {
               // الشبح: الضربة تقيلة وهو لاصق، وبتخف كل ما يبعد
               if (e.type === 'ghost') {
                 const hit = d < 1.0 ? e.dmg : (d < 2.2 ? e.dmg * .3 : 0);
@@ -2825,7 +2856,8 @@ export class GameRuntime {
     m.position.copy(from);
     this.scene.add(m);
     if (kind === 'fire') m.add(new THREE.PointLight('#ff7a1a', 3.2, 9));
-    const dir = new THREE.Vector3(p.x, 1.05, p.z).sub(from).normalize();
+    const chest = p.y + (this.crouch ? .55 : 1.05);
+    const dir = new THREE.Vector3(p.x, chest, p.z).sub(from).normalize();
     dir.x += rnd(-.045, .045); dir.z += rnd(-.045, .045); dir.normalize();
     if (kind === 'grenade') { dir.y = .62; dir.normalize(); }
     this.projs.push({ mesh: m, dir, speed: e.projSpeed, dmg: e.projDmg, life: 5, kind, grav: kind === 'grenade' ? 15 : 0 });
@@ -2850,7 +2882,7 @@ export class GameRuntime {
           }
         }
       }
-      if (!dead && Math.hypot(pos.x - p.x, pos.z - p.z) < 1.0 && pos.y > .1 && pos.y < (this.crouch ? 1.45 : 2.4)) {
+      if (!dead && Math.hypot(pos.x - p.x, pos.z - p.z) < 1.0 && pos.y > p.y + .1 && pos.y < p.y + (this.crouch ? 1.45 : 2.4)) {
         this.damagePlayer(pr.dmg);
         this.spark(pos.clone());
         dead = true;
