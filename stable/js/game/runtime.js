@@ -919,7 +919,7 @@ export class GameRuntime {
     scene.add(camera);
     this.camera = camera;
     // كشاف ملازم للكاميرا: اللاعب لازم يبان على أي أرضية (رملة فاتحة أو أسفلت غامق)
-    const camLight = new THREE.PointLight('#ffe6c4', 14, 11, 2);
+    const camLight = new THREE.PointLight('#ffe6c4', 22, 12, 2);
     camLight.position.set(.8, .4, 1.2);
     camera.add(camLight);
     this.camLight = camLight;
@@ -1100,11 +1100,11 @@ export class GameRuntime {
         o.frustumCulled = false;
         o.material = o.material.clone();
         // العدو يبان على الأرض الغامقة: لون أغمق من اللاعب + لمعة خفيفة
-        if (o.material.color) o.material.color.lerp(tintE2 || new THREE.Color('#4a3b30'), .35);
+        if (o.material.color) o.material.color.lerp(tintE2 || new THREE.Color('#7a6146'), .45);
         o.material.roughness = .9;
         o.material.metalness = .05;
-        o.material.emissive = new THREE.Color('#3a2418');
-        o.material.emissiveIntensity = .35;
+        o.material.emissive = new THREE.Color('#7d5636');
+        o.material.emissiveIntensity = 1.15;
       });
       root.userData.body = body0;
       root.userData.clips = this.humanModel.animations || [];
