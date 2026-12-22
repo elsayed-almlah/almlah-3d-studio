@@ -635,6 +635,14 @@ export class GameRuntime {
       body.scale.setScalar(.92);
       player.add(body);
       this.playerBody = body;
+      // توحيد طول اللاعب على 1.75 م مقاس من الهيكل (بدل رقم ثابت بيطلع أقصر من الأعداء)
+      try {
+        body.updateWorldMatrix(true, true);
+        const v = new THREE.Vector3(); let py0 = 1e9, py1 = -1e9;
+        body.traverse(o => { if (o.isBone) { v.setFromMatrixPosition(o.matrixWorld); py0 = Math.min(py0, v.y); py1 = Math.max(py1, v.y); } });
+        const ph = py1 - py0;
+        if (ph > .3) body.scale.multiplyScalar(1.75 / ph);
+      } catch (e) {}
       this.playerMixer = new THREE.AnimationMixer(body);
       this.playerActs = {};
       for (const clip of soldier.animations) {
@@ -934,8 +942,9 @@ export class GameRuntime {
       });
       const box = new THREE.Box3().setFromObject(body);
       const sz = box.getSize(new THREE.Vector3());
-      const target = (t.model === 'dragon' ? 2.9 : 2.3) * scale;
-      const k = target / Math.max(sz.x, sz.y, sz.z);
+      // المقاس بالطول (مش أكبر ضلع — التنين جسمه طويل فكان بيطلع قصير)
+      const targetH = (t.model === 'dragon' ? 4.5 : 2.1) * scale;
+      const k = targetH / Math.max(.05, sz.y);
       body.scale.setScalar(k);
       const box2 = new THREE.Box3().setFromObject(body);
       body.position.y = -box2.min.y;
