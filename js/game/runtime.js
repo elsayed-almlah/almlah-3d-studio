@@ -645,18 +645,22 @@ export class GameRuntime {
       // جسم بشري مُرتّب + كليبات الجندي (Mixamo) بتربط على عضمه بالاسم
       const body = hfBody;
       body.traverse(o => { if (o.isMesh) { o.castShadow = !coarse; o.receiveShadow = false; o.frustumCulled = false; } });
-      // القياس من العضم نفسه (Box3 على SkinnedMesh بيرجّع رقم غلط)
-      const v = new THREE.Vector3();
-      const spanY = () => {
+      // القياس من هندسة الميشات نفسها في وضع الربط (مش Box3 على SkinnedMesh ومش العضم)
+      const geoBox = () => {
         body.updateWorldMatrix(true, true);
-        let a = 1e9, b = -1e9;
-        body.traverse(o => { if (o.isBone) { v.setFromMatrixPosition(o.matrixWorld); a = Math.min(a, v.y); b = Math.max(b, v.y); } });
-        return { lo: a, hi: b, h: b - a };
+        const box = new THREE.Box3();
+        body.traverse(o => {
+          if (!o.isMesh || !o.geometry) return;
+          if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+          box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+        });
+        return box;
       };
-      let sp = spanY();
-      if (sp.h > .3) body.scale.multiplyScalar(1.92 / sp.h);
-      sp = spanY();
-      body.position.y -= sp.lo;
+      let gb = geoBox();
+      let gh = gb.max.y - gb.min.y;
+      // المجسمات الجاهزة بالمقاس الحقيقي (~١٫٨ م) — بنظبّط بس لو بعيدة عن كده
+      if (gh > .2 && (gh < 1.4 || gh > 2.4)) { body.scale.multiplyScalar(1.8 / gh); gb = geoBox(); gh = gb.max.y - gb.min.y; }
+      body.position.y -= gb.min.y;
       player.add(body);
       this.playerBody = body;
       const hclips = bindClipsTo(body, soldier.animations || []);
