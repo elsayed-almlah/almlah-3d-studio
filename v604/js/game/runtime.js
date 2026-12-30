@@ -56,6 +56,31 @@ export const ENEMY_TYPES = {
 // بنعيد كتابة مسار كل تراك على UUID العظمة نفسها — ده بيلزم الربط ويخلي الأنيميشن يشتغل.
 // أسماء عضم Mixamo بتيجي بأشكال مختلفة (mixamorig:Hips / mixamorig_Hips / mixamorigHips)
 function normBone(n) { return String(n || '').replace(/^mixamorig[:_]?/i, '').toLowerCase(); }
+// جسم بشرى بسيط غامق — بديل لما موديل اللاعب ما يحمّلش (كان بيطلع كبسولة زرقا)
+function buildFallbackHuman() {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: '#4a4a4c', roughness: .95, metalness: .05 });
+  const cloth = new THREE.MeshStandardMaterial({ color: '#2b2f33', roughness: 1 });
+  const add = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
+  };
+  add(new THREE.SphereGeometry(.115, 16, 12), skin, 0, 1.62, 0);
+  add(new THREE.CylinderGeometry(.06, .07, .12, 10), skin, 0, 1.48, 0);
+  const torso = add(new THREE.CapsuleGeometry(.20, .42, 6, 12), cloth, 0, 1.12, 0);
+  torso.scale.set(1, 1, .78);
+  add(new THREE.CapsuleGeometry(.16, .14, 6, 12), cloth, 0, .82, 0);
+  for (const sd of [-1, 1]) {
+    const arm = add(new THREE.CapsuleGeometry(.055, .48, 6, 10), cloth, sd * .25, 1.10, 0);
+    arm.rotation.z = sd * .10;
+    add(new THREE.CapsuleGeometry(.05, .40, 6, 10), skin, sd * .30, .70, .02);
+    const leg = add(new THREE.CapsuleGeometry(.075, .62, 6, 10), cloth, sd * .11, .42, 0);
+    add(new THREE.CapsuleGeometry(.065, .55, 6, 10), skin, sd * .12, .14, 0);
+  }
+  g.userData.isFallback = true;
+  return g;
+}
+
 function geoBoxOf(obj) {
   obj.updateWorldMatrix(true, true);
   const bx = new THREE.Box3();
@@ -383,10 +408,10 @@ export function loadSoldier() {
   const attempt = (n) => new Promise((res, rej) => {
     new GLTFLoader().load(SOLDIER_URL, g => res(g), undefined, e => {
       if (n <= 0) { rej(e); return; }
-      setTimeout(() => attempt(n - 1).then(res, rej), 700);
+      setTimeout(() => attempt(n - 1).then(res, rej), 900 * (5 - n));
     });
   });
-  soldierCache = attempt(2);
+  soldierCache = attempt(4);
   soldierCache.catch(() => { soldierCache = null; });
   return soldierCache;
 }
@@ -1218,12 +1243,13 @@ export class GameRuntime {
       }
       this.gunMesh = gun;
     } else {
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(.35, .9, 6, 12),
-        new THREE.MeshStandardMaterial({ color: '#3d6ea8', roughness: .6 }));
-      body.position.y = .95; body.castShadow = true;
+      // الموديل الأصلي مش محمّل: بديل بشرى غامق — مش كبسولة زرقا
+      const body = buildFallbackHuman();
       player.add(body);
+      this.playerBody = body;
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
       gun.position.set(.3, 1.05, .3); player.add(gun); this.gunMesh = gun;
+      this.usedFallbackBody = true;
     }
 
     // نور من ورا اللاعب — يحدد الكتف والضهر عشان يبان مجسم مش بقعة سودة
