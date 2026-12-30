@@ -5,11 +5,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildProp, PROP_NAMES, skyTexture, streetTex } from './models.js';
 import { assets, games, newId } from './store.js';
 import { GameRuntime, WEAPONS, ENEMY_TYPES } from './runtime.js';
+import { StageRuntime } from './stages.js';
 import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
 import { sfxSettings, saveSfx } from './settings.js';
 import { exportGameHTML, exportGameOfflineHTML } from './export.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter } from '../chars.js';
+import { importFile } from './glbimport.js';
 
 // ترميز اللعبة جوه اللينك: gzip + base64url
 async function buildGameLink(cfg) {
@@ -421,6 +423,21 @@ export class GameEditor {
       await this.rebuild();
       this.select('prop', cfg.props.length - 1);
     });
+    const impEl = document.getElementById('gImport');
+    if (impEl) impEl.onchange = async () => {
+      const f = impEl.files && impEl.files[0];
+      const info = document.getElementById('gImportInfo');
+      if (!f) return;
+      if (info) info.textContent = 'بيقرأ الملف…';
+      try {
+        const m = await importFile(f);
+        this.cfg.importModel = true;
+        if (info) info.textContent = 'الموديل: ' + m.name + ' — عظام ' + m.meta.bones + ' · كليبات ' + m.meta.clipCount + ' (' + (m.meta.clips || []).join(' / ') + ') · مقاس ' + (m.meta.size || []).join('×') + 'م. الأعداء هيستخدموه بدل الموديلات الجاهزة.';
+        if (this.refreshEnemyList) this.refreshEnemyList();
+      } catch (e) {
+        if (info) info.textContent = 'الملف مش مقروء: ' + (e && e.message ? e.message : 'خطأ');
+      }
+    };
     document.querySelectorAll('[data-enemy]').forEach(b => b.onclick = async () => {
       const size = cfg.env.size || 70;
       cfg.enemies.push({ type: b.dataset.enemy, pos: [Math.round((Math.random() - .5) * size * .5), Math.round((Math.random() - .5) * size * .4) - 8] });
@@ -716,7 +733,7 @@ export class GameEditor {
     };
     const cfgRun = JSON.parse(JSON.stringify(this.cfg));
     cfgRun.name = glTitle;
-    const rt = new GameRuntime(stage, cfgRun, {
+    const rt = new StageRuntime(stage, cfgRun, {
       onRestart: () => { this.stop(); this.play(); },
       onExit: () => this.stop(),
       onStep: p => {

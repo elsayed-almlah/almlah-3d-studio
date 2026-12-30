@@ -332,12 +332,36 @@ export const TEMPLATES = {
   }
 };
 
+// مراحل تلقائية: ٣ مراحل بصعوبة متزايدة من نفس القالب.
+// المرحلة بتورّث كل حاجة من اللعبة الأساسية، وبتغيّر الأعداء والقواعد بس.
+export function autoStages(t, n = 3) {
+  const enemies = Array.isArray(t.enemies) ? t.enemies : [];
+  const rules = t.rules || {};
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const k = i / Math.max(1, n - 1);              // 0 → 1
+    const take = Math.max(2, Math.round(enemies.length * (0.45 + 0.55 * k)));
+    out.push({
+      name: 'المرحلة ' + (i + 1),
+      enemies: enemies.slice(0, take),
+      rules: {
+        waves: Math.max(1, Math.round((rules.waves || 3) * (0.6 + 0.4 * k))),
+        enemyHpMul: +(0.6 + 0.4 * k).toFixed(2),
+        enemyDmgMul: +(0.85 + 0.3 * k).toFixed(2),
+        time: Math.round((rules.time || 180) * (0.8 + 0.2 * k))
+      }
+    });
+  }
+  return out;
+}
+
 export function emptyGame() {
   const a = TEMPLATES.action;
   return JSON.parse(JSON.stringify({
     name: 'لعبة جديدة',
     env: a.env, props: a.props, enemies: a.enemies, nav: a.nav || null,
-    player: a.player, goal: a.goal || [30, -30], rules: a.rules
+    player: a.player, goal: a.goal || [30, -30], rules: a.rules,
+    stages: autoStages(a)
   }));
 }
 
@@ -346,6 +370,7 @@ export function cloneTemplate(key) {
   return JSON.parse(JSON.stringify({
     _tpl: TEMPLATES[key] ? key : 'action',
     name: t.name, env: t.env, props: t.props, enemies: t.enemies, nav: t.nav || null,
-    player: t.player, rules: t.rules, goal: t.goal || [30, -30]
+    player: t.player, rules: t.rules, goal: t.goal || [30, -30],
+    stages: autoStages(t)
   }));
 }
