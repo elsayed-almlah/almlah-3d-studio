@@ -1,7 +1,7 @@
 // تصدير لعبة HTML مستقلة — مستخدم من الورشة ومصنع الألعاب.
 const CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
 const CDN_MAP = {
-  'three': CDN + 'build/three.module.js',
+  'three': CDN + 'build/three.module.min.js',
   'three/addons/': CDN + 'examples/jsm/',
 };
 
