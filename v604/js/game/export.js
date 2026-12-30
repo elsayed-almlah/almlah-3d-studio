@@ -1,7 +1,7 @@
 // تصدير لعبة HTML مستقلة — مستخدم من الورشة ومصنع الألعاب.
 const CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
 const CDN_MAP = {
-  'three': CDN + 'build/three.module.js',
+  'three': CDN + 'build/three.module.min.js',
   'three/addons/': CDN + 'examples/jsm/',
 };
 
@@ -70,8 +70,9 @@ export async function exportGameOfflineHTML(cfg) {
 
   // المجسمات كـ data URL عشان تشتغل أوفلاين
   const assets = {};
-  try { assets.soldier = await b64Of(new URL('../../../assets/soldier.glb', import.meta.url).href); } catch (e) { }
   try { assets.creature = await b64Of(new URL('../../../assets/creature.glb', import.meta.url).href); } catch (e) { }
+  // الإنسان الواقعي (ريمي) مضمّن — أى لعبة لازم يبقى فيها بنى آدم حقيقي
+  try { assets.human = await b64Of(new URL('../../../assets/people/remy.glb', import.meta.url).href); } catch (e) { }
   // import.meta.url جوه blob مش بيسمح بمسارات نسبية — نبدّله بمسار الموديول الأصلي
   for (const id of Object.keys(MODS)) {
     const abs = id === 'three' ? CDN_MAP.three
@@ -83,7 +84,8 @@ export async function exportGameOfflineHTML(cfg) {
   for (const id of Object.keys(MODS)) {
     MODS[id] = MODS[id]
       .replace(/new URL\(['"][^'"]*assets\/soldier\.glb['"][^)]*\)\.href/g, '(window.__OFF&&window.__OFF.soldier)')
-      .replace(/new URL\(['"][^'"]*assets\/creature\.glb['"][^)]*\)\.href/g, '(window.__OFF&&window.__OFF.creature)');
+      .replace(/new URL\(['"][^'"]*assets\/creature\.glb['"][^)]*\)\.href/g, '(window.__OFF&&window.__OFF.creature)')
+      .replace(/new URL\(['"][^'"]*assets\/people\/remy\.glb['"][^)]*\)\.href/g, '(window.__OFF&&window.__OFF.human)');
   }
 
   let css = '';
