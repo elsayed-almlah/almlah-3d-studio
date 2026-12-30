@@ -10,12 +10,12 @@ import { makeCharacter, makeHF } from '../chars.js';
 import { sfxSettings, saveSfx } from './settings.js';
 import { loadImportedModel } from './glbimport.js';
 
-export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
-export const CREATURE_URL = new URL('../../assets/creature.glb', import.meta.url).href;
-export const GHOST_URL = new URL('../../assets/people/mage.glb', import.meta.url).href;
-export const CIVIL_URL = new URL('../../assets/people/rigged_martial.glb', import.meta.url).href;
-export const DRAGON_URL = new URL('../../assets/people/dragon_scary.glb', import.meta.url).href;
-export const MONSTER_URL = new URL('../../assets/people/monster_scary.glb', import.meta.url).href;
+export const SOLDIER_URL = new URL('../../../assets/soldier.glb', import.meta.url).href;
+export const CREATURE_URL = new URL('../../../assets/creature.glb', import.meta.url).href;
+export const GHOST_URL = new URL('../../../assets/people/mage.glb', import.meta.url).href;
+export const CIVIL_URL = new URL('../../../assets/people/rigged_martial.glb', import.meta.url).href;
+export const DRAGON_URL = new URL('../../../assets/people/dragon_scary.glb', import.meta.url).href;
+export const MONSTER_URL = new URL('../../../assets/people/monster_scary.glb', import.meta.url).href;
 
 // الأرقام لاتينية في كل حاجة (قاعدة المستخدم): العداد والنقط والموجة والذخيرة كلهم لاتيني،
 // فلو الأرقام في النصوص كانت عربية-هندية بيبقى فيه خليط. الدالة سايبينها بنفس الاسم.
@@ -180,21 +180,21 @@ export const isUrbanGround = g => URBAN_GROUNDS.includes(g || 'sand');
 export const isRockyGround = g => !isUrbanGround(g);
 
 const TEX_FILES = {
-  sandD: new URL('../../assets/tex/s_dense_sand_diff.jpg', import.meta.url).href,
-  sandN: new URL('../../assets/tex/s_dense_sand_nor.jpg', import.meta.url).href,
-  sandR: new URL('../../assets/tex/s_dense_sand_rough.jpg', import.meta.url).href,
-  wallD: new URL('../../assets/tex/s_beige_wall_001_diff.jpg', import.meta.url).href,
-  wallN: new URL('../../assets/tex/s_beige_wall_001_nor.jpg', import.meta.url).href,
-  wallR: new URL('../../assets/tex/s_beige_wall_001_rough.jpg', import.meta.url).href,
-  woodD: new URL('../../assets/tex/s_oak_wood_planks_diff.jpg', import.meta.url).href,
-  woodN: new URL('../../assets/tex/s_oak_wood_planks_nor.jpg', import.meta.url).href,
+  sandD: new URL('../../../assets/tex/s_dense_sand_diff.jpg', import.meta.url).href,
+  sandN: new URL('../../../assets/tex/s_dense_sand_nor.jpg', import.meta.url).href,
+  sandR: new URL('../../../assets/tex/s_dense_sand_rough.jpg', import.meta.url).href,
+  wallD: new URL('../../../assets/tex/s_beige_wall_001_diff.jpg', import.meta.url).href,
+  wallN: new URL('../../../assets/tex/s_beige_wall_001_nor.jpg', import.meta.url).href,
+  wallR: new URL('../../../assets/tex/s_beige_wall_001_rough.jpg', import.meta.url).href,
+  woodD: new URL('../../../assets/tex/s_oak_wood_planks_diff.jpg', import.meta.url).href,
+  woodN: new URL('../../../assets/tex/s_oak_wood_planks_nor.jpg', import.meta.url).href,
   // أسفلت وأرضية خرسانة (CC0 من Poly Haven) — الشارع كان لون رمادي مسطح
-  aspD: new URL('../../assets/tex/ph_asphalt_02_diff.jpg', import.meta.url).href,
-  aspN: new URL('../../assets/tex/ph_asphalt_02_nor_gl.jpg', import.meta.url).href,
-  aspR: new URL('../../assets/tex/ph_asphalt_02_rough.jpg', import.meta.url).href,
-  conD: new URL('../../assets/tex/ph_concrete_floor_02_diff.jpg', import.meta.url).href,
-  conN: new URL('../../assets/tex/ph_concrete_floor_02_nor_gl.jpg', import.meta.url).href,
-  conR: new URL('../../assets/tex/ph_concrete_floor_02_rough.jpg', import.meta.url).href
+  aspD: new URL('../../../assets/tex/ph_asphalt_02_diff.jpg', import.meta.url).href,
+  aspN: new URL('../../../assets/tex/ph_asphalt_02_nor_gl.jpg', import.meta.url).href,
+  aspR: new URL('../../../assets/tex/ph_asphalt_02_rough.jpg', import.meta.url).href,
+  conD: new URL('../../../assets/tex/ph_concrete_floor_02_diff.jpg', import.meta.url).href,
+  conN: new URL('../../../assets/tex/ph_concrete_floor_02_nor_gl.jpg', import.meta.url).href,
+  conR: new URL('../../../assets/tex/ph_concrete_floor_02_rough.jpg', import.meta.url).href
 };
 // واجهة مبنى بشبابيك مولّعة: بتخلي الكتلة تقرا مدينة بالغروب
 // (مبنى بلا شبابيك = كتلة سودة، مهما كان لونها)
