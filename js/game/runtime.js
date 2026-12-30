@@ -1,6 +1,7 @@
 // محرك اللعب: بيبني المشهد من إعدادات اللعبة ويشغّل اللعب الفعلي.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildProp, buildGhost, buildMonster, buildDragon, animateCreature, skyTexture, streetTex, mistTex, buildWeaponMesh, setOakMaps } from './models.js';
@@ -8,6 +9,7 @@ import { assets } from './store.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter, makeHF } from '../chars.js';
 import { sfxSettings, saveSfx } from './settings.js';
+import { loadImportedModel } from './glbimport.js';
 
 export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
 export const CREATURE_URL = new URL('../../assets/creature.glb', import.meta.url).href;
@@ -15,6 +17,36 @@ export const GHOST_URL = new URL('../../assets/people/mage.glb', import.meta.url
 export const CIVIL_URL = new URL('../../assets/people/rigged_martial.glb', import.meta.url).href;
 export const DRAGON_URL = new URL('../../assets/people/dragon_scary.glb', import.meta.url).href;
 export const MONSTER_URL = new URL('../../assets/people/monster_scary.glb', import.meta.url).href;
+// الإنسان الواقعي الافتراضي (ريمي): جسم حقيقي بكليباته (Idle/Walk/Run) — صفر إعادة استهداف
+export const HUMAN_URL = new URL('../../assets/people/remy.glb', import.meta.url).href;
+function gltfMeshopt() { const L = new GLTFLoader(); try { L.setMeshoptDecoder(MeshoptDecoder); } catch (e) { } return L; }
+// ريمى متصدَّر من FBX بالسنتيمتر: عظامه أكبر من الميش ~180 مرة، فالجلد بيتفجّر (شرايط/كتلة سودة).
+// بنقيس ارتفاع العظام وارتفاع الميش ونظبّط مقياس جذر الهيكل مرة واحدة عند التحميل.
+export function fixHumanRig(root) {
+  try {
+    root.updateWorldMatrix(true, true);
+    let firstBone = null;
+    root.traverse(o => { if (!firstBone && o.isBone) firstBone = o; });
+    if (!firstBone || !firstBone.parent) return;
+    const bx = new THREE.Box3();
+    root.traverse(o => {
+      if (o.isMesh && o.geometry) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+      }
+    });
+    const mh = bx.max.y - bx.min.y;
+    let lo = 1e9, hi = -1e9; const v = new THREE.Vector3();
+    root.traverse(o => { if (o.isBone) { o.getWorldPosition(v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } });
+    const bh = hi - lo;
+    if (!(mh > .2 && bh > .2)) return;
+    const k = mh / bh;
+    if (k > .5 && k < 2) return;           // متوافقين أصلاً
+    firstBone.parent.scale.multiplyScalar(k);
+    root.updateWorldMatrix(true, true);
+  } catch (e) { }
+}
+
 
 // الأرقام لاتينية في كل حاجة (قاعدة المستخدم): العداد والنقط والموجة والذخيرة كلهم لاتيني،
 // فلو الأرقام في النصوص كانت عربية-هندية بيبقى فيه خليط. الدالة سايبينها بنفس الاسم.
@@ -55,6 +87,41 @@ export const ENEMY_TYPES = {
 // بنعيد كتابة مسار كل تراك على UUID العظمة نفسها — ده بيلزم الربط ويخلي الأنيميشن يشتغل.
 // أسماء عضم Mixamo بتيجي بأشكال مختلفة (mixamorig:Hips / mixamorig_Hips / mixamorigHips)
 function normBone(n) { return String(n || '').replace(/^mixamorig[:_]?/i, '').toLowerCase(); }
+// جسم بشرى بسيط غامق — بديل لما موديل اللاعب ما يحمّلش (كان بيطلع كبسولة زرقا)
+function buildFallbackHuman() {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: '#4a4a4c', roughness: .95, metalness: .05 });
+  const cloth = new THREE.MeshStandardMaterial({ color: '#2b2f33', roughness: 1 });
+  const add = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
+  };
+  add(new THREE.SphereGeometry(.115, 16, 12), skin, 0, 1.62, 0);
+  add(new THREE.CylinderGeometry(.06, .07, .12, 10), skin, 0, 1.48, 0);
+  const torso = add(new THREE.CapsuleGeometry(.20, .42, 6, 12), cloth, 0, 1.12, 0);
+  torso.scale.set(1, 1, .78);
+  add(new THREE.CapsuleGeometry(.16, .14, 6, 12), cloth, 0, .82, 0);
+  for (const sd of [-1, 1]) {
+    const arm = add(new THREE.CapsuleGeometry(.055, .48, 6, 10), cloth, sd * .25, 1.10, 0);
+    arm.rotation.z = sd * .10;
+    add(new THREE.CapsuleGeometry(.05, .40, 6, 10), skin, sd * .30, .70, .02);
+    const leg = add(new THREE.CapsuleGeometry(.075, .62, 6, 10), cloth, sd * .11, .42, 0);
+    add(new THREE.CapsuleGeometry(.065, .55, 6, 10), skin, sd * .12, .14, 0);
+  }
+  g.userData.isFallback = true;
+  return g;
+}
+
+function geoBoxOf(obj) {
+  obj.updateWorldMatrix(true, true);
+  const bx = new THREE.Box3();
+  obj.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+  });
+  return bx;
+}
 
 function bindClipsTo(body, clips, rotOnly, srcBody) {
   const out = [];
@@ -372,10 +439,10 @@ export function loadSoldier() {
   const attempt = (n) => new Promise((res, rej) => {
     new GLTFLoader().load(SOLDIER_URL, g => res(g), undefined, e => {
       if (n <= 0) { rej(e); return; }
-      setTimeout(() => attempt(n - 1).then(res, rej), 700);
+      setTimeout(() => attempt(n - 1).then(res, rej), 900 * (5 - n));
     });
   });
-  soldierCache = attempt(2);
+  soldierCache = attempt(4);
   soldierCache.catch(() => { soldierCache = null; });
   return soldierCache;
 }
@@ -482,6 +549,10 @@ export class GameRuntime {
     this._bestKey = 'almlah_best_score_' + ((cfg && (cfg.id || cfg.name)) || 'game');
     try { this.best = +(localStorage.getItem(this._bestKey) || 0) || 0; } catch (e) { this.best = 0; }
     this.sfx = new Sfx();
+    // موديل المستورد: لو المستخدم رفع GLB في المصنع، بيحل مكان الموديلات الجاهزة
+    this.importModel = null;
+    loadImportedModel().then(m => { if (m) this.importModel = m; }).catch(() => { });
+    try { window.__almlahRT = this; } catch (e) { }
   }
 
   async load() {
@@ -870,7 +941,7 @@ export class GameRuntime {
     let humanModel = null;
     try {
       humanModel = await new Promise((res, rej) => {
-        new GLTFLoader().load(new URL('people/quat_m.glb', SOLDIER_URL).href, g => res(g), undefined, rej);
+        gltfMeshopt().load(HUMAN_URL, g => { try { fixHumanRig(g.scene); } catch (e) { } res(g); }, undefined, rej);
       });
     } catch (e) { humanModel = null; }
     this.humanModel = humanModel;
@@ -1203,12 +1274,13 @@ export class GameRuntime {
       }
       this.gunMesh = gun;
     } else {
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(.35, .9, 6, 12),
-        new THREE.MeshStandardMaterial({ color: '#3d6ea8', roughness: .6 }));
-      body.position.y = .95; body.castShadow = true;
+      // الموديل الأصلي مش محمّل: بديل بشرى غامق — مش كبسولة زرقا
+      const body = buildFallbackHuman();
       player.add(body);
+      this.playerBody = body;
       const gun = buildWeaponMesh((cfg.rules && cfg.rules.weapon) || 'pistol');
       gun.position.set(.3, 1.05, .3); player.add(gun); this.gunMesh = gun;
+      this.usedFallbackBody = true;
     }
 
     // نور من ورا اللاعب — يحدد الكتف والضهر عشان يبان مجسم مش بقعة سودة
@@ -1351,7 +1423,30 @@ export class GameRuntime {
       if (!this.creatureModel) console.error('[almlah] الوحش اتبنى بالمجسم الإجرائي — موديل المخلوق مش محمّل.');
     }
     let root;
-    if (t.model === 'soldier' && this.enemyHF) {
+    if (this.importModel && (!this.cfg || this.cfg.importModel !== false)) {
+      // أي GLB رفعه المستخدم: نلبسه على العدو بدل soldier/creature/mage
+      const imp = this.importModel;
+      const body0 = skeletonClone(imp.scene);
+      root = new THREE.Group();
+      root.add(body0);
+      const wantH = (t.model === 'monster' || t.model === 'dragon') ? 2.4 : 1.85;
+      let gb = geoBoxOf(body0);
+      const gh0 = Math.max(.1, gb.max.y - gb.min.y);
+      body0.scale.multiplyScalar((wantH * (scale || 1)) / gh0);
+      gb = geoBoxOf(body0);
+      body0.position.y -= gb.min.y;
+      const tintI = t.tint ? new THREE.Color(t.tint) : null;
+      body0.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = !this.coarse;
+        o.frustumCulled = false;
+        o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
+        if (tintI && o.material.color) o.material.color.lerp(tintI, .18);
+      });
+      root.userData.body = body0;
+      root.userData.clips = imp.animations || [];
+      root.userData.noProj = true; // مخلوق مستورد = ضربة قريبة، مش رماية
+    } else if (t.model === 'soldier' && this.enemyHF) {
       const body0 = skeletonClone(this.enemyHF.obj);
       const k = 1.8 / (this.enemyHFHeight || 1.8) * (scale || 1);
       body0.scale.setScalar(body0.scale.x * k);
@@ -1736,6 +1831,13 @@ export class GameRuntime {
       // أسماء عامة عشان الكود يشتغل مع أي مجسم
       if (enemy.acts['Walking_A']) enemy.acts.Walk = enemy.acts['Walking_A'];
       if (enemy.acts['Running_A']) enemy.acts.Run = enemy.acts['Running_A'];
+      // الموديلات المستوردة: Sprint = جري، ولازم Attack/Death يفضلوا متاحين بالاسم
+      if (!enemy.acts.Run && enemy.acts.Sprint) enemy.acts.Run = enemy.acts.Sprint;
+      const low = {};
+      for (const k of Object.keys(enemy.acts)) low[k.toLowerCase()] = enemy.acts[k];
+      if (!enemy.acts.Attack && low.attack) enemy.acts.Attack = low.attack;
+      if (!enemy.acts.Death && low.death) enemy.acts.Death = low.death;
+      if (!enemy.acts.Idle && low.idle) enemy.acts.Idle = low.idle;
       const idle0 = enemy.acts.Idle || enemy.acts.Walk;
       if (idle0) { idle0.reset().play(); enemy.curAct = idle0; }
     } else if (root.userData.body && this.soldier) {
@@ -1759,6 +1861,7 @@ export class GameRuntime {
       const first = enemy.acts.Walk || enemy.acts.Idle;
       if (first) { first.reset().play(); enemy.curAct = first; }
     }
+    if (root.userData.noProj) enemy.proj = null;
     if (t.shield) {
       const sh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.55, .14),
         new THREE.MeshStandardMaterial({ color: '#6d7480', metalness: .85, roughness: .38 }));
@@ -2836,7 +2939,11 @@ export class GameRuntime {
       const qInv = this.player.quaternion.clone().invert();
       this.gunMesh.quaternion.copy(qInv.multiply(qAim));
     }
-    const speed = this.speed * (this.crouch ? .42 : (k.has('shift') ? 1.5 : 1));
+    // سرعة الحركة مربوطة بسرعة الكليب الطبيعية عشان الرجلين ما تتزحلقش على الأرض:
+    // المشي الطبيعي للجندي ≈ 1.55 م/ث والجري ≈ 4.2 م/ث، والسلايدر بيكبّر/يصغّر الاتنين مع بعض
+    const spdMul = clamp((this.speed || 5.5) / 5.5, .35, 1.6);
+    const running = k.has('shift') && !this.crouch;
+    const speed = (this.crouch ? 1.55 * .45 : (running ? 4.2 : 1.55)) * spdMul;
     const p = this.player;
     p.position.x += vx * speed * dt;
     p.position.z += vz * speed * dt;
@@ -2874,8 +2981,15 @@ export class GameRuntime {
     }
     if (this.playerMixer) {
       const moving = len > .05;
-      this.playPlayer(moving ? (k.has('shift') ? 'Run' : 'Walk') : 'Idle');
-      this.playerMixer.update(dt * (moving ? 1 : 1));
+      this.playPlayer(moving ? (running ? 'Run' : 'Walk') : 'Idle');
+      // مزامنة إيقاع الكليب مع السرعة الفعلية (من غير انزلاق)
+      if (this.currentAct && moving) {
+        const ref = running ? 4.2 : 1.55;
+        this.currentAct.timeScale = clamp(speed / ref, .55, 1.9);
+      } else if (this.currentAct) {
+        this.currentAct.timeScale = 1;
+      }
+      this.playerMixer.update(dt);
       // الإيد على السلاح: الكليب المسلّح في الريب ده مش بيرفع الإيد، فبنرفعها بإيدينا
       if (this.gunInHand && this.playerBody) {
         if (!this._armB) this._armB = { u: this.playerBody.getObjectByName('UpperArmR'), l: this.playerBody.getObjectByName('LowerArmR') };
@@ -3699,6 +3813,11 @@ export class GameRuntime {
               } else {
                 this.damagePlayer(e.dmg);
               }
+              // كليب الهجوم لو الموديل فيه واحد — الجسم بيرجع للمطاردة بعده
+              if (e.mixer && e.acts.Attack && !e.dead) {
+                this.enemyAct(e, 'Attack');
+                e.hitActT = Math.max(e.hitActT || 0, Math.min(1.1, (e.acts.Attack._clip ? e.acts.Attack._clip.duration : .6) * .9));
+              }
             }
             e.cool = e.rate;
           }
@@ -3759,6 +3878,10 @@ export class GameRuntime {
   }
 
   fireProj(e) {
+    if (e.mixer && e.acts.Attack && !e.dead) {
+      this.enemyAct(e, 'Attack');
+      e.hitActT = Math.max(e.hitActT || 0, Math.min(1.1, (e.acts.Attack._clip ? e.acts.Attack._clip.duration : .6) * .9));
+    }
     const p = this.player.position;
     const kind = e.proj;
     const color = kind === 'fire' ? '#ff7a1a' : kind === 'rock' ? '#8d6e4f' : kind === 'grenade' ? '#3b3b3b' : '#ffe9a8';
