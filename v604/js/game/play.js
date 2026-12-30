@@ -1,5 +1,5 @@
 // نقطة تشغيل اللعبة المصدرة (ملف HTML مستقل).
-import { GameRuntime } from './runtime.js';
+import { StageRuntime } from './stages.js';
 
 const LOAD_CSS = `
 .g-load{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -46,7 +46,7 @@ export async function startGame(host, cfg) {
         setTimeout(() => { try { load.remove(); } catch (e) { } }, 520);
       }, 150);
     };
-    const rt = new GameRuntime(stage, cfg, {
+    const rt = new StageRuntime(stage, cfg, {
       onRestart: () => { try { rt.dispose(); } catch (e) { } boot(); },
       onExit: () => { try { rt.dispose(); } catch (e) { } boot(); }
     });

@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildProp, PROP_NAMES, skyTexture, streetTex } from './models.js';
 import { assets, games, newId } from './store.js';
 import { GameRuntime, WEAPONS, ENEMY_TYPES } from './runtime.js';
+import { StageRuntime } from './stages.js';
 import { TEMPLATES, cloneTemplate, emptyGame } from './templates.js';
 import { sfxSettings, saveSfx } from './settings.js';
 import { exportGameHTML, exportGameOfflineHTML } from './export.js';
@@ -732,7 +733,7 @@ export class GameEditor {
     };
     const cfgRun = JSON.parse(JSON.stringify(this.cfg));
     cfgRun.name = glTitle;
-    const rt = new GameRuntime(stage, cfgRun, {
+    const rt = new StageRuntime(stage, cfgRun, {
       onRestart: () => { this.stop(); this.play(); },
       onExit: () => this.stop(),
       onStep: p => {
