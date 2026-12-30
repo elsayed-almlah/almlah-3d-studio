@@ -1,0 +1,102 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ريمي — إنسان واقعي بحركة حقيقية</title>
+<style>html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden}canvas{display:block}#hud{position:fixed;inset:auto 0 0 0;padding:8px 12px;color:#dfe6ee;font:13px/1.6 system-ui,sans-serif;background:linear-gradient(transparent,#0009);pointer-events:none}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="hud">ريمي · إنسان واقعي + موكاب (Idle / مشي / جري)</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const q = new URLSearchParams(location.search);
+if (q.get('clean')) document.getElementById('hud').style.display='none';
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setSize(W,H); renderer.setPixelRatio(Math.min(2, devicePixelRatio||1));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(40, W/H, 0.05, 300);
+
+const tex = new THREE.TextureLoader();
+const bg = await tex.loadAsync('./assets/people/env/street.jpg');
+bg.colorSpace = THREE.SRGBColorSpace;
+bg.mapping = THREE.EquirectangularReflectionMapping;
+scene.background = bg;
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromEquirectangular(bg).texture;
+scene.environmentIntensity = 0.75;
+
+const sun = new THREE.DirectionalLight(0xfff3e2, 2.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048,2048);
+sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.02;
+sun.shadow.camera.near = 0.5; sun.shadow.camera.far = 22;
+sun.shadow.camera.left = -4; sun.shadow.camera.right = 4; sun.shadow.camera.top = 6; sun.shadow.camera.bottom = -2;
+scene.add(sun, sun.target);
+
+const groundMap = await tex.loadAsync('./assets/people/env/asphalt.jpg');
+groundMap.colorSpace = THREE.SRGBColorSpace;
+groundMap.wrapS = groundMap.wrapT = THREE.RepeatWrapping;
+groundMap.repeat.set(26,26);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80,80), new THREE.MeshStandardMaterial({map:groundMap, roughness:0.92}));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+
+const stage = new THREE.Group(); scene.add(stage);
+const L = new GLTFLoader();
+try { L.setMeshoptDecoder(MeshoptDecoder); } catch(e){}
+const g = await L.loadAsync('./assets/people/remy.glb');
+const obj = g.scene;
+obj.updateMatrixWorld(true);
+let box = new THREE.Box3().setFromObject(obj);
+const h0 = box.max.y - box.min.y, k = 1.78/h0;
+obj.scale.setScalar(k);
+box = new THREE.Box3().setFromObject(obj);
+obj.position.y -= box.min.y;
+obj.position.x -= (box.min.x+box.max.x)/2;
+obj.position.z -= (box.min.z+box.max.z)/2;
+obj.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }});
+stage.add(obj);
+
+const mixer = new THREE.AnimationMixer(obj);
+const clips = {};
+for (const c of g.animations) clips[c.name.toLowerCase()] = c;
+const acts = {};
+for (const n in clips) acts[n] = mixer.clipAction(clips[n]);
+const play = n => { for (const a in acts) acts[a].enabled = false; if (acts[n]) { acts[n].enabled = true; acts[n].play(); } };
+
+const T_IDLE = 1.2, T_WALK = 3.0, T_RUN = 2.5, T_END = T_IDLE+T_WALK+T_RUN;
+const V_WALK = 1.35, V_RUN = 3.6;
+const distAt = t => t <= T_IDLE ? 0 : (t <= T_IDLE+T_WALK ? V_WALK*(t-T_IDLE) : V_WALK*T_WALK + V_RUN*(t-T_IDLE-T_WALK));
+
+function seek(t){
+  const d = distAt(t);
+  let n = 'idle', local = t;
+  if (t > T_IDLE && t <= T_IDLE+T_WALK){ n = 'walk'; local = t-T_IDLE; }
+  else if (t > T_IDLE+T_WALK){ n = 'run'; local = t-T_IDLE-T_WALK; }
+  play(n);
+  const a = acts[n];
+  if (a) { a.time = local % (clips[n].duration || 1); mixer.update(0); }
+  stage.position.z = d;
+  if (t < 2.8) { cam.position.set(0.42, 1.44, d + 2.45); cam.lookAt(0, 1.33, d + 0.10); }
+  else { cam.position.set(0.95, 1.30, d - 3.15); cam.lookAt(0.05, 0.98, d + 0.15); }
+  sun.position.set(2.2 + cam.position.x, 4.2, d + 1.2); sun.target.position.set(0,0,d); sun.target.updateMatrixWorld();
+  ground.position.z = d;
+  renderer.render(scene, cam);
+  return d;
+}
+
+window.__seek = seek;
+window.__info = { clips: g.animations.map(c=>[c.name, +c.duration.toFixed(2), c.tracks.length]), height: +(h0*k).toFixed(2) };
+window.__ready = true;
+seek(parseFloat(q.get('t')||'0'));
+
+const loop = q.get('loop');
+if (loop) {
+  const t0 = performance.now();
+  const tick = () => { const t = ((performance.now()-t0)/1000) % T_END; seek(t); requestAnimationFrame(tick); };
+  tick();
+}
+</script></body></html>
