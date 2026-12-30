@@ -214,7 +214,16 @@
     </details>
 
     <details><summary>4. الأعداء</summary>
-      <label>موديل من عندك (GLB)<input id="gImport" type="file" accept=".glb,.gltf,model/gltf-binary"></label>
+      <style>
+        .impbtn{position:relative;display:block;overflow:hidden;text-align:center;font-weight:700;color:#1a1408;
+          background:linear-gradient(#f3d782,#d8b258);border-radius:10px;padding:11px 12px;margin:6px 0;cursor:pointer;
+          box-shadow:0 1px 0 rgba(0,0,0,.35) inset}
+        .impbtn:active{filter:brightness(.95)}
+        .impbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+      </style>
+      <label class="impbtn" for="gImport">اختار ملف من التليفون
+        <input id="gImport" type="file" accept=".glb,.gltf,model/gltf-binary">
+      </label>
       <div id="gImportInfo" class="note">ارفع ملف GLB (meshopt مدعوم) وهيقرأ العظام والكليبات والمقاس، ويحل مكان الجندي والوحش والشبح.</div>
       <div class="prop-grid">
         <button data-enemy="soldier">جندي</button>
