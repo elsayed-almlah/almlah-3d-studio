@@ -2908,7 +2908,11 @@ export class GameRuntime {
       const qInv = this.player.quaternion.clone().invert();
       this.gunMesh.quaternion.copy(qInv.multiply(qAim));
     }
-    const speed = this.speed * (this.crouch ? .42 : (k.has('shift') ? 1.5 : 1));
+    // سرعة الحركة مربوطة بسرعة الكليب الطبيعية عشان الرجلين ما تتزحلقش على الأرض:
+    // المشي الطبيعي للجندي ≈ 1.55 م/ث والجري ≈ 4.2 م/ث، والسلايدر بيكبّر/يصغّر الاتنين مع بعض
+    const spdMul = clamp((this.speed || 5.5) / 5.5, .35, 1.6);
+    const running = k.has('shift') && !this.crouch;
+    const speed = (this.crouch ? 1.55 * .45 : (running ? 4.2 : 1.55)) * spdMul;
     const p = this.player;
     p.position.x += vx * speed * dt;
     p.position.z += vz * speed * dt;
@@ -2946,8 +2950,15 @@ export class GameRuntime {
     }
     if (this.playerMixer) {
       const moving = len > .05;
-      this.playPlayer(moving ? (k.has('shift') ? 'Run' : 'Walk') : 'Idle');
-      this.playerMixer.update(dt * (moving ? 1 : 1));
+      this.playPlayer(moving ? (running ? 'Run' : 'Walk') : 'Idle');
+      // مزامنة إيقاع الكليب مع السرعة الفعلية (من غير انزلاق)
+      if (this.currentAct && moving) {
+        const ref = running ? 4.2 : 1.55;
+        this.currentAct.timeScale = clamp(speed / ref, .55, 1.9);
+      } else if (this.currentAct) {
+        this.currentAct.timeScale = 1;
+      }
+      this.playerMixer.update(dt);
       // الإيد على السلاح: الكليب المسلّح في الريب ده مش بيرفع الإيد، فبنرفعها بإيدينا
       if (this.gunInHand && this.playerBody) {
         if (!this._armB) this._armB = { u: this.playerBody.getObjectByName('UpperArmR'), l: this.playerBody.getObjectByName('LowerArmR') };
