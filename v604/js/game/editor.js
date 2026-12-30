@@ -10,6 +10,7 @@ import { sfxSettings, saveSfx } from './settings.js';
 import { exportGameHTML, exportGameOfflineHTML } from './export.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter } from '../chars.js';
+import { importFile } from './glbimport.js';
 
 // ترميز اللعبة جوه اللينك: gzip + base64url
 async function buildGameLink(cfg) {
@@ -421,6 +422,21 @@ export class GameEditor {
       await this.rebuild();
       this.select('prop', cfg.props.length - 1);
     });
+    const impEl = document.getElementById('gImport');
+    if (impEl) impEl.onchange = async () => {
+      const f = impEl.files && impEl.files[0];
+      const info = document.getElementById('gImportInfo');
+      if (!f) return;
+      if (info) info.textContent = 'بيقرأ الملف…';
+      try {
+        const m = await importFile(f);
+        this.cfg.importModel = true;
+        if (info) info.textContent = 'الموديل: ' + m.name + ' — عظام ' + m.meta.bones + ' · كليبات ' + m.meta.clipCount + ' (' + (m.meta.clips || []).join(' / ') + ') · مقاس ' + (m.meta.size || []).join('×') + 'م. الأعداء هيستخدموه بدل الموديلات الجاهزة.';
+        if (this.refreshEnemyList) this.refreshEnemyList();
+      } catch (e) {
+        if (info) info.textContent = 'الملف مش مقروء: ' + (e && e.message ? e.message : 'خطأ');
+      }
+    };
     document.querySelectorAll('[data-enemy]').forEach(b => b.onclick = async () => {
       const size = cfg.env.size || 70;
       cfg.enemies.push({ type: b.dataset.enemy, pos: [Math.round((Math.random() - .5) * size * .5), Math.round((Math.random() - .5) * size * .4) - 8] });

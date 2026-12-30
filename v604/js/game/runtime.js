@@ -8,13 +8,14 @@ import { assets } from './store.js';
 import { makeAsset } from '../engine/registry.js';
 import { makeCharacter, makeHF } from '../chars.js';
 import { sfxSettings, saveSfx } from './settings.js';
+import { loadImportedModel } from './glbimport.js';
 
-export const SOLDIER_URL = new URL('../../../assets/soldier.glb', import.meta.url).href;
-export const CREATURE_URL = new URL('../../../assets/creature.glb', import.meta.url).href;
-export const GHOST_URL = new URL('../../../assets/people/mage.glb', import.meta.url).href;
-export const CIVIL_URL = new URL('../../../assets/people/rigged_martial.glb', import.meta.url).href;
-export const DRAGON_URL = new URL('../../../assets/people/dragon_scary.glb', import.meta.url).href;
-export const MONSTER_URL = new URL('../../../assets/people/monster_scary.glb', import.meta.url).href;
+export const SOLDIER_URL = new URL('../../assets/soldier.glb', import.meta.url).href;
+export const CREATURE_URL = new URL('../../assets/creature.glb', import.meta.url).href;
+export const GHOST_URL = new URL('../../assets/people/mage.glb', import.meta.url).href;
+export const CIVIL_URL = new URL('../../assets/people/rigged_martial.glb', import.meta.url).href;
+export const DRAGON_URL = new URL('../../assets/people/dragon_scary.glb', import.meta.url).href;
+export const MONSTER_URL = new URL('../../assets/people/monster_scary.glb', import.meta.url).href;
 
 // الأرقام لاتينية في كل حاجة (قاعدة المستخدم): العداد والنقط والموجة والذخيرة كلهم لاتيني،
 // فلو الأرقام في النصوص كانت عربية-هندية بيبقى فيه خليط. الدالة سايبينها بنفس الاسم.
@@ -55,6 +56,16 @@ export const ENEMY_TYPES = {
 // بنعيد كتابة مسار كل تراك على UUID العظمة نفسها — ده بيلزم الربط ويخلي الأنيميشن يشتغل.
 // أسماء عضم Mixamo بتيجي بأشكال مختلفة (mixamorig:Hips / mixamorig_Hips / mixamorigHips)
 function normBone(n) { return String(n || '').replace(/^mixamorig[:_]?/i, '').toLowerCase(); }
+function geoBoxOf(obj) {
+  obj.updateWorldMatrix(true, true);
+  const bx = new THREE.Box3();
+  obj.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    bx.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+  });
+  return bx;
+}
 
 function bindClipsTo(body, clips, rotOnly, srcBody) {
   const out = [];
@@ -144,21 +155,21 @@ export const isUrbanGround = g => URBAN_GROUNDS.includes(g || 'sand');
 export const isRockyGround = g => !isUrbanGround(g);
 
 const TEX_FILES = {
-  sandD: new URL('../../../assets/tex/s_dense_sand_diff.jpg', import.meta.url).href,
-  sandN: new URL('../../../assets/tex/s_dense_sand_nor.jpg', import.meta.url).href,
-  sandR: new URL('../../../assets/tex/s_dense_sand_rough.jpg', import.meta.url).href,
-  wallD: new URL('../../../assets/tex/s_beige_wall_001_diff.jpg', import.meta.url).href,
-  wallN: new URL('../../../assets/tex/s_beige_wall_001_nor.jpg', import.meta.url).href,
-  wallR: new URL('../../../assets/tex/s_beige_wall_001_rough.jpg', import.meta.url).href,
-  woodD: new URL('../../../assets/tex/s_oak_wood_planks_diff.jpg', import.meta.url).href,
-  woodN: new URL('../../../assets/tex/s_oak_wood_planks_nor.jpg', import.meta.url).href,
+  sandD: new URL('../../assets/tex/s_dense_sand_diff.jpg', import.meta.url).href,
+  sandN: new URL('../../assets/tex/s_dense_sand_nor.jpg', import.meta.url).href,
+  sandR: new URL('../../assets/tex/s_dense_sand_rough.jpg', import.meta.url).href,
+  wallD: new URL('../../assets/tex/s_beige_wall_001_diff.jpg', import.meta.url).href,
+  wallN: new URL('../../assets/tex/s_beige_wall_001_nor.jpg', import.meta.url).href,
+  wallR: new URL('../../assets/tex/s_beige_wall_001_rough.jpg', import.meta.url).href,
+  woodD: new URL('../../assets/tex/s_oak_wood_planks_diff.jpg', import.meta.url).href,
+  woodN: new URL('../../assets/tex/s_oak_wood_planks_nor.jpg', import.meta.url).href,
   // أسفلت وأرضية خرسانة (CC0 من Poly Haven) — الشارع كان لون رمادي مسطح
-  aspD: new URL('../../../assets/tex/ph_asphalt_02_diff.jpg', import.meta.url).href,
-  aspN: new URL('../../../assets/tex/ph_asphalt_02_nor_gl.jpg', import.meta.url).href,
-  aspR: new URL('../../../assets/tex/ph_asphalt_02_rough.jpg', import.meta.url).href,
-  conD: new URL('../../../assets/tex/ph_concrete_floor_02_diff.jpg', import.meta.url).href,
-  conN: new URL('../../../assets/tex/ph_concrete_floor_02_nor_gl.jpg', import.meta.url).href,
-  conR: new URL('../../../assets/tex/ph_concrete_floor_02_rough.jpg', import.meta.url).href
+  aspD: new URL('../../assets/tex/ph_asphalt_02_diff.jpg', import.meta.url).href,
+  aspN: new URL('../../assets/tex/ph_asphalt_02_nor_gl.jpg', import.meta.url).href,
+  aspR: new URL('../../assets/tex/ph_asphalt_02_rough.jpg', import.meta.url).href,
+  conD: new URL('../../assets/tex/ph_concrete_floor_02_diff.jpg', import.meta.url).href,
+  conN: new URL('../../assets/tex/ph_concrete_floor_02_nor_gl.jpg', import.meta.url).href,
+  conR: new URL('../../assets/tex/ph_concrete_floor_02_rough.jpg', import.meta.url).href
 };
 // واجهة مبنى بشبابيك مولّعة: بتخلي الكتلة تقرا مدينة بالغروب
 // (مبنى بلا شبابيك = كتلة سودة، مهما كان لونها)
@@ -482,6 +493,10 @@ export class GameRuntime {
     this._bestKey = 'almlah_best_score_' + ((cfg && (cfg.id || cfg.name)) || 'game');
     try { this.best = +(localStorage.getItem(this._bestKey) || 0) || 0; } catch (e) { this.best = 0; }
     this.sfx = new Sfx();
+    // موديل المستورد: لو المستخدم رفع GLB في المصنع، بيحل مكان الموديلات الجاهزة
+    this.importModel = null;
+    loadImportedModel().then(m => { if (m) this.importModel = m; }).catch(() => { });
+    try { window.__almlahRT = this; } catch (e) { }
   }
 
   async load() {
@@ -1351,7 +1366,30 @@ export class GameRuntime {
       if (!this.creatureModel) console.error('[almlah] الوحش اتبنى بالمجسم الإجرائي — موديل المخلوق مش محمّل.');
     }
     let root;
-    if (t.model === 'soldier' && this.enemyHF) {
+    if (this.importModel && (!this.cfg || this.cfg.importModel !== false)) {
+      // أي GLB رفعه المستخدم: نلبسه على العدو بدل soldier/creature/mage
+      const imp = this.importModel;
+      const body0 = skeletonClone(imp.scene);
+      root = new THREE.Group();
+      root.add(body0);
+      const wantH = (t.model === 'monster' || t.model === 'dragon') ? 2.4 : 1.85;
+      let gb = geoBoxOf(body0);
+      const gh0 = Math.max(.1, gb.max.y - gb.min.y);
+      body0.scale.multiplyScalar((wantH * (scale || 1)) / gh0);
+      gb = geoBoxOf(body0);
+      body0.position.y -= gb.min.y;
+      const tintI = t.tint ? new THREE.Color(t.tint) : null;
+      body0.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = !this.coarse;
+        o.frustumCulled = false;
+        o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
+        if (tintI && o.material.color) o.material.color.lerp(tintI, .18);
+      });
+      root.userData.body = body0;
+      root.userData.clips = imp.animations || [];
+      root.userData.noProj = true; // مخلوق مستورد = ضربة قريبة، مش رماية
+    } else if (t.model === 'soldier' && this.enemyHF) {
       const body0 = skeletonClone(this.enemyHF.obj);
       const k = 1.8 / (this.enemyHFHeight || 1.8) * (scale || 1);
       body0.scale.setScalar(body0.scale.x * k);
@@ -1736,6 +1774,13 @@ export class GameRuntime {
       // أسماء عامة عشان الكود يشتغل مع أي مجسم
       if (enemy.acts['Walking_A']) enemy.acts.Walk = enemy.acts['Walking_A'];
       if (enemy.acts['Running_A']) enemy.acts.Run = enemy.acts['Running_A'];
+      // الموديلات المستوردة: Sprint = جري، ولازم Attack/Death يفضلوا متاحين بالاسم
+      if (!enemy.acts.Run && enemy.acts.Sprint) enemy.acts.Run = enemy.acts.Sprint;
+      const low = {};
+      for (const k of Object.keys(enemy.acts)) low[k.toLowerCase()] = enemy.acts[k];
+      if (!enemy.acts.Attack && low.attack) enemy.acts.Attack = low.attack;
+      if (!enemy.acts.Death && low.death) enemy.acts.Death = low.death;
+      if (!enemy.acts.Idle && low.idle) enemy.acts.Idle = low.idle;
       const idle0 = enemy.acts.Idle || enemy.acts.Walk;
       if (idle0) { idle0.reset().play(); enemy.curAct = idle0; }
     } else if (root.userData.body && this.soldier) {
@@ -1759,6 +1804,7 @@ export class GameRuntime {
       const first = enemy.acts.Walk || enemy.acts.Idle;
       if (first) { first.reset().play(); enemy.curAct = first; }
     }
+    if (root.userData.noProj) enemy.proj = null;
     if (t.shield) {
       const sh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.55, .14),
         new THREE.MeshStandardMaterial({ color: '#6d7480', metalness: .85, roughness: .38 }));
@@ -3699,6 +3745,11 @@ export class GameRuntime {
               } else {
                 this.damagePlayer(e.dmg);
               }
+              // كليب الهجوم لو الموديل فيه واحد — الجسم بيرجع للمطاردة بعده
+              if (e.mixer && e.acts.Attack && !e.dead) {
+                this.enemyAct(e, 'Attack');
+                e.hitActT = Math.max(e.hitActT || 0, Math.min(1.1, (e.acts.Attack._clip ? e.acts.Attack._clip.duration : .6) * .9));
+              }
             }
             e.cool = e.rate;
           }
@@ -3759,6 +3810,10 @@ export class GameRuntime {
   }
 
   fireProj(e) {
+    if (e.mixer && e.acts.Attack && !e.dead) {
+      this.enemyAct(e, 'Attack');
+      e.hitActT = Math.max(e.hitActT || 0, Math.min(1.1, (e.acts.Attack._clip ? e.acts.Attack._clip.duration : .6) * .9));
+    }
     const p = this.player.position;
     const kind = e.proj;
     const color = kind === 'fire' ? '#ff7a1a' : kind === 'rock' ? '#8d6e4f' : kind === 'grenade' ? '#3b3b3b' : '#ffe9a8';
